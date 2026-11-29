@@ -34,6 +34,7 @@ const crypto = require("crypto");
 const { loadCore } = require("./core");
 const { computeMarks, osi } = require("./marks");
 const { SW_CFG, bothBreak } = require("./swrev");
+const CVF = require("./cleanvf"); // the user's Clean VF (ATR Vix Fix), added Nov 29
 
 const SRC = path.join(__dirname, "shadow_src", "est_page.js");
 const EST_SHA256 = "c8db676de45de7afbbf6670a34d9c207c441cae74cfe98f390ff8b8623fb9312";
@@ -55,6 +56,9 @@ const AVENUES = [
   { id: "swing", name: "Swing Break" },
   { id: "fade", name: "Fade MAIN" },
   { id: "smart", name: "Smart dots" },
+  // added Nov 29 from the Clean VF study (Nov 3-25, 0DTE): log only, like the others
+  { id: "lustr", name: "Lined up + stretched (Clean VF)" },
+  { id: "cvflow", name: "Clean VF flow after a drop" },
 ];
 const NAME = Object.fromEntries(AVENUES.map((a) => [a.id, a.name]));
 // exits, copied from track.js / bs_build.js / lu_track.js
@@ -65,6 +69,8 @@ const EXITS = {
   swing: { ...base, tp: 0.1, sl: 0.5, style: "ratchet", be: false, xr: false },
   fade: { ...base, tp: 0.2, style: "ratchet", be: false },
   smart: { ...base, sl: 0.75, tp: 0.2, style: "ratchet", be: false },
+  lustr: { ...base, tp: 0.2, style: "ratchet", be: false },            // same as Lined up
+  cvflow: { ...base, tp: 0.1, sl: 0.5, style: "ratchet", be: false, xr: false }, // Swing Break's exits (best of 4 on the study)
 };
 
 // 1DTE CANDIDATES (Nov 28 study, frozen; picked on Nov 3-25's real 1DTE bars, so only the dry-run days after that count as a test):
@@ -75,6 +81,8 @@ const CAND_1DTE = {
   swing: { ...base, entry: 0.03, sl: 0.3, tp: 0.1, style: "ratchet", be: false },
   fade: { ...base, entry: 0, sl: 0.5, tp: 0.1, style: "half" },
   smart: { ...base, entry: 0.03, sl: 0.5, tp: 0.1, style: "ratchet", be: false },
+  lustr: { ...base, entry: 0, sl: 0.5, tp: 0.1, style: "ratchet", be: false },
+  cvflow: { ...base, entry: 0.03, sl: 0.3, tp: 0.1, style: "ratchet", be: false },
 };
 // the small-win bot itself on 1DTE (best of 576 versions on the 17 days: $789 -> $2,230): +12%, first out-of-the-money strike, 6-min confirm
 const CAND_BOT_1DTE = { tp: 0.12, stopPct: 0.2, cutMin: 15, confirmBars: 6, steps: 0, minSteps: -4, runnerMax: 20, maxHold: 60 };
@@ -184,6 +192,29 @@ function analyze(B0, o = {}) {
         swing: { run15: +((Lg ? 1 : -1) * (back - px)).toFixed(3), spyMy: +hi.toFixed(1), spyOther: +lo.toFixed(1) } });
     }
   }
+  // ---- Clean VF (ATR Vix Fix) on SPY and on the first out-of-the-money 0DTE call/put at each minute's price ----
+  const vS = CVF.cvf(O, H, Lo, C), vOpt = {};
+  const cvfOf = (sym) => { if (sym in vOpt) return vOpt[sym]; const r = B.opt[sym]; const x = r ? CVF.dense(r, C.length) : null; return (vOpt[sym] = x ? CVF.cvf(x.O, x.H, x.L, x.C) : null); };
+  const cvfAt = (tod, side) => {
+    const Lg = side === "C", px = C[tod]; if (px == null) return null;
+    const cs = osi(day, "C", Math.floor(px) + 1), ps = osi(day, "P", Math.ceil(px) - 1);
+    const s = CVF.view(vS, tod, Lg), my = CVF.view(cvfOf(Lg ? cs : ps), tod, true), ot = CVF.view(cvfOf(Lg ? ps : cs), tod, false);
+    if (!s) return null;
+    return { s, my, ot, against: !!(s.against || (my && my.against) || (ot && ot.against)), charts: !!(my && ot && my.flow && ot.flow) };
+  };
+  // Clean VF flow after a drop: SPY's line on your side stretched in the last 15 min, then the first minute fear and greed have run
+  // together your way 2 bars, SPY ran $1.50+ against in the 15 min before, no chart running against; 10 min between signals per side.
+  for (const side of ["C", "P"]) {
+    const Lg = side === "C"; let last = -99;
+    for (let i = 31; i < Math.min(C.length, 330); i++) {
+      const s = CVF.view(vS, i, Lg); if (!s || !s.firstFlow2 || i - last < 10) continue;
+      const ran = (Lg ? -1 : 1) * (C[i] - C[i - 15]); if (ran < 1.5) continue;
+      const cv = cvfAt(i, side); if (!cv || cv.against) continue;
+      const r = R.find((x) => Math.round((x.t - t0) / 60) === i); if (!r) continue;
+      last = i;
+      M.push({ k: "V", src: "cleanvf", s: side, side: Lg ? "long" : "short", ts: r.t, tod: i, px: C[i], kill: 0, tw: 0, ag: 0, cvRan: +ran.toFixed(2) });
+    }
+  }
   const P = M.filter((m) => m.k === "P");
   const LU2 = (m) => { const ps = P.filter((q) => q.s === m.s && Math.abs(q.tod - m.tod) <= 2); return ps.length ? ps : null; };
   // ---- which avenue each mark fires ----
@@ -191,7 +222,7 @@ function analyze(B0, o = {}) {
   const seen = new Set();
   const push = (av, m, extra) => { const key = `${av}|${m.s}|${m.tod}`; if (seen.has(key)) return; seen.add(key); sig.push({ av, m, ...extra }); };
   for (const m of M.sort((a, b) => a.tod - b.tod)) {
-    if (m.k !== "S") m.x = readings(m);
+    if (m.k !== "S" && m.k !== "V") m.x = readings(m);
     const rv = m.x && m.x.rv;
     if (m.k === "D" || m.k === "P") {
       if (m.tw === 1 && m.ag !== undefined && m.ag !== -1 && m.tod < 210) {
@@ -208,6 +239,8 @@ function analyze(B0, o = {}) {
       const sm = smart(m);
       if (sm && sm.n >= 3) push("smart", m, { steps: 2, size: 1, flag: `smart ${sm.n}/4 (${sm.flags})` });
     }
+    if (m.k === "D" && m.tod < 330) { const lu = LU2(m), cv = cvfAt(m.tod, m.s); if (lu && rv && rv.st < 0.8 && rv.mv15 <= -1.5 && cv && cv.s.stretchedNow) { const known = Math.max(m.tod, Math.min(...lu.map((q) => q.tod))); push("lustr", m, { steps: 2, size: 1, known, flag: `SPY Clean VF stretched (${cv.s.peak}x)` + (rv.ne5 === 0 ? ", stalled" : "") }); } }
+    if (m.k === "V") push("cvflow", m, { steps: 2, size: 1, flag: `ran $${m.cvRan.toFixed(2)}, SPY flow 2 bars after stretch` });
     if (m.k === "S" && m.tod >= 150 && m.tod < 330 && m.swing.run15 >= 1 && m.swing.run15 < 3.5) push("swing", m, { steps: 2, size: 1, flag: `ran $${m.swing.run15.toFixed(2)}, SPY ${m.swing.spyMy}/${m.swing.spyOther}` });
     if (m.k === "P" && m.tod < 255 && rv && m.tw !== 1 && rv.mv15 <= -1.5 && rv.ne5 === 0 && rv.st < 0.8 && rv.vk >= 90 && rv.so != null && rv.so <= 20 && rv.dm >= 0.3) {
       fadeCF(m);
@@ -239,6 +272,9 @@ function analyze(B0, o = {}) {
       spy_fear: r1(sp.F), spy_greed: r1(sp.G), call_fear: r1(cr && cr.F), call_greed: r1(cr && cr.G), put_fear: r1(pr && pr.F), put_greed: r1(pr && pr.G), vix_fear: r1(vr && vr.F), vix_greed: r1(vr && vr.G),
       _m: m, _s: s,
     };
+    const cv = cvfAt(m.tod, m.s);
+    row.cvf_spy_stretched = cv ? (cv.s.stretchedNow ? "yes" : "no") : ""; row.cvf_spy_peak = cv ? cv.s.peak : "";
+    row.cvf_spy_flow2 = cv ? (cv.s.flow2 ? "yes" : "no") : ""; row.cvf_charts_flow = cv ? (cv.charts ? "yes" : "no") : ""; row.cvf_against = cv ? (cv.against ? "yes" : "no") : "";
     // the real bot at that minute
     const busy = o.busy && o.busy.get(m.tod);
     row.real_in_trade = busy ? (busy === m.s ? "same side" : "opposite side") : "no";
@@ -312,7 +348,7 @@ function analyze(B0, o = {}) {
   }
   // fade candidates that still need the 1 ITM contract's bars for cF / cG
   for (const m of M) if (m.x && m.x.cfSym && m.k === "P" && !B.opt[m.x.cfSym]) { const rv = m.x.rv; if (rv && m.tw !== 1 && rv.mv15 <= -1.5 && rv.ne5 === 0 && rv.st < 0.8 && rv.vk >= 90 && rv.so <= 20 && rv.dm >= 0.3 && m.tod < 255) needs.add(m.x.cfSym); }
-  return { rows: out, needs: [...needs] };
+  return { rows: out, needs: [...needs], cvfAt };
 }
 
 // (b) the small-win exits on a filled path (f = entryOf result, ts = the bar times after the fill)
@@ -339,7 +375,8 @@ function smallWin(f, ts, m, kills, R, slip) {
 
 // ---------- files ----------
 const COLS = ["date", "time", "known_at", "avenue", "side", "strike", "dte", "port", "entry", "result_a", "result_b", "best", "heat", "minutes", "minutes_b", "exit_b", "result_a_0dte", "result_b_0dte", "flag", "both_charts",
-  "spy_fear", "spy_greed", "call_fear", "call_greed", "put_fear", "put_greed", "vix_fear", "vix_greed", "real_in_trade", "real_same_move", "start_tod", "note", "minutes_0dte", "minutes_b_0dte", "start_tod_0dte", "cand_1dte", "cand_1dte_min", "cand_1dte_start", "cand_1dte_fill"];
+  "spy_fear", "spy_greed", "call_fear", "call_greed", "put_fear", "put_greed", "vix_fear", "vix_greed", "real_in_trade", "real_same_move", "start_tod", "note", "minutes_0dte", "minutes_b_0dte", "start_tod_0dte", "cand_1dte", "cand_1dte_min", "cand_1dte_start", "cand_1dte_fill",
+  "cvf_spy_stretched", "cvf_spy_peak", "cvf_spy_flow2", "cvf_charts_flow", "cvf_against"];
 const q = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const csvLine = (r) => COLS.map((k) => q(r[k])).join(",") + "\n";
 function parseCsv(file) {
@@ -352,7 +389,7 @@ function writeRows(file, rows, day) {
   const keep = parseCsv(file).filter((r) => r.date !== day); // a rerun of the same day replaces its rows
   fs.writeFileSync(file, COLS.join(",") + "\n" + keep.map(csvLine).join("") + rows.map(csvLine).join(""));
 }
-const REAL_COLS = ["date", "mark_tod", "side", "start_tod", "end_tod", "acct_pct", "ret_pct"];
+const REAL_COLS = ["date", "mark_tod", "side", "start_tod", "end_tod", "acct_pct", "ret_pct", "cvf_spy_flow2", "cvf_against", "cvf_spy_stretched"];
 function writeReal(file, rows, day) {
   const keep = parseCsv(file).filter((r) => r.date !== day);
   fs.writeFileSync(file, REAL_COLS.join(",") + "\n" + [...keep, ...rows].map((r) => REAL_COLS.map((k) => q(r[k])).join(",")).join("\n") + "\n");
@@ -490,6 +527,10 @@ function section({ day, rows, all, real }) {
     L.push(`Promotion check (${days.length} dry-run days, 85%+ wins, no loss over -50%, adds money with the reversal). Your call, nothing changes on its own:`);
     L.push(...(hits.length ? hits : ["- none yet"]));
   }
+  // Clean VF confluence (forward): every shadow signal split by "a chart running against" and the bot's trades by "SPY ran your way 2 bars"
+  { const A = all.filter((r) => r.cvf_against), y = record(A.filter((r) => r.cvf_against === "yes"), "result_a"), no = record(A.filter((r) => r.cvf_against === "no"), "result_a");
+    const Rr = real.filter((r) => r.cvf_spy_flow2 && r.ret_pct !== ""), wr = (L) => (L.length ? `${L.filter((r) => num(r.ret_pct) > 0).length}/${L.length} won` : "none");
+    if (A.length) L.push("", `Clean VF, running: shadow signals with a chart running against ${fmtRec(y)} · without ${fmtRec(no)}. Small-win bot trades with SPY already running your way 2 bars ${wr(Rr.filter((r) => r.cvf_spy_flow2 === "yes"))} · without ${wr(Rr.filter((r) => r.cvf_spy_flow2 === "no"))}`); }
   // the 1DTE study (forward test of the frozen candidates)
   const c1 = all.filter((r) => r.cand_1dte !== "" && r.cand_1dte != null), cT = today.filter((r) => r.cand_1dte != null && r.cand_1dte !== "");
   if (c1.length || cT.length) {
@@ -550,6 +591,7 @@ function finish(day, B, busy, trades, dir, seenLive) {
   const real = realIntervals(day, busy, trades);
   const realTod = trades.filter((t) => t.day === day && t.mark).map((t) => ({ tod: t.mark.tod, s: t.mark.s }));
   const r = analyze(B, { score: true, busy, real: realTod });
+  for (const x of real) { const cv = r.cvfAt && r.cvfAt(num(x.mark_tod), x.side); x.cvf_spy_flow2 = cv ? (cv.s.flow2 ? "yes" : "no") : ""; x.cvf_against = cv ? (cv.against ? "yes" : "no") : ""; x.cvf_spy_stretched = cv ? (cv.s.stretchedNow ? "yes" : "no") : ""; }
   const rows = r.rows.map((x) => { const { _m, _s, ...rest } = x; if (seenLive) rest.note = (rest.note ? rest.note + "; " : "") + (seenLive.has(`${x.avenue}|${x.side}|${x.time}`) ? "seen live" : "found at night"); return rest; });
   const file = path.join(dir, "shadow.csv"), rf = path.join(dir, "shadow_real.csv");
   writeRows(file, rows, day);
