@@ -168,3 +168,5 @@
 {"at":"14:59:04","event":"mark_skip","mark":{"t":"2:58","k":"P","src":"SPY","s":"P","tod":328,"tw":0,"ag":-1,"px":733.04,"mv30":0.3,"emaGap":0.018},"why":"after 1:00 PM"}
 {"at":"15:00:06","event":"marks","bar":"14:59","marks":["D P tw0 ag1"]}
 {"at":"15:00:06","event":"mark_skip","mark":{"t":"2:59","k":"D","src":"","s":"P","tod":329,"tw":0,"ag":1,"px":732.92,"mv30":0.56,"emaGap":0.044},"why":"after 1:00 PM"}
+{"at":"15:10:31","event":"start","mode":"DRY RUN","orders":"public","prices":"Public …4008","balance":1000}
+{"at":"15:10:31","event":"watching","until":"3:10 PM"}
