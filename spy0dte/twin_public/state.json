@@ -1,5 +1,5 @@
 {
- "balance": 1043,
+ "balance": 1114,
  "trades": [
   {
    "day": "2026-11-24",
@@ -46,18 +46,66 @@
    "balance": 1043,
    "exits": "1@2.81 +10% half; 2@2.55 breakeven stop",
    "dry": true
+  },
+  {
+   "day": "2026-11-30",
+   "mark": {
+    "t": "9:52",
+    "k": "D",
+    "src": "",
+    "s": "P",
+    "tod": 22,
+    "tw": 1,
+    "ag": 0,
+    "px": 731.17,
+    "mv30": null,
+    "emaGap": null
+   },
+   "sym": "SPY261130P00731000",
+   "qty": 4,
+   "entry": 2.15,
+   "ret": 4.2,
+   "pnl": 36,
+   "balance": 1079,
+   "exits": "2@2.36 +10% half; 2@2.14 breakeven stop",
+   "dry": true
+  },
+  {
+   "day": "2026-11-30",
+   "mark": {
+    "t": "12:39",
+    "k": "D",
+    "src": "",
+    "s": "C",
+    "tod": 189,
+    "tw": 1,
+    "ag": 0,
+    "px": 732.74,
+    "mv30": 0.24,
+    "emaGap": 0.02
+   },
+   "sym": "SPY261130C00733000",
+   "qty": 10,
+   "entry": 1.06,
+   "ret": 3.3,
+   "pnl": 35,
+   "balance": 1114,
+   "exits": "5@1.16 +10% half; 5@1.05 breakeven stop",
+   "dry": true
   }
  ],
  "last10": [
   0,
+  0,
+  0,
   0
  ],
- "day": "2026-11-27",
+ "day": "2026-11-30",
  "halt": null,
  "reviewHold": null,
  "dayStart": 1043,
- "dayBest": 0,
- "lastRunDay": "2026-11-27",
+ "dayBest": 71,
+ "lastRunDay": "2026-11-30",
  "brake": {
   "need": 0,
   "half": false,
