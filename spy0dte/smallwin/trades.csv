@@ -1,0 +1,2 @@
+day,mark_time,setup,side,boosters,port,contract,qty,entry,return_pct,pnl,balance,confirm,exits,peak,opp_at_peak,side_now,opp_now,ran15,swing,stall_bars,trend_line,shading,ttm,ttm_turning,opt_fear,opt_greed,panes,vix_greed,vix_fear
+2026-11-30,12:42,swing,C,vix_pane,half,SPY261130C00731000,2,2.35,29.7,140,1140,"fear/greed letting off","1@2.53 +8% most; 1@3.59 runner ratchet",99.2,,44.8,36.5,,1,11,your way,your way,-0.7,true,64.6,28,"put greed 91.7->18.7, call fear 100->64.6",32,24.4
