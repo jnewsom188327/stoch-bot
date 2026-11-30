@@ -6,8 +6,8 @@
 //   the 1-ITM contract's fear 90+ in 10 min with its greed 20 or under · SPY your way on the day 0.3%+.
 //   Contract: 1 strike in the money. Entry: limit 5% under the quote, cancelled after 5 min. Exit, whole ratchet: -75% stop until +20%;
 //   at +20% the stop jumps to +15%, then steps up 5% behind each new 5% high; out at 30 min if it never reaches +20%; 120 min max.
-//   TREND YOUR WAY (track.js "Option 2"): white dot or pane arrow, trend line your way, shading not against, 9:45-12:59; strong trend 1 ITM
-//   full size, weak trend 3 ITM half size; half at +10% then breakeven, runner out at minute 15, -75% stop, white dot x = out at minute 10.
+//   TREND YOUR WAY (track.js "Option 2"): white dot or pane arrow, trend line your way, shading not against, 9:45-12:59; STRONG TREND ONLY
+//   (Nov 29: SPY moved $0.30+ your way in 30 min and EMA13 is $0.10+ past EMA34), 1 ITM; half at +10% then breakeven, runner out at minute 15, -75% stop, white dot x = out at minute 10.
 //   SWING BREAK (swing.js): SPY fear (calls) / greed (puts) 95+ with the other 25 or under, first minute both break, SPY ran $1.00-3.50 against,
 //   12:00-2:59; 1 ITM; -50% stop until +10%, then ratchet (+5%, 5% behind each 5% high), out at 30 min if no +10%.
 //   Trend and Swing: skipped if any chart (SPY / call / put) has the user's Clean VF running against the trade at the signal.
@@ -248,6 +248,7 @@ async function main() {
               const m = { ...x._m, k: x._m.k, setup, weak: setup === "trend" && steps === 4, t: x.time, s: x.side, side: x.side === "C" ? "long" : "short", tod, contract: { sym: itmN(day, x.side, x._m.px, steps) } };
               m.brief = { setup, t: x.time, s: x.side, src: x._m.src || x._m.k, px: m.px, flag: x.flag, cleanVF_against: x.cvf_against, spy: [x.spy_fear, x.spy_greed] };
               log("signal", { ...m.brief, contract: m.contract.sym });
+              if (setup === "trend" && steps === 4) { log("mark_skip", { mark: m.brief, why: "weak trend (strong-trend Trend only, Nov 29)" }); continue; }
               if (setup !== "fade" && x.cvf_against !== "no") { log("mark_skip", { mark: m.brief, why: x.cvf_against === "yes" ? "Clean VF: a chart is running against it" : "Clean VF reading missing" }); continue; }
               await eng.onMarks([m], eng.kills);
               if (eng.pending) break;
