@@ -50,7 +50,7 @@ jobs:
         env:
           PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
           PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
-          SPY0DTE_BROKER: ${{ vars.SPY0DTE_BROKER }}
+          SPY0DTE_BROKER: "public"   # Nov 29: paper only, so it stays off the Robinhood login (the Fade bot uses it). Was: ${{ vars.SPY0DTE_BROKER }}
           RH_ACCOUNT: ${{ vars.RH_ACCOUNT }}
           RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
           SPY0DTE_LIVE: "no"   # PAPER ONLY (Nov 23, 2026). To go live again: ${{ vars.SPY0DTE_LIVE }}

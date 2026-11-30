@@ -348,7 +348,7 @@ function analyze(B0, o = {}) {
   }
   // fade candidates that still need the 1 ITM contract's bars for cF / cG
   for (const m of M) if (m.x && m.x.cfSym && m.k === "P" && !B.opt[m.x.cfSym]) { const rv = m.x.rv; if (rv && m.tw !== 1 && rv.mv15 <= -1.5 && rv.ne5 === 0 && rv.st < 0.8 && rv.vk >= 90 && rv.so <= 20 && rv.dm >= 0.3 && m.tod < 255) needs.add(m.x.cfSym); }
-  return { rows: out, needs: [...needs], cvfAt };
+  return { rows: out, needs: [...needs], cvfAt, kills }; // kills: the x marks so far (the live bot uses them for the white-dot x exit)
 }
 
 // (b) the small-win exits on a filled path (f = entryOf result, ts = the bar times after the fill)
