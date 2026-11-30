@@ -1,0 +1,5 @@
+{"at":"20:58:06","event":"robinhood","account":"…7145","type":"limited_margin","optionLevel":"option_level_3"}
+{"at":"20:58:06","event":"start","strategy":"Fade MAIN + Trend your way + Swing Break","mode":"LIVE (Robinhood)","balance":1000}
+{"at":"20:58:07","event":"check_robinhood","buyingPower":1000.49,"openPositions":0,"openOrders":0}
+{"at":"20:58:08","event":"check_spy_bars","count":211,"last":"2026-11-27T13:00:00-05:00"}
+{"at":"20:58:08","event":"check_contract","sym":"SPY261127C00727000","q":{"instrument":{"symbol":"SPY261127C00727000","type":"OPTION"},"outcome":"UNKNOWN","last":null,"lastTimestamp":null,"bid":null,"bidSize":null,"bidTimestamp":null,"ask":null,"askSize":null,"askTimestamp":null,"volume":null,"openInterest":null,"previousClose":null,"oneDayChange":null,"optionDetails":null,"bondDetails":null},"option_id":"not found: Robinhood: SPY261127C00727000 not found or not tradable"}
