@@ -1,0 +1,12 @@
+{"at":"10:30:07","event":"robinhood","account":"…7145","type":"limited_margin","optionLevel":"option_level_3"}
+{"at":"10:30:07","event":"start","strategy":"Fade MAIN + Trend your way + Swing Break","mode":"LIVE (Robinhood)","balance":1000}
+{"at":"10:30:08","event":"buying_power","robinhood":1000.49}
+{"at":"10:30:08","event":"watching","window":"10:01 AM - 1:44 PM signals","until":"3:10 PM"}
+{"at":"12:40:09","event":"signal","setup":"trend","t":"12:39","s":"C","src":"D","px":732.74,"flag":"weak trend, 3 ITM half port, white dot, both charts yes","cleanVF_against":"no","spy":[76,34.6],"contract":"SPY261130C00729000"}
+{"at":"12:40:09","event":"mark_skip","mark":{"setup":"trend","t":"12:39","s":"C","src":"D","px":732.74,"flag":"weak trend, 3 ITM half port, white dot, both charts yes","cleanVF_against":"no","spy":[76,34.6]},"why":"weak trend (strong-trend Trend only, Nov 29)"}
+{"at":"12:57:12","event":"signal","setup":"swing","t":"12:56","s":"P","src":"swing","px":734.24,"flag":"ran $1.59, SPY 85.8/28","cleanVF_against":"yes","spy":[28,85.8],"contract":"SPY261130P00736000"}
+{"at":"12:57:12","event":"mark_skip","mark":{"setup":"swing","t":"12:56","s":"P","src":"swing","px":734.24,"flag":"ran $1.59, SPY 85.8/28","cleanVF_against":"yes","spy":[28,85.8]},"why":"Clean VF: a chart is running against it"}
+{"at":"13:36:11","event":"signal","setup":"swing","t":"1:35","s":"C","src":"swing","px":732.96,"flag":"ran $1.99, SPY 99.5/12.8","cleanVF_against":"yes","spy":[99.5,12.8],"contract":"SPY261130C00731000"}
+{"at":"13:36:11","event":"mark_skip","mark":{"setup":"swing","t":"1:35","s":"C","src":"swing","px":732.96,"flag":"ran $1.99, SPY 99.5/12.8","cleanVF_against":"yes","spy":[99.5,12.8]},"why":"Clean VF: a chart is running against it"}
+{"at":"13:38:12","event":"signal","setup":"swing","t":"1:37","s":"C","src":"swing","px":733.6,"flag":"ran $1.16, SPY 86.9/25.3","cleanVF_against":"yes","spy":[86.9,25.3],"contract":"SPY261130C00732000"}
+{"at":"13:38:12","event":"mark_skip","mark":{"setup":"swing","t":"1:37","s":"C","src":"swing","px":733.6,"flag":"ran $1.16, SPY 86.9/25.3","cleanVF_against":"yes","spy":[86.9,25.3]},"why":"Clean VF: a chart is running against it"}
