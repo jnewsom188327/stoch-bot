@@ -6,7 +6,8 @@
 //   One trade at a time · 50% of the account (whole contracts, never more than Robinhood's buying power, capped by VIBE_MAX_CONTRACTS)
 //   Exit: all out at +10% (resting limit sell placed right after the fill), stop -25% (bar low, then a marketable sell), 60 min max
 //   Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day
-//   dot_put_stall is OFF: its "first dots" reading comes from the chart pages' leans text, which the bot can't get live.
+//   dot_put_stall is OFF (see DISABLED). first_dots (1st-3rd white-dot signal on that side today, the Clean VF Calls & Puts page's
+//   leans() count) is still computed live and logged.
 //
 // VIBE_LIVE = "yes" -> real orders on Robinhood. Anything else -> DRY RUN: the same decisions, judged on the live bars exactly like the backtest,
 // with every order it would place written to the log. Prices from Public; orders to Robinhood (rh.js). Files: spy0dte/vibe/.
@@ -23,7 +24,9 @@ const STATE = path.join(DIR, "state.json");
 const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
-const DISABLED = { dot_put_stall: "no leans reading live (first_dots)" };
+// dot_put_stall stays off (user's call, Dec 1): first_dots is computed live (vibe/readings.js) and logged on every white dot, but live it also
+// counts dots the chart page saved no reading for (blank = no in the backtest); on Nov 3-30 those added 6 trades, 2 won. To trade it: {}.
+const DISABLED = { dot_put_stall: "off for now (live first_dots also counts dots the backtest had no reading for)" };
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
 const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
@@ -390,7 +393,7 @@ function writeSummary({ day, live, st, events, rows, error, sawToday = true }) {
   for (const t of T) L.push(`- ${t.t} **${t.setup}** ${t.sym} x${t.q} @ ${t.fill} → **${t.ret >= 0 ? "+" : ""}${t.ret}%** (${t.pnl >= 0 ? "+" : ""}${usd(t.pnl)}) · ${t.why} · ${t.mins} min`);
   const matched = rows.filter((r) => r.matched && !r.taken);
   if (matched.length) L.push("", "**Setups that matched but weren't taken:** " + matched.map((r) => `${r.time} ${r.matched} (${r.skip.replace(/^no setup.*?·\s*/, "")})`).join(" · "));
-  L.push("", `dot_put_stall is off (no leans reading live). Every mark, taken or skipped, is in spy0dte/vibe/marks_log.csv.`);
+  L.push("", `Every mark, taken or skipped, is in spy0dte/vibe/marks_log.csv.`);
   if (st.halt) L.push("", `**Stopped today:** ${st.halt}`);
   if (error) L.push("", "**Error:** `" + String(error).slice(0, 300).replace(/`/g, "'") + "`");
   const all = st.trades, aw = all.filter((t) => t.v > 0).length;

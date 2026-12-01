@@ -9,7 +9,11 @@
 //                    the marks of minute tod+3 are in (the core waits for the next entry trigger once it turns true).
 //   x_printed      - an x within 10 min after the dot: logged when known, never traded.
 //   big_move_day   - uses SPY at 10:59: logged only.
-//   first_dots, not_stretched, pegged, ttm_*, other_curling, leans - from the chart pages' "leans" text: not available live (null).
+//   not_stretched, pegged, ttm_*, other_curling - from the chart pages' "leans" text: not computed live (null).
+//
+// first_dots (the Clean VF Calls & Puts page's leans(), confirmed by the user Dec 1, 2026): this white dot is the 1st, 2nd or 3rd
+// white-dot ("stall") signal on its side today, i.e. fewer than 3 earlier same-side stall signals before the dot's time.
+// Blank (= false) before 9:50 (the page needs 20 one-minute SPY bars before the dot's own; the 9:49 dot on Nov 11 reads false there). Only white dots get it (arrows / pane arrows: null).
 
 const r3 = (x) => +x.toFixed(3);
 const r1 = (x) => +x.toFixed(1);
@@ -57,10 +61,10 @@ function spyReadings(A, tod, d) {
 }
 
 /**
- * readingsFor(m, A, dayMarks) -> { readings, pending, raw }
+ * readingsFor(m, A, dayMarks, stalls) -> { readings, pending, raw }   stalls: computeMarks().stalls (white-dot signals so far)
  *  m: { k, s, src, tod, tw, ag, otw, kill, busy, e }   dayMarks: every mark of the day seen so far (m included or not)
  */
-function readingsFor(m, A, dayMarks) {
+function readingsFor(m, A, dayMarks, stalls = null) {
   const d = m.s === "C" ? 1 : -1, i = m.tod;
   const { mv30, eg, rv } = spyReadings(A, i, d);
   const C = A.C, O = A.O, H = A.H, L = A.L;
@@ -83,7 +87,8 @@ function readingsFor(m, A, dayMarks) {
     dot_before: b(near.length > 0),
     near_extreme: ex == null ? null : b(ex <= 0.5), day_your_way: i < C.length ? b(d * (C[i] - O[0]) > 0) : null,
     big_move_day: C.length > 89 ? b(Math.abs(((C[89] - O[0]) / O[0]) * 100) >= 0.9) : null,
-    first_dots: null, not_stretched: null, pegged: null, ttm_deep_curl: null, ttm_fast: null, other_curling: null,
+    first_dots: m.k !== "D" || !stalls ? null : i < 20 ? 0 : b(stalls.filter((x) => x.side === (m.s === "C" ? "long" : "short") && x.ts < m.ts).length < 3),
+    not_stretched: null, pegged: null, ttm_deep_curl: null, ttm_fast: null, other_curling: null,
   };
   // pane_with can still turn true until the marks of minute tod+3 are in (core time tod+2, see core.js)
   const pending = m.k !== "P" && !readings.pane_with ? { pane_with: i + 2 } : {};

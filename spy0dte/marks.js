@@ -63,7 +63,7 @@ function osi(day, cp, K, expiry, root = "SPY") {
 }
 
 /**
- * computeMarks(day, spyBars, optBars) -> { marks, kills, rows }
+ * computeMarks(day, spyBars, optBars) -> { marks, kills, rows, stalls }
  *  spyBars: Public SPY 1m bars (closed only), optBars: { OSI: Public bars } for the 0DTE pane strikes.
  *  marks: [{ ts, t, k:"A"|"D"|"P", src, side, s:"C"|"P", grade, px, tod, busy, tw, ag, kill, contract }]
  */
@@ -135,7 +135,9 @@ function computeMarks(day, spyBars, optBars, root = "SPY") { // root: the underl
   }
   out.sort((x, y) => x.ts - y.ts); // stable, same order as build_day.js
   const kills = S.sigs.filter((x) => x.kind === "kill").map((x) => ({ ts: x.t, side: x.side }));
-  return { marks: out, kills, rows: R };
+  // every white-dot ("stall") signal so far, for the chart pages' "first dots" reading (vibe trader)
+  const stalls = S.sigs.filter((x) => x.kind === "stall").map((x) => ({ ts: x.t, side: x.side }));
+  return { marks: out, kills, rows: R, stalls };
 }
 
 module.exports = { computeMarks, closedOnly, contractFor, shiftContract, trendStrength, paneStrikes, osi, barStart, coreT };

@@ -40,7 +40,7 @@ class LiveDay {
    */
   onBar(B, spyBars, paneOpt, optBars) {
     const A = (this.A = spyArrays(spyBars, coreT));
-    const { marks } = computeMarks(this.day, spyBars, paneOpt);
+    const { marks, stalls } = computeMarks(this.day, spyBars, paneOpt);
     const fresh = [];
     for (const m of marks) {
       const k = keyOf(m);
@@ -56,7 +56,7 @@ class LiveDay {
       this.seen.set(k, vm); this.dayMarks.push(vm); fresh.push(vm);
     }
     // readings for the new marks (all of this minute's marks are in the day list first, so same-minute marks see each other)
-    for (const vm of fresh) { const r = readingsFor(vm, A, this.dayMarks); vm.readings = r.readings; vm.pending = r.pending; vm.raw = r.raw; }
+    for (const vm of fresh) { const r = readingsFor(vm, A, this.dayMarks, stalls); vm.readings = r.readings; vm.pending = r.pending; vm.raw = r.raw; }
     // pane_with on earlier dots/arrows can still turn true from a new pane arrow (within 3 min)
     if (fresh.some((x) => x.k === "P"))
       for (const vm of this.dayMarks) if (vm.k !== "P" && vm.pending && vm.pending.pane_with != null && !vm.readings.pane_with)

@@ -8,7 +8,7 @@
 // A) DECISIONS  - core.js fed the reference's own readings (marks_itm.csv) on the same marks: must match trade for trade.
 // B) READINGS   - the live mark + reading code (vibe/live.js, marks.js, vibe/readings.js) replayed minute by minute on the
 //                 saved bars, using only bars that had closed by then; compared with marks_itm.csv mark by mark.
-// C) LIVE PIPE  - B feeding core.js, exactly as vibebot.js runs it (dot_put_stall off: no leans reading live).
+// C) LIVE PIPE  - B feeding core.js, exactly as vibebot.js runs it (dot_put_stall off), and with every setup on.
 // Pass: A matches exactly; with the full marks.json also 87 trades and $20,890 within a few trades / 2%.
 const fs = require("fs");
 const os = require("os");
@@ -23,7 +23,7 @@ const RB_FILE = path.join(__dirname, "vibe", "rulebook.json");
 const CSV = path.join(PAR, "marks_itm.csv");
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const usd = (x) => "$" + Math.round(x).toLocaleString("en-US");
-const DISABLED_LIVE = { dot_put_stall: "no leans reading live (first_dots)" };
+const DISABLED_LIVE = { dot_put_stall: "off live (user's call, Dec 1)" }; // as vibebot.js ships; layer C also shows it switched on
 
 // ---------- inputs ----------
 // the repo's minute pulls (results/), plus days the repo doesn't have yet from vibe/parity/ (Nov 30: Robinhood's feed, see README)
@@ -151,7 +151,7 @@ function main() {
   console.log("   " + headline(A, "bot"));
   const nA = showDiff(diff(ref.trades, A.trades));
   const A2 = runA(M, R, DISABLED_LIVE);
-  console.log("   as it will trade live (dot_put_stall off): " + headline(A2, "bot"));
+  console.log("   as it ships (dot_put_stall off): " + headline(A2, "bot"));
 
   let pass = nA === 0;
   if (days[0] === "11/3" && days[days.length - 1] === "11/30") {
@@ -177,7 +177,7 @@ function main() {
   if (missing.length) console.log("   missed: " + missing.slice(0, 12).join(", ") + (missing.length > 12 ? " ..." : ""));
   if (extra.length) console.log("   extra: " + extra.slice(0, 12).join(", ") + (extra.length > 12 ? " ..." : ""));
   const USED = ["vixfix_reversal", "reversal", "ran_hard", "stalled", "fg80", "shade_ok", "spy_30m_your_way", "two_charts", "pane_with"];
-  const LOGGED = ["trend_your_way", "shade_your_way", "option_trend_your_way", "busy", "strong_trend", "shrinking", "first_of_kind", "dot_before", "near_extreme", "day_your_way", "big_move_day"];
+  const LOGGED = ["first_dots", "trend_your_way", "shade_your_way", "option_trend_your_way", "busy", "strong_trend", "shrinking", "first_of_kind", "dot_before", "near_extreme", "day_your_way", "big_move_day"];
   let badUsed = 0;
   for (const [label, fields] of [["used to trade", USED], ["logged only", LOGGED]]) {
     const parts = [];
@@ -190,15 +190,27 @@ function main() {
     console.log(`   ${label}: ` + parts.join(" · "));
   }
 
+  // first_dots, mark by mark (white dots): live count vs the chart page's reading in marks_itm.csv
+  {
+    const rowsFD = [];
+    for (const [k, r] of Object.entries(R)) { const m = live.get(k); if (!m || m.k !== "D" || !repoDays.has(k.split("|")[0])) continue; if (+r.first_dots !== +m.readings.first_dots) rowsFD.push(`${k.replace(/\|D\|\|/, " dot ")} (file ${r.first_dots === "" ? "blank" : r.first_dots}${r.has_reading === "0" ? ", page saved no reading" : ""} / live ${m.readings.first_dots})`); }
+    const nD = Object.keys(R).filter((k) => k.split("|")[2] === "D" && live.has(k) && repoDays.has(k.split("|")[0])).length;
+    console.log(`   first_dots on white dots: ${nD - rowsFD.length}/${nD} match` + (rowsFD.length ? ":\n     " + rowsFD.join("\n     ") : ""));
+  }
+
   // C) the whole live pipeline
   console.log("\nC) LIVE PIPELINE · live marks + readings + bot core (what vibebot.js does), same days");
   const refDays = ref.trades.filter((t) => repoDays.has(t.d));
   const refScoped = given ? reference(buildMarks()) : ref; // the reference on the repo's days only
   console.log("   reference, same days: " + refScoped.head);
-  console.log("   " + headline(C, "bot (dot_put_stall off)"));
+  console.log("   " + headline(C, "bot, as it ships (dot_put_stall off)"));
   const Aoff = given ? runA(JSON.parse(fs.readFileSync(buildMarks(), "utf8")), R, DISABLED_LIVE) : A2;
-  console.log("   vs A with dot_put_stall off (same rules, reference readings):");
+  console.log("   vs A with dot_put_stall off (same rules, the reference's readings):");
   showDiff(diff(Aoff.trades, C.trades));
+  const Con = runLive({});
+  const ds = (a) => { const s = a.filter((t) => t.setup === "dot_put_stall"); return `${s.length} trades, ${s.filter((t) => t.ret > 0).length} won`; };
+  console.log("   with dot_put_stall ON (live first_dots): " + headline(Con, "bot") + ` · dot_put_stall ${ds(Con.trades)} (reference: ${ds(ref.trades.map((t) => ({ ...t, setup: t.s })))})`);
+  if (arg("--dump")) fs.writeFileSync(arg("--dump"), JSON.stringify({ ref: ref.trades, live: C.trades }));
   void refDays; void H;
 
   console.log(`\n${pass ? "PASS" : "FAIL"}: decisions ${nA === 0 ? "match the reference trade for trade" : "differ from the reference"}` + (badUsed ? ` · ${badUsed} live reading mismatches on trade fields (listed above)` : " · live readings match on every trade field"));

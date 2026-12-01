@@ -23,7 +23,7 @@ Replaces the Fade + Trend + Swing live bot (`spy0dte_fade.yml`, now dry run only
 | spy_pane_put_rev | SPY pane arrow, put | reversal | first green close (10 min) |
 | arrow_call_stall | arrow, call | stalled, pane_with | first green close (10 min) |
 
-**dot_put_stall is off.** Its `first_dots` reading comes from the chart pages' "leans" text ("1st-3rd"), which the bot can't read live. It's logged as skipped ("no leans reading"). On Nov 3–30 that takes the backtest from $20,885 / 87 trades to $13,679 / 74 trades.
+**dot_put_stall is off** (your call, Dec 1). Its `first_dots` reading is the Clean VF Calls & Puts page's leans() count: the dot is the 1st, 2nd or 3rd white-dot ("stall") signal on its side today, false before 9:50. The bot computes it live and logs it on every white dot, and it matches the page on all 416 dots where the page saved a reading. But 36 dots in `marks_itm.csv` are blank because the page saved no reading, and the backtest counted those as "no". Live counts them, and on Nov 3–30 that added 6 trades (2 won, 4 stopped): the setup goes 15 of 20 instead of 13 of 14, and the account ends at $12,375 instead of about $13,000. To trade it anyway: `DISABLED = {}` in `../vibebot.js`.
 
 ## Switches (repo variables)
 
