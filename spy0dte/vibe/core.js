@@ -51,8 +51,10 @@ class VibeCore {
     this.watches = []; this.pos = null; this.marks = [];
   }
 
-  newDay(day) {
+  // resume = a restart later the same day: keep the day's losses, sit-outs, gain lock and start balance (only the stop reason clears)
+  newDay(day, { resume = false } = {}) {
     const st = this.st;
+    if (resume && st.day === day) { st.busy = -1; st.halt = null; st.lost = st.lost || []; st.losses = st.losses || 0; this.watches = []; this.pos = null; this.marks = []; return; }
     st.day = day; st.dayStart = st.balance; st.dayPeak = 0; st.losses = 0; st.lost = []; st.locked = false; st.busy = -1; st.halt = null;
     this.watches = []; this.pos = null; this.marks = [];
   }

@@ -106,7 +106,9 @@ async function main() {
   // ---------- the day ----------
   const rows = new Map(); // mark id -> its log row
   const core = new VibeCore({ rb, state: st, mode: LIVE ? "live" : "sim", exact: !LIVE, disabled: DISABLED, maxContracts: MAX_C, log: (e, t) => { if (e === "trade") onTrade(t); else log(e, t); } });
-  core.newDay(day);
+  const resume = process.env.RESTART === "yes" && st.day === day;
+  core.newDay(day, { resume });
+  if (resume) log("restart_resumed", { losses: st.losses, satOut: st.lost, dayStart: st.dayStart, locked: st.locked, note: "today's losses still count" });
   const gex = new X.Gex(log);
   const mcache = {};
   let spyNow = [], paneNow = {};
@@ -205,7 +207,12 @@ async function main() {
       log("entry_fill", { setup: w.s.id, sym: w.m.sym, qty: f, price: +o.averagePrice, from: "resting bid" });
       const row = rows.get(w.m.id); if (row) row.taken = w.s.id;
       await placeTP();
-    } else if (["CANCELLED", "REJECTED"].includes(o.status)) { rest = null; if (o.status === "REJECTED") throw new Error("entry bid rejected: " + o.rejectReason); }
+    } else if (["CANCELLED", "REJECTED"].includes(o.status)) {
+      // Robinhood refused or cancelled the bid itself (Dec 1: it did both, with no reason): skip THIS entry, keep watching the day
+      rest = null;
+      if (w.state !== "done") { w.state = "done"; const row = rows.get(w.m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: Robinhood ${o.status.toLowerCase()} the bid`; }
+      log("entry_refused", { setup: w.s.id, mark: w.m.t, status: o.status, reason: o.rejectReason || o.raw_state || "", note: "skipped this entry; still trading today" });
+    }
   }
 
   // sell everything held (marketable limit at the bid), after pulling the +10% sell
@@ -239,6 +246,10 @@ async function main() {
       const o = await broker.order(p.tpId);
       if (o.status === "FILLED") { p.tpId = null; const q = await quote(p.m.sym).catch(() => null); lastPos = { ...(lastPos || {}), spreadOut: q && q.spread }; return booked(+o.averagePrice, "+10%", p.tpSeen ?? p.m.P.h.length - 1); }
     }
+    // the -25% stop on the live bid, every few seconds (the bar check alone sold at -35% on Dec 1)
+    const stopPx = p.fillPx * (1 - rb.setups.find((s) => s.id === p.s.id).exit.stop_pct / 100);
+    const q = await quote(p.m.sym).catch(() => null);
+    if (q && q.bid > 0 && q.bid <= stopPx) { p.exiting = true; log("stop_hit", { sym: p.m.sym, bid: q.bid, stop: +stopPx.toFixed(2), note: "bid at/under the stop" }); return liveExit(`stop -${Math.round((1 - stopPx / p.fillPx) * 100)}%`); }
     if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) return liveExit("60 min (clock)");
     if (tod >= HARD_CLOSE) return liveExit("3:25 PM close");
   }
