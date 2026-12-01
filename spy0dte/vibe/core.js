@@ -211,4 +211,21 @@ function view(P, k) {
   return { h: P.h, l: P.l, c: P.c, n, done: !!P.final && n === P.h.length, eLive: !!P.eLive };
 }
 
-module.exports = { VibeCore, loadRulebook, ENTRY, triggerOk, hm2tod, view };
+// One setup on one mark, on its own (no account, no other trades, no day rules): the same entry and exits as the core.
+// m.P must be the whole path (final). Returns null if the setup never entered, else { i, start, v, j, why }.
+function standalone(m, s) {
+  const P = view(m.P, 1e9), en = ENTRY[s.entry.type](P, 0);
+  if (!en || en === "wait") return null;
+  const start = m.tod + en.i;
+  if (start < hm2tod(s.window[0]) || start >= hm2tod(s.window[1]) || start < 15) return null;
+  const px = m.e * (1 + en.p / 1000) + 0.01, sl = s.exit.stop_pct / 100, tp = s.exit.trim.at_pct / 100;
+  const end = Math.min(P.n, en.i + 61), R = (a, j) => (m.e * (1 + a[j] / 1000)) / px - 1;
+  for (let j = en.i + 1; j < end; j++) {
+    if (R(P.l, j) <= -sl) return { i: en.i, start, v: -sl - 0.01 / px, j, why: "stop", px };
+    if (R(P.h, j) >= tp) return { i: en.i, start, v: tp, j, why: "+10%", px };
+  }
+  const j = end - 1;
+  return { i: en.i, start, v: R(P.c, j), j, why: "60 min", px };
+}
+
+module.exports = { VibeCore, loadRulebook, ENTRY, triggerOk, hm2tod, view, standalone, yes };

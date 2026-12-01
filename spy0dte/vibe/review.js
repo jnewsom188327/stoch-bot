@@ -1,0 +1,162 @@
+// Daily review of the vibe trader: better or worse, weak spots, and possible new edges. Never changes a rule (the user approves changes).
+//   node spy0dte/vibe/review.js [YYYY-MM-DD]     (default: the latest day with saved bars)  -> spy0dte/vibe/reviews/<day>.md
+// Every day it:
+//   1. replays every saved day (Nov 3 on) through the bot's own live pipeline (replay.js = live.js + core.js), as the bot ships
+//   2. compares today's LIVE trades (state.json) with what the rules said on today's bars: missed / extra trades, fill slippage
+//   3. scores each setup on its own on every signal (all days, last 10, today) and flags any under 80% on its last 10 (rulebook nightly_review)
+//   4. lists today's weak spots: losers, winners skipped because a trade was open, entries that didn't fill
+//   5. scans trigger x reading combos for new candidates: 85%+ on 15+ trades across 5+ days (rulebook nightly_review), not already a setup
+const fs = require("fs");
+const path = require("path");
+const { loadRulebook, standalone, yes, triggerOk } = require("./core");
+const { dayFiles, runReplay } = require("./replay");
+const { DISABLED } = require("./settings");
+
+const DIR = __dirname;
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+const sgn = (x, d = 1) => (x >= 0 ? "+" : "") + x.toFixed(d);
+const KIND = { D: "white dot", A: "arrow", P: "pane arrow" };
+
+// readings that are known at the mark (no look-ahead), for the combo scan
+const READS = ["trend_your_way", "shade_ok", "shade_your_way", "option_trend_your_way", "busy", "strong_trend", "spy_30m_your_way", "ran_hard", "stalled",
+  "shrinking", "fg80", "reversal", "vixfix_reversal", "first_of_kind", "first_dots", "two_charts", "pane_with", "dot_before", "near_extreme", "day_your_way", "under_3"];
+const TRIGGERS = [
+  { mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }, { mark: "arrow", side: "call" }, { mark: "arrow", side: "put" },
+  { mark: "pane arrow", chart: "SPY", side: "call" }, { mark: "pane arrow", chart: "SPY", side: "put" },
+  { mark: "pane arrow", chart: "call", side: "call" }, { mark: "pane arrow", chart: "put", side: "put" },
+];
+const ENTRIES = ["at_mark", "bid_under", "first_green_close", "dip_then_green"];
+const trigName = (t) => (t.chart ? `${t.chart} pane ` : t.mark === "white dot" ? "white dot " : "arrow ") + t.side + "s";
+
+function main() {
+  const rb = loadRulebook();
+  const files = dayFiles();
+  if (!files.length) throw new Error("no saved bars");
+  const day = process.argv[2] || files[files.length - 1].day;
+  if (!files.some((f) => f.day === day)) throw new Error(`no bars saved for ${day} (spy0dte/vibe/bars/bars_${day}.json): run pull_bars.js after the close`);
+  const upto = files.filter((f) => f.day <= day);
+
+  // 1) the model account, as the bot ships, over every day up to today (full paths kept for the standalone scoring)
+  const M = runReplay({ disabled: DISABLED, files: upto, full: true, rb });
+  const days = upto.map((f) => f.day);
+  const byDay = {};
+  for (const t of M.trades) (byDay[t.day] = byDay[t.day] || []).push(t);
+  const dayRet = (d) => { const T = byDay[d] || []; if (!T.length) return 0; const start = T[0].eq - T[0].pnl; return (T[T.length - 1].eq / start - 1) * 100; };
+  const model = byDay[day] || [];
+
+  // 2) live trades today (state.json is committed by the bot at the end of each run)
+  let st = {}; try { st = JSON.parse(fs.readFileSync(path.join(DIR, "state.json"), "utf8")); } catch {}
+  const live = (st.trades || []).filter((t) => t.day === day && t.live);
+  const dry = (st.trades || []).filter((t) => t.day === day && !t.live);
+  const key = (t) => `${t.t} ${t.setup}`;
+  const mk = new Map(model.map((t) => [key(t), t])), lk = new Map(live.map((t) => [key(t), t]));
+  let rows = []; try { rows = readCsv(path.join(DIR, "marks_log.csv")).filter((r) => r.day === day); } catch {}
+  const skipOf = (t) => { const r = rows.find((x) => x.time === t.t && (x.matched || "").includes(t.setup)); return r ? (r.skip || "").split(" · ").find((x) => x.startsWith(t.setup)) || r.skip : "no live log row"; };
+
+  // 3) every setup on its own, on every signal
+  const marks = M.marks, rec = {};
+  const setups = rb.setups;
+  for (const s of setups) rec[s.id] = [];
+  for (const m of marks) for (const s of setups) {
+    if (!triggerOk(m, s.trigger) || !s.require.every((a) => yes(m, a)) || s.veto.some((a) => yes(m, a))) continue;
+    const o = standalone(m, s); if (o) rec[s.id].push({ d: m.d, t: m.t, win: o.v > 0, v: o.v, m });
+  }
+
+  // 4) weak spots today
+  const todayMarks = marks.filter((m) => m.d === day);
+  const skippedWinners = [];
+  for (const s of setups) for (const r of rec[s.id].filter((x) => x.d === day && x.win)) {
+    const traded = model.some((t) => t.t === r.t && t.setup === s.id);
+    if (!traded && !DISABLED[s.id]) skippedWinners.push(`${r.t} ${s.id}`);
+  }
+
+  // 5) combo scan: every trigger x entry x (one or two readings) on every mark, standalone
+  const ent = new Map(); // mark -> entry type -> outcome
+  for (const m of marks) { const o = {}; for (const e of ENTRIES) o[e] = standalone(m, { entry: { type: e }, window: rb.account.entry_window, exit: setups[0].exit }); ent.set(m, o); }
+  const have = new Set(setups.map((s) => [trigName(s.trigger), s.entry.type, [...s.require].sort().join("+")].join("|")));
+  // signals the current setups (as shipped) already take: a candidate only counts for the trades it ADDS
+  const covered = new Set();
+  for (const s of setups) if (!DISABLED[s.id]) for (const r of rec[s.id]) covered.add(r.m);
+  const cands = [];
+  for (const tr of TRIGGERS) {
+    const ms = marks.filter((m) => triggerOk(m, tr));
+    for (const e of ENTRIES) {
+      const pool = ms.map((m) => ({ m, o: ent.get(m)[e] })).filter((x) => x.o);
+      for (let a = 0; a < READS.length; a++) for (let b = a; b < READS.length; b++) {
+        const req = a === b ? [READS[a]] : [READS[a], READS[b]];
+        const hit = pool.filter((x) => req.every((r) => yes(x.m, r)));
+        if (hit.length < 15) continue;
+        const won = hit.filter((x) => x.o.v > 0).length, nd = new Set(hit.map((x) => x.m.d)).size;
+        if (won / hit.length < 0.85 || nd < 5) continue;
+        const id = [trigName(tr), e, [...req].sort().join("+")].join("|");
+        const last10 = hit.slice(-10).filter((x) => x.o.v > 0).length;
+        const add = hit.filter((x) => !covered.has(x.m)), addWon = add.filter((x) => x.o.v > 0).length;
+        const sig = hit.map((x) => x.m.id).join(",");
+        cands.push({ id, sig, tr: trigName(tr), e, req, n: hit.length, won, nd, avg: hit.reduce((s, x) => s + x.o.v, 0) / hit.length, last10, inBook: have.has(id), today: hit.filter((x) => x.m.d === day).length, add: add.length, addWon });
+      }
+    }
+  }
+  // keep the strongest, drop combos whose signals are a subset of a stronger listed one with the same trigger/entry
+  cands.sort((x, y) => y.won / y.n - x.won / x.n || y.add - x.add || x.req.length - y.req.length);
+  const seenSig = new Set(), fresh = [];
+  for (const c of cands) { // only combos that add 3+ trades the current setups don't take; one per identical signal set
+    if (c.inBook || c.add < 3 || seenSig.has(c.sig)) continue;
+    seenSig.add(c.sig); fresh.push(c);
+    if (fresh.length >= 8) break;
+  }
+
+  // ---------- write ----------
+  const L = [];
+  const lpnl = live.reduce((s, t) => s + t.pnl, 0), lwon = live.filter((t) => t.v > 0).length;
+  const avg = days.slice(0, -1).reduce((s, d) => s + dayRet(d), 0) / Math.max(1, days.length - 1);
+  const today = dayRet(day);
+  const verdict = today > avg + 2 ? "BETTER than an average day" : today < avg - 2 ? "WORSE than an average day" : "about an average day";
+  L.push(`## Vibe trader review · ${day}`, "");
+  L.push(`**Verdict:** the rules made ${sgn(today)}% on today's bars, ${verdict} (average ${sgn(avg)}% over ${days.length - 1} earlier days).`);
+  L.push(`**Live:** ${live.length ? `${live.length} trade${live.length === 1 ? "" : "s"}, ${lwon} won, ${lpnl >= 0 ? "+" : ""}${usd(lpnl)}` : dry.length ? `dry run only (${dry.length} trades)` : "no live trades"} · **rules said:** ${model.length} trades, ${model.filter((t) => t.v > 0).length} won`);
+  L.push("");
+  L.push("### Live vs the rules");
+  if (!model.length && !live.length) L.push("- No setup fired today.");
+  for (const t of model) {
+    const l = lk.get(key(t));
+    if (l) { const slip = l.fill - t.px; L.push(`- ${t.t} ${t.setup}: rules ${sgn(t.ret)}% @ ${t.px.toFixed(2)} · live ${sgn(l.ret)}% @ ${l.fill} (fill ${slip >= 0 ? "+" : ""}${slip.toFixed(2)}${Math.abs(slip) >= 0.03 ? " ⚠️" : ""}) · ${l.why}`); }
+    else L.push(`- ${t.t} ${t.setup}: rules ${sgn(t.ret)}% · **not traded live** (${live.length || rows.length ? skipOf(t) : "no live run"})`);
+  }
+  for (const l of live) if (!mk.has(key(l))) L.push(`- ${l.t} ${l.setup}: **live only** ${sgn(l.ret)}% @ ${l.fill} (${l.why}): the rules on the saved bars didn't take it`);
+  L.push("", "### Setups on their own (every signal, all saved days)");
+  L.push("| setup | trades | won | last 10 | today | flag |", "|---|---|---|---|---|---|");
+  for (const s of setups) {
+    const r = rec[s.id], w = r.filter((x) => x.win).length, l10 = r.slice(-10), w10 = l10.filter((x) => x.win).length, td = r.filter((x) => x.d === day);
+    const flag = DISABLED[s.id] ? "off" : l10.length >= 10 && w10 / l10.length < 0.7 ? "⚠️ <70%: propose log only" : l10.length >= 10 && w10 / l10.length < 0.8 ? "⚠️ <80%: propose half size" : "ok";
+    L.push(`| ${s.id} | ${r.length} | ${pct(w, r.length)}% | ${w10}/${l10.length} | ${td.length ? `${td.filter((x) => x.win).length}/${td.length}` : "–"} | ${flag} |`);
+  }
+  L.push("", "### Weak spots today");
+  const losers = [...model.filter((t) => t.v < 0)];
+  if (losers.length) for (const t of losers) { const m = todayMarks.find((x) => x.t === t.t && x.row && (x.row.matched || []).includes(t.setup)); L.push(`- Loser ${t.t} ${t.setup} ${sgn(t.ret)}%${m ? ` · readings on: ${READS.filter((r) => yes(m, r)).join(", ")}` : ""}`); }
+  else L.push("- No losers under the rules today.");
+  if (skippedWinners.length) L.push(`- Winners skipped (a trade was open or the day had stopped): ${skippedWinners.join(", ")}`);
+  const nf = rows.filter((r) => /not filled|can't afford/.test(r.skip || ""));
+  if (nf.length) L.push(`- Entries that didn't fill / couldn't size live: ${nf.map((r) => `${r.time} ${r.matched}`).join(", ")}`);
+  if (rows.length && Math.abs(rows.length - todayMarks.length) > 3) L.push(`- ⚠️ The live log has ${rows.length} marks, the replay ${todayMarks.length}: check the bot's mark reading.`);
+  L.push("", "### Possible new setups (need your OK)");
+  L.push("85%+ won on 15+ trades across 5+ days, scored on their own, adding 3+ trades the current setups don't take.");
+  if (!fresh.length) L.push("- None today.");
+  for (const c of fresh) L.push(`- ${c.tr} · ${c.req.join(" + ")} · ${c.e.replace(/_/g, " ")}: ${c.won}/${c.n} (${pct(c.won, c.n)}%), ${c.nd} days, avg ${sgn(c.avg * 100)}%, last 10 ${c.last10}/10 · adds ${c.add} trades (${c.addWon} won)${c.today ? ` · ${c.today} today` : ""}`);
+  L.push("", `_Model account (as shipped, $1,000 on ${days[0]}): ${usd(M.st.balance)} after ${M.trades.length} trades. Days replayed: ${days.length}._`);
+
+  const out = path.join(DIR, "reviews");
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, `${day}.md`), L.join("\n") + "\n");
+  fs.writeFileSync(path.join(out, `${day}.title`), `${verdict.split(" ")[0]} · rules ${sgn(today)}% · live ${live.length ? (lpnl >= 0 ? "+" : "") + usd(lpnl) : "none"}`);
+  console.log(L.join("\n"));
+}
+
+function readCsv(f) {
+  const txt = fs.readFileSync(f, "utf8").trim().split("\n"), H = splitCsv(txt[0]);
+  return txt.slice(1).map((l) => { const v = splitCsv(l), o = {}; H.forEach((h, i) => (o[h] = v[i])); return o; });
+}
+function splitCsv(l) { const out = []; let cur = "", q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; }
+
+if (require.main === module) { try { main(); } catch (e) { console.error(String(e.stack || e)); process.exit(1); } }
+module.exports = { main };
