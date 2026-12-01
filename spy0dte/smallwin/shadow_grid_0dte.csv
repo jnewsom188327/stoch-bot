@@ -1,55 +1,55 @@
 Account,Exits,Size %,End $,Worst drop %,Win %,Trades,Won,Worst trade %,Worst hit to account %,Worst day %,Green days,Days traded
-All 5 (trend safe),own,25,20083,-18,77,145,111,-75,-12,-16,16,18
-All 5 (trend safe),own,50,266447,-34,77,145,111,-75,-24,-31,16,18
-All 5 (trend safe),own,100,13788125,-62,77,145,111,-75,-49,-60,15,18
-All 5 (trend safe),small-win,25,1169,-38,57,188,108,-21,-5,-15,9,18
-All 5 (trend safe),small-win,50,1194,-65,57,188,108,-21,-11,-29,9,18
-All 5 (trend safe),small-win,100,821,-91,57,188,108,-21,-21,-54,9,18
+All 5 (trend safe),own,25,19029,-18,75,151,114,-75,-12,-16,16,19
+All 5 (trend safe),own,50,236757,-34,75,151,114,-75,-24,-31,16,19
+All 5 (trend safe),own,100,10394929,-62,75,151,114,-75,-49,-60,15,19
+All 5 (trend safe),small-win,25,1115,-38,58,197,114,-21,-5,-15,9,19
+All 5 (trend safe),small-win,50,1079,-65,58,197,114,-21,-11,-29,9,19
+All 5 (trend safe),small-win,100,647,-91,58,197,114,-21,-21,-54,9,19
 Fade MAIN,own,25,1658,0,100,10,10,0,0,4,9,9
 Fade MAIN,own,50,2680,0,100,10,10,0,0,7,9,9
 Fade MAIN,own,100,6550,0,100,10,10,0,0,14,9,9
 Fade MAIN,small-win,25,1336,-2,85,13,11,-6,-2,0,8,9
 Fade MAIN,small-win,50,1767,-3,85,13,11,-6,-3,0,8,9
 Fade MAIN,small-win,100,3012,-6,85,13,11,-6,-6,0,8,9
-Lined up,own,25,2492,-14,74,38,28,-38,-9,-14,11,13
-Lined up,own,50,5727,-27,74,38,28,-38,-19,-27,11,13
-Lined up,own,100,23957,-51,74,38,28,-38,-38,-51,11,13
-Lined up,small-win,25,924,-15,47,38,18,-20,-5,-6,6,13
-Lined up,small-win,50,831,-29,47,38,18,-20,-10,-13,6,13
-Lined up,small-win,100,620,-55,47,38,18,-20,-20,-25,6,13
-Small-win bot + Fade,own,25,2169,-7,70,82,57,-21,-3,-3,13,18
-Small-win bot + Fade,own,50,4482,-13,70,82,57,-21,-7,-6,13,18
-Small-win bot + Fade,own,100,16728,-25,70,82,57,-21,-13,-12,13,18
-Small-win bot + Fade,small-win,25,1809,-7,69,86,59,-21,-3,-3,12,18
-Small-win bot + Fade,small-win,50,3161,-13,69,86,59,-21,-7,-6,12,18
-Small-win bot + Fade,small-win,100,8743,-25,69,86,59,-21,-13,-12,12,18
-Small-win bot + Swing,own,25,4417,-13,78,117,91,-50,-13,-5,12,18
-Small-win bot + Swing,own,50,17400,-25,78,117,91,-50,-25,-12,12,18
-Small-win bot + Swing,own,100,191815,-50,78,117,91,-50,-50,-31,12,18
-Small-win bot + Swing,small-win,25,1730,-12,66,125,83,-21,-5,-8,10,18
-Small-win bot + Swing,small-win,50,2802,-22,66,125,83,-21,-10,-15,10,18
-Small-win bot + Swing,small-win,100,6027,-40,66,125,83,-21,-21,-29,10,18
-Small-win bot + Swing + Fade,own,25,5575,-13,78,118,92,-50,-13,-5,12,18
-Small-win bot + Swing + Fade,own,50,27317,-25,78,118,92,-50,-25,-12,12,18
-Small-win bot + Swing + Fade,own,100,448549,-50,78,118,92,-50,-50,-31,12,18
-Small-win bot + Swing + Fade,small-win,25,1892,-12,66,130,86,-21,-5,-8,10,18
-Small-win bot + Swing + Fade,small-win,50,3340,-22,66,130,86,-21,-10,-15,10,18
-Small-win bot + Swing + Fade,small-win,100,8444,-40,66,130,86,-21,-21,-29,10,18
-Small-win bot + Trend (safety check) + Swing + Fade,own,25,10930,-13,82,139,114,-50,-13,-1,15,18
-Small-win bot + Trend (safety check) + Swing + Fade,own,50,99200,-25,82,139,114,-50,-25,-3,15,18
-Small-win bot + Trend (safety check) + Swing + Fade,own,100,4959229,-50,82,139,114,-50,-50,-17,15,18
-Small-win bot + Trend (safety check) + Swing + Fade,small-win,25,1722,-16,61,158,97,-21,-5,-7,12,18
-Small-win bot + Trend (safety check) + Swing + Fade,small-win,50,2724,-30,61,158,97,-21,-10,-13,12,18
-Small-win bot + Trend (safety check) + Swing + Fade,small-win,100,5286,-53,61,158,97,-21,-21,-26,12,18
-Small-win bot alone,own,25,1429,-7,67,79,53,-21,-4,-3,10,18
-Small-win bot alone,own,50,1983,-13,67,79,53,-21,-8,-7,10,18
-Small-win bot alone,own,100,3506,-25,67,79,53,-21,-17,-13,10,18
-Smart dots,own,25,3526,-21,66,77,51,-49,-12,-21,15,18
-Smart dots,own,50,9739,-41,66,77,51,-49,-24,-40,15,18
-Smart dots,own,100,34087,-74,66,77,51,-49,-49,-70,14,18
-Smart dots,small-win,25,1006,-24,61,92,56,-21,-5,-16,11,18
-Smart dots,small-win,50,939,-45,61,92,56,-21,-11,-30,10,18
-Smart dots,small-win,100,642,-76,61,92,56,-21,-21,-54,8,18
+Lined up,own,25,2212,-14,70,40,28,-38,-9,-14,11,14
+Lined up,own,50,4477,-27,70,40,28,-38,-19,-27,11,14
+Lined up,own,100,14097,-51,70,40,28,-38,-38,-51,11,14
+Lined up,small-win,25,866,-15,46,41,19,-21,-5,-6,6,14
+Lined up,small-win,50,728,-29,46,41,19,-21,-10,-13,6,14
+Lined up,small-win,100,467,-55,46,41,19,-21,-21,-25,6,14
+Small-win bot + Fade,own,25,2157,-7,69,83,57,-21,-3,-3,13,19
+Small-win bot + Fade,own,50,4432,-13,69,83,57,-21,-7,-6,13,19
+Small-win bot + Fade,own,100,16360,-25,69,83,57,-21,-13,-12,13,19
+Small-win bot + Fade,small-win,25,1799,-7,68,87,59,-21,-3,-3,12,19
+Small-win bot + Fade,small-win,50,3126,-13,68,87,59,-21,-7,-6,12,19
+Small-win bot + Fade,small-win,100,8551,-25,68,87,59,-21,-13,-12,12,19
+Small-win bot + Swing,own,25,4393,-13,77,118,91,-50,-13,-5,12,19
+Small-win bot + Swing,own,50,17209,-25,77,118,91,-50,-25,-12,12,19
+Small-win bot + Swing,own,100,187595,-50,77,118,91,-50,-50,-31,12,19
+Small-win bot + Swing,small-win,25,1720,-12,66,126,83,-21,-5,-8,10,19
+Small-win bot + Swing,small-win,50,2771,-22,66,126,83,-21,-10,-15,10,19
+Small-win bot + Swing,small-win,100,5894,-40,66,126,83,-21,-21,-29,10,19
+Small-win bot + Swing + Fade,own,25,5544,-13,77,119,92,-50,-13,-5,12,19
+Small-win bot + Swing + Fade,own,50,27016,-25,77,119,92,-50,-25,-12,12,19
+Small-win bot + Swing + Fade,own,100,438681,-50,77,119,92,-50,-50,-31,12,19
+Small-win bot + Swing + Fade,small-win,25,1882,-12,66,131,86,-21,-5,-8,10,19
+Small-win bot + Swing + Fade,small-win,50,3303,-22,66,131,86,-21,-10,-15,10,19
+Small-win bot + Swing + Fade,small-win,100,8259,-40,66,131,86,-21,-21,-29,10,19
+Small-win bot + Trend (safety check) + Swing + Fade,own,25,10990,-13,82,140,115,-50,-13,-1,16,19
+Small-win bot + Trend (safety check) + Swing + Fade,own,50,100291,-25,82,140,115,-50,-25,-3,16,19
+Small-win bot + Trend (safety check) + Swing + Fade,own,100,5068332,-50,82,140,115,-50,-50,-17,16,19
+Small-win bot + Trend (safety check) + Swing + Fade,small-win,25,1741,-16,61,160,98,-21,-5,-7,13,19
+Small-win bot + Trend (safety check) + Swing + Fade,small-win,50,2786,-30,61,160,98,-21,-10,-13,13,19
+Small-win bot + Trend (safety check) + Swing + Fade,small-win,100,5521,-53,61,160,98,-21,-21,-26,13,19
+Small-win bot alone,own,25,1421,-7,66,80,53,-21,-4,-3,10,19
+Small-win bot alone,own,50,1961,-13,66,80,53,-21,-8,-7,10,19
+Small-win bot alone,own,100,3429,-25,66,80,53,-21,-17,-13,10,19
+Smart dots,own,25,3966,-21,67,81,54,-49,-12,-21,16,19
+Smart dots,own,50,12255,-41,67,81,54,-49,-24,-40,16,19
+Smart dots,own,100,52901,-74,67,81,54,-49,-49,-70,15,19
+Smart dots,small-win,25,1006,-24,62,97,60,-21,-5,-16,11,19
+Smart dots,small-win,50,935,-45,62,97,60,-21,-11,-30,10,19
+Smart dots,small-win,100,626,-77,62,97,60,-21,-21,-54,8,19
 Swing + Fade,own,25,4288,-13,98,47,46,-50,-13,-9,15,16
 Swing + Fade,own,50,16533,-25,98,47,46,-50,-25,-18,15,16
 Swing + Fade,own,100,179848,-50,98,47,46,-50,-50,-41,15,16
@@ -62,33 +62,33 @@ Swing Break,own,100,46500,-50,98,40,39,-50,-50,-41,14,15
 Swing Break,small-win,25,1166,-20,65,48,31,-21,-5,-6,11,15
 Swing Break,small-win,50,1308,-37,65,48,31,-21,-10,-12,11,15
 Swing Break,small-win,100,1461,-63,65,48,31,-21,-21,-25,10,15
-Trend (all),own,25,3025,-9,98,46,45,-75,-9,-5,15,16
-Trend (all),own,50,8307,-19,98,46,45,-75,-19,-11,15,16
-Trend (all),own,100,49489,-38,98,46,45,-75,-38,-25,15,16
-Trend (all),small-win,25,1140,-20,58,62,36,-21,-5,-7,8,16
-Trend (all),small-win,50,1256,-37,58,62,36,-21,-10,-14,8,16
-Trend (all),small-win,100,1374,-63,58,62,36,-21,-21,-27,8,16
-Trend (safety check),own,25,2101,-9,97,33,32,-75,-9,-5,15,16
-Trend (safety check),own,50,4099,-19,97,33,32,-75,-19,-11,15,16
-Trend (safety check),own,100,12995,-38,97,33,32,-75,-38,-25,15,16
-Trend (safety check),small-win,25,925,-16,46,37,17,-20,-4,-7,7,16
-Trend (safety check),small-win,50,839,-30,46,37,17,-20,-9,-13,7,16
-Trend (safety check),small-win,100,651,-53,46,37,17,-20,-17,-26,7,16
-Trend (safety check) + Lined,own,25,5217,-9,85,68,58,-75,-9,0,16,17
-Trend (safety check) + Lined,own,50,23337,-19,85,68,58,-75,-19,-3,16,17
-Trend (safety check) + Lined,own,100,309814,-38,85,68,58,-75,-38,-16,16,17
-Trend (safety check) + Lined,small-win,25,899,-20,47,74,35,-20,-5,-10,7,17
-Trend (safety check) + Lined,small-win,50,775,-38,47,74,35,-20,-10,-20,7,17
-Trend (safety check) + Lined,small-win,100,506,-67,47,74,35,-20,-20,-38,7,17
-Trend (safety check) + Lined + Swing,own,25,12112,-9,91,96,87,-75,-9,1,18,18
-Trend (safety check) + Lined + Swing,own,50,120255,-19,91,96,87,-75,-19,-1,17,18
-Trend (safety check) + Lined + Swing,own,100,7038219,-38,91,96,87,-75,-38,-13,17,18
-Trend (safety check) + Lined + Swing,small-win,25,1006,-28,54,114,61,-21,-5,-8,9,18
-Trend (safety check) + Lined + Swing,small-win,50,941,-50,54,114,61,-21,-10,-17,9,18
-Trend (safety check) + Lined + Swing,small-win,100,653,-78,54,114,61,-21,-21,-36,8,18
-Trend (safety check) + Swing + Fade,own,25,10310,-9,99,79,78,-75,-9,0,17,18
-Trend (safety check) + Swing + Fade,own,50,90606,-19,99,79,78,-75,-19,-2,17,18
-Trend (safety check) + Swing + Fade,own,100,4711896,-38,99,79,78,-75,-38,-10,17,18
-Trend (safety check) + Swing + Fade,small-win,25,1300,-24,59,95,56,-21,-5,-7,11,18
-Trend (safety check) + Swing + Fade,small-win,50,1585,-43,59,95,56,-21,-10,-15,11,18
-Trend (safety check) + Swing + Fade,small-win,100,1940,-70,59,95,56,-21,-21,-30,11,18
+Trend (all),own,25,3058,-9,98,48,47,-75,-9,-5,16,17
+Trend (all),own,50,8491,-19,98,48,47,-75,-19,-11,16,17
+Trend (all),own,100,51691,-38,98,48,47,-75,-38,-25,16,17
+Trend (all),small-win,25,1187,-20,60,65,39,-21,-5,-7,9,17
+Trend (all),small-win,50,1360,-37,60,65,39,-21,-10,-14,9,17
+Trend (all),small-win,100,1608,-63,60,65,39,-21,-21,-27,9,17
+Trend (safety check),own,25,2113,-9,97,34,33,-75,-9,-5,16,17
+Trend (safety check),own,50,4144,-19,97,34,33,-75,-19,-11,16,17
+Trend (safety check),own,100,13281,-38,97,34,33,-75,-38,-25,16,17
+Trend (safety check),small-win,25,953,-16,49,39,19,-20,-4,-7,8,17
+Trend (safety check),small-win,50,890,-30,49,39,19,-20,-9,-13,8,17
+Trend (safety check),small-win,100,732,-53,49,39,19,-20,-17,-26,8,17
+Trend (safety check) + Lined,own,25,4656,-11,83,71,59,-75,-9,-11,16,18
+Trend (safety check) + Lined,own,50,18441,-22,83,71,59,-75,-19,-21,16,18
+Trend (safety check) + Lined,own,100,186319,-41,83,71,59,-75,-38,-40,16,18
+Trend (safety check) + Lined,small-win,25,869,-20,48,79,38,-21,-5,-10,7,18
+Trend (safety check) + Lined,small-win,50,721,-38,48,79,38,-21,-10,-20,7,18
+Trend (safety check) + Lined,small-win,100,429,-67,48,79,38,-21,-21,-38,7,18
+Trend (safety check) + Lined + Swing,own,25,10811,-11,89,99,88,-75,-9,-11,18,19
+Trend (safety check) + Lined + Swing,own,50,95026,-22,89,99,88,-75,-19,-21,17,19
+Trend (safety check) + Lined + Swing,own,100,4232720,-41,89,99,88,-75,-38,-40,17,19
+Trend (safety check) + Lined + Swing,small-win,25,973,-28,54,119,64,-21,-5,-8,9,19
+Trend (safety check) + Lined + Swing,small-win,50,875,-50,54,119,64,-21,-10,-17,9,19
+Trend (safety check) + Lined + Swing,small-win,100,554,-78,54,119,64,-21,-21,-36,8,19
+Trend (safety check) + Swing + Fade,own,25,10366,-9,99,80,79,-75,-9,0,18,19
+Trend (safety check) + Swing + Fade,own,50,91602,-19,99,80,79,-75,-19,-2,18,19
+Trend (safety check) + Swing + Fade,own,100,4815558,-38,99,80,79,-75,-38,-10,18,19
+Trend (safety check) + Swing + Fade,small-win,25,1339,-24,60,97,58,-21,-5,-7,12,19
+Trend (safety check) + Swing + Fade,small-win,50,1682,-43,60,97,58,-21,-10,-15,12,19
+Trend (safety check) + Swing + Fade,small-win,100,2182,-70,60,97,58,-21,-21,-30,12,19
