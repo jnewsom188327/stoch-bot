@@ -1,0 +1,407 @@
+// SPY 0DTE VIBE TRADER (Robinhood). Replaces the Fade/Trend/Swing live bot (spy0dte_fade.yml).
+// Rules: spy0dte/vibe/rulebook.json (read at run time), 8 setups on the 1-out-of-the-money 0DTE contract, entries 9:45 AM - 1:00 PM.
+// Decisions: spy0dte/vibe/core.js (the same code the parity test checks against the reference backtest, test_vibe_parity.js).
+// Marks + readings: spy0dte/vibe/live.js (marks.js = the Edge Stress Test's own CORE; readings line for line from readings_reference).
+//
+//   One trade at a time · 50% of the account (whole contracts, never more than Robinhood's buying power, capped by VIBE_MAX_CONTRACTS)
+//   Exit: all out at +10% (resting limit sell placed right after the fill), stop -25% (bar low, then a marketable sell), 60 min max
+//   Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day
+//   dot_put_stall is OFF (see DISABLED). first_dots (1st-3rd white-dot signal on that side today, the Clean VF Calls & Puts page's
+//   leans() count) is still computed live and logged.
+//
+// VIBE_LIVE = "yes" -> real orders on Robinhood. Anything else -> DRY RUN: the same decisions, judged on the live bars exactly like the backtest,
+// with every order it would place written to the log. Prices from Public; orders to Robinhood (rh.js). Files: spy0dte/vibe/.
+const fs = require("fs");
+const path = require("path");
+const { PublicAPI, sleep } = require("./public");
+const { closedOnly, coreT, osi } = require("./marks");
+const { VibeCore, loadRulebook } = require("./vibe/core");
+const { LiveDay } = require("./vibe/live");
+const X = require("./vibe/extras");
+
+const DIR = path.join(__dirname, "vibe");
+const STATE = path.join(DIR, "state.json");
+const MODE = process.env.MODE || "run"; // run | check
+const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
+const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
+// dot_put_stall stays off (user's call, Dec 1): first_dots is computed live (vibe/readings.js) and logged on every white dot, but live it also
+// counts dots the chart page saved no reading for (blank = no in the backtest); on Nov 3-30 those added 6 trades, 2 won. To trade it: {}.
+const DISABLED = { dot_put_stall: "off for now (live first_dots also counts dots the backtest had no reading for)" };
+const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
+const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
+const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
+const r2 = (x) => Math.round(x * 100) / 100;
+const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+
+function et(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  const day = `${p.year}-${p.month}-${p.day}`;
+  const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  return { day, min: +p.hour * 60 + +p.minute, sec: +p.second, hms: `${p.hour}:${p.minute}:${p.second}`, offSec: Math.round((asUTC - d.getTime()) / 1000) };
+}
+function loadState() { try { return JSON.parse(fs.readFileSync(STATE, "utf8")); } catch { return { balance: 1000, trades: [] }; } }
+function saveState(st) { fs.writeFileSync(STATE, JSON.stringify(st, null, 1)); }
+
+async function main() {
+  fs.mkdirSync(path.join(DIR, "logs"), { recursive: true });
+  const T0 = et(), day = T0.day;
+  const logFile = path.join(DIR, "logs", `${day}.jsonl`);
+  const events = [];
+  const log = (event, data = {}) => {
+    const row = { at: et().hms, event, ...data };
+    events.push(row);
+    fs.appendFileSync(logFile, JSON.stringify(row) + "\n");
+    console.log(`${row.at} ${event} ${JSON.stringify(data)}`);
+  };
+
+  const st = loadState();
+  if (MODE === "run" && st.lastRunDay === day && process.env.RESTART !== "yes") { console.log(`Already ran today (${day}); exiting.`); return; }
+  if (MODE === "run" && !process.env.FORCE && (T0.min < 9 * 60 || T0.min > 11 * 60)) { console.log(`Not the 9:20 ET start (it is ${T0.hms} ET); exiting.`); return; }
+  const LIVE = LIVE_SWITCH;
+  const rb = loadRulebook();
+
+  const api = new PublicAPI(process.env.PUBLIC_API_SECRET, { accountId: process.env.PUBLIC_ACCOUNT_ID || "" });
+  await api.auth();
+  let broker = null;
+  if (LIVE || MODE === "check") {
+    const { RobinhoodBroker } = require("./rh");
+    broker = new RobinhoodBroker({ accountNumber: process.env.RH_ACCOUNT || "", log });
+    const info = await broker.setup();
+    log("robinhood", { account: "…" + info.account.slice(-4), type: info.type, optionLevel: info.optionLevel });
+  }
+  log("start", { bot: "vibe trader", rulebook: rb.version, mode: LIVE ? "LIVE (Robinhood)" : "DRY RUN (no orders)", maxContracts: MAX_C, setupsOff: DISABLED, balance: st.balance });
+
+  if (MODE === "check") {
+    const bp = await broker.optionsBuyingPower();
+    const pos = await broker.openOptionPositions(), ord = await broker.openOptionOrders();
+    log("check_robinhood", { buyingPower: bp, openPositions: pos.length, openOrders: ord.length });
+    const spy = await api.bars("SPY", "EQUITY");
+    log("check_spy_bars", { count: spy.length, last: spy.length ? spy[spy.length - 1].timestamp : null });
+    if (spy.length) {
+      const px = +spy[spy.length - 1].close, d0 = spy[spy.length - 1].timestamp.slice(0, 10), sym = osi(d0, "C", Math.floor(px) + 1);
+      log("check_contract", { sym, q: (await api.quotes([sym], "OPTION"))[sym] || null, option_id: await broker.optionId(sym).catch((e) => "not found: " + String(e.message).slice(0, 80)) });
+    }
+    log("check_rulebook", { setups: rb.setups.map((s) => s.id), priority: rb.priority, size: rb.account.size_pct_of_account });
+    return;
+  }
+
+  if (LIVE) {
+    const pos = await broker.openOptionPositions(), ord = await broker.openOptionOrders();
+    if (pos.length || ord.length) { log("start_refused", { openPositions: pos.length, openOrders: ord.length, note: "something is already open in the Robinhood account: close it first" }); writeSummary({ day, live: LIVE, st, events, rows: [], error: "something was already open in the Robinhood account" }); return; }
+    st.balance = r2(await broker.optionsBuyingPower());
+    log("buying_power", { robinhood: st.balance });
+  }
+  st.lastRunDay = day;
+  const half = !!HALF_DAYS[day];
+
+  // ---------- market data ----------
+  const optCache = {};
+  const quote = async (sym) => {
+    const q = (await api.quotes([sym], "OPTION"))[sym];
+    if (!q || q.outcome !== "SUCCESS") return null;
+    const bid = +q.bid || 0, ask = +q.ask || 0, ref = bid > 0 && ask > 0 ? (bid + ask) / 2 : +q.last || 0;
+    return { bid, ask, ref, spread: r2(ask - bid), spreadPct: ref > 0 ? r2(((ask - bid) / ref) * 100) : null };
+  };
+  const fetchOpt = async (sym, nowReal) => { optCache[sym] = closedOnly(await api.bars(sym, "OPTION"), nowReal); return optCache[sym]; };
+  const quoteCache = {};
+
+  // ---------- the day ----------
+  const rows = new Map(); // mark id -> its log row
+  const core = new VibeCore({ rb, state: st, mode: LIVE ? "live" : "sim", exact: !LIVE, disabled: DISABLED, maxContracts: MAX_C, log: (e, t) => { if (e === "trade") onTrade(t); else log(e, t); } });
+  core.newDay(day);
+  const gex = new X.Gex(log);
+  const mcache = {};
+  let spyNow = [], paneNow = {};
+
+  function onTrade(t) {
+    const p = lastPos || {};
+    const tr = { ...t, live: LIVE, spreadIn: p.spreadIn ?? null, spreadOut: p.spreadOut ?? null, limit: p.limit ?? t.px };
+    st.trades.push(tr);
+    const row = rows.get(t.id);
+    if (row) Object.assign(row, { fill: tr.fill, exit: r2(tr.fill * (1 + tr.v)), result_pct: tr.ret, minutes_held: tr.mins, exit_reason: tr.why, spread_entry: tr.spreadIn });
+    if (row) Object.defineProperty(row, "trade", { value: tr, enumerable: false, configurable: true });
+    log(LIVE ? "trade" : "trade_DRY", tr);
+    saveState(st);
+  }
+  let lastPos = null;
+
+  const ld = new LiveDay({
+    day, core,
+    markPrice: LIVE ? (vm) => (quoteCache[vm.sym] && quoteCache[vm.sym].ref) || null : null,
+    onMark: (vm, r) => {
+      const row = { day, time: vm.t, kind: { D: "white dot", A: "arrow", P: "pane arrow" }[vm.k], chart: vm.src, side: vm.s === "C" ? "call" : "put", contract: vm.sym,
+        mark_price: vm.e, seen_at_tod: vm.seenAt, matched: r.matched.join("+"), taken: "", skip: r.skip || "", readings: vm.readings, raw: vm.raw, extras: null };
+      Object.defineProperty(row, "vm", { value: vm, enumerable: false }); // mark price is final once the first bar after the mark is in
+      rows.set(vm.id, row);
+      log("mark", { t: vm.t, k: vm.k, src: vm.src, s: vm.s, sym: vm.sym, matched: r.matched, skip: r.skip || undefined });
+    },
+  });
+
+  // ---------- live orders ----------
+  let rest = null; // a resting 5%-under bid: { w, id, qty, limit }
+  const lastClose = (sym) => { const b = optCache[sym] || []; return b.length ? +b[b.length - 1].close : null; };
+  const sizeFor = async (q, limit) => { const bp = await broker.optionsBuyingPower(); return { qty: Math.min(q, MAX_C, Math.floor(bp / (limit * 100))), bp }; };
+
+  async function waitFill(id, ms) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) { const o = await broker.order(id); if (o.status === "FILLED") return o; if (["REJECTED", "CANCELLED"].includes(o.status)) return o; await sleep(2500); }
+    return broker.cancel(id); // FILLED / CANCELLED (filledQuantity says how much went through)
+  }
+
+  async function placeTP() {
+    const p = core.pos;
+    p.tpPx = Math.ceil(p.fillPx * 1.1 * 100 - 1e-6) / 100;
+    p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
+    p.openedAt = Date.now();
+    log("order_tp", { sym: p.m.sym, qty: p.q, limit: p.tpPx });
+  }
+
+  async function liveEnter(a) {
+    const w = a.w, m = w.m, type = w.s.entry.type;
+    if (rest) { // a resting bid is working: pull it first
+      const o = await broker.cancel(rest.id), f = Math.round(+o.filledQuantity || 0);
+      const was = rest; rest = null;
+      if (f > 0) { core.entryFailed("the resting bid filled first"); core.takeLive(was.w, +o.averagePrice, f, was.w.m.P.h.length); lastPos = { m: was.w.m, limit: was.limit }; await placeTP(); return; }
+    }
+    const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
+    const { qty, bp } = await sizeFor(a.q, limit);
+    if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`);
+    const q = await quote(m.sym).catch(() => null);
+    const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
+    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, entry: type, quote: q });
+    const o = await waitFill(id, 60000), f = Math.round(+o.filledQuantity || 0);
+    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 1 minute" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 1 minute"); }
+    core.confirmEntry(+o.averagePrice, f);
+    lastPos = { m, limit, spreadIn: q && q.spread };
+    log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice });
+    await placeTP();
+  }
+
+  // a resting 5%-under bid for the best bid_under watch, when nothing is open
+  async function workRest(T) {
+    if (core.pos || rest) return;
+    for (const w of core.activeRests().sort((a, b) => a.pr - b.pr)) {
+      if (core.restSkip(w, T)) continue;
+      const limit = Math.floor(w.m.e * 0.95 * 100 + 1e-6) / 100;
+      const size = w.s.size.base === "full" ? 1 : 0.5;
+      const q0 = Math.floor((st.balance * rb.account.size_pct_of_account * size) / (limit * 100));
+      const { qty } = await sizeFor(q0, limit);
+      if (qty < 1) continue;
+      const id = await broker.place({ symbol: w.m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
+      w.restId = id; rest = { w, id, qty, limit, q: await quote(w.m.sym).catch(() => null) };
+      log("order_buy_rest", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, qty, limit, note: "5% under the mark, 5 min" });
+      return;
+    }
+  }
+  async function checkRest() {
+    if (!rest) return;
+    const w = rest.w;
+    let o = await broker.order(rest.id);
+    if (o.status !== "FILLED" && (w.state === "done" || core.pos)) o = await broker.cancel(rest.id); // window over (or something else got in)
+    const f = Math.round(+o.filledQuantity || 0);
+    if (o.status === "FILLED" || (f > 0 && o.status === "CANCELLED")) {
+      const r = rest; rest = null;
+      if (core.pos) throw new Error("a resting bid filled while another trade was open");
+      core.takeLive(w, +o.averagePrice, f, w.m.P.h.length);
+      lastPos = { m: w.m, limit: r.limit, spreadIn: r.q && r.q.spread };
+      log("entry_fill", { setup: w.s.id, sym: w.m.sym, qty: f, price: +o.averagePrice, from: "resting bid" });
+      const row = rows.get(w.m.id); if (row) row.taken = w.s.id;
+      await placeTP();
+    } else if (["CANCELLED", "REJECTED"].includes(o.status)) { rest = null; if (o.status === "REJECTED") throw new Error("entry bid rejected: " + o.rejectReason); }
+  }
+
+  // sell everything held (marketable limit at the bid), after pulling the +10% sell
+  async function liveExit(why, j) {
+    const p = core.pos; if (!p || p.pending) return;
+    let left = p.q, got = 0, value = 0;
+    if (p.tpId) {
+      const o = await broker.cancel(p.tpId); p.tpId = null;
+      const f = Math.round(+o.filledQuantity || 0);
+      if (f > 0) { got += f; value += f * +o.averagePrice; left -= f; }
+      if (left <= 0) return booked(value / got, `+${rb.setups[0].exit.trim.at_pct}%`, j);
+    }
+    const q0 = await quote(p.m.sym).catch(() => null);
+    for (let tries = 0; tries < 8 && left > 0; tries++) {
+      const q = await quote(p.m.sym).catch(() => null);
+      const limit = r2(Math.max(0.01, (q && q.bid) || lastClose(p.m.sym) * 0.97 || 0.01));
+      const id = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: left, limit, openClose: "CLOSE" });
+      log("order_sell", { sym: p.m.sym, qty: left, limit, why });
+      const o = await waitFill(id, 4000), f = Math.round(+o.filledQuantity || 0);
+      if (f > 0) { got += f; value += f * +o.averagePrice; left -= f; }
+    }
+    if (left > 0) throw new Error(`could not sell ${left} ${p.m.sym}`);
+    lastPos = { ...(lastPos || {}), spreadOut: q0 && q0.spread };
+    return booked(value / got, why, j);
+  }
+  function booked(px, why, j) { core.exitFilled(px, why, j); }
+
+  async function checkPos(tod) {
+    const p = core.pos; if (!p || p.pending) return;
+    if (p.tpId) {
+      const o = await broker.order(p.tpId);
+      if (o.status === "FILLED") { p.tpId = null; const q = await quote(p.m.sym).catch(() => null); lastPos = { ...(lastPos || {}), spreadOut: q && q.spread }; return booked(+o.averagePrice, "+10%", p.tpSeen ?? p.m.P.h.length - 1); }
+    }
+    if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) return liveExit("60 min (clock)");
+    if (tod >= HARD_CLOSE) return liveExit("3:25 PM close");
+  }
+
+  async function handle(a) {
+    const row = a.w && rows.get(a.w.m.id);
+    if (a.type === "skip") { if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${a.w.s.id}: ${a.why}`; return; }
+    if (a.type === "enter") {
+      if (row) row.taken = a.w.s.id;
+      lastPos = { m: a.w.m, limit: r2(a.px) };
+      if (!LIVE) {
+        const q = await quote(a.w.m.sym).catch(() => null);
+        lastPos.spreadIn = q && q.spread;
+        log("order_buy_DRY", { setup: a.w.s.id, mark: a.w.m.t, sym: a.w.m.sym, qty: a.q, limit: r2(a.px), entry: a.w.s.entry.type, quote: q });
+        log("order_tp_DRY", { sym: a.w.m.sym, qty: a.q, limit: Math.ceil(a.px * 1.1 * 100 - 1e-6) / 100 });
+        return;
+      }
+      return liveEnter(a);
+    }
+    if (a.type === "exit") {
+      if (!LIVE) { const q = await quote(lastPos && lastPos.m ? lastPos.m.sym : "").catch(() => null); if (lastPos) lastPos.spreadOut = q && q.spread; log("order_sell_DRY", { why: a.why, px: a.px }); if (st.trades.length) st.trades[st.trades.length - 1].spreadOut = q && q.spread; return; }
+      return liveExit(a.why, a.j);
+    }
+  }
+
+  // ---------- main loop ----------
+  const endMin = half ? 12 * 60 + 55 : 15 * 60 + 26;
+  let lastBarT = 0, error = null, sawToday = false;
+  while (et().min < 9 * 60 + 25) await sleep(5000);
+  log("watching", { entries: "9:45 AM - 1:00 PM", marks_logged_until: "3:00 PM" });
+  while (et().min < endMin) {
+    try {
+      const nowReal = Math.floor(Date.now() / 1000), t = et();
+      if (t.min >= 9 * 60 + 31 && t.sec >= 3 && Math.floor(nowReal / 60) * 60 - 60 > lastBarT) {
+        const spy = closedOnly(await api.bars("SPY", "EQUITY"), nowReal).filter((b) => b.timestamp.slice(0, 10) === day);
+        if (!spy.length && t.min >= 9 * 60 + 45) { log("market_closed", { note: "no SPY bars for today" }); break; }
+        const last = spy[spy.length - 1];
+        if (last && Math.floor(Date.parse(last.timestamp) / 1000) > lastBarT) {
+          sawToday = true; lastBarT = Math.floor(Date.parse(last.timestamp) / 1000);
+          const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
+          gex.tick();
+          if (B >= 10 && (B <= MARKS_UNTIL || core.pos || core.watches.some((w) => w.state === "watching"))) {
+            const ps = [osi(day, "C", Math.floor(close) + 1), osi(day, "P", Math.ceil(close) - 1)];
+            const pane = {};
+            if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = await fetchOpt(s, nowReal);
+            for (const s of ld.needSyms()) if (!pane[s]) await fetchOpt(s, nowReal);
+            if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
+            spyNow = spy; paneNow = pane;
+            const { fresh, acts } = B <= MARKS_UNTIL ? ld.onBar(B, spy, pane, (s) => optCache[s] || null) : stepOnly(B);
+            // logged-only extras for the new marks
+            if (fresh.length) {
+              const mk = await X.marketExtras(api, day, close, B, closedOnly, nowReal, mcache).catch((e) => ({ err: String(e.message).slice(0, 80) }));
+              const gx = gex.levels(close);
+              for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
+            }
+            for (const a of acts) await handle(a);
+            if (LIVE) { await workRest(B - 1); await checkRest(); }
+          }
+          saveState(st);
+        }
+      } else if (LIVE && (core.pos || rest)) { await checkRest(); await checkPos(t.min - 570); }
+    } catch (e) {
+      error = String((e && e.stack) || e);
+      log("ERROR", { err: error.slice(0, 600) });
+      try { await flattenAll("error: closing everything and stopping for the day"); }
+      catch (e2) { log("FLATTEN_FAILED", { err: String(e2.message || e2).slice(0, 400), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); }
+      st.halt = "error";
+      break;
+    }
+    const tod = et().min - 570;
+    if (tod > MARKS_UNTIL && !core.pos && !rest && !core.watches.some((w) => w.state === "watching")) break;
+    await sleep(LIVE && (core.pos || rest) ? 2000 : 5000);
+  }
+  if (core.pos || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
+  saveState(st);
+  const dayRows = [...rows.values()];
+  writeMarksLog(dayRows);
+  writeTrades(st);
+  writeSummary({ day, live: LIVE, st, events, rows: dayRows, error, sawToday });
+
+  // after 3:00 PM: no new marks; finish the open trade / watches on their contracts' bars
+  function stepOnly(B) {
+    const acts = [];
+    for (const vm of ld.dayMarks) if (ld.live(vm)) ld.path(vm, optCache[vm.sym]);
+    for (let T = ld.lastT + 1; T <= B - 1; T++) for (const a of core.step(T)) acts.push(a);
+    ld.lastT = Math.max(ld.lastT, B - 1);
+    return { fresh: [], acts };
+  }
+
+  async function flattenAll(why) {
+    log("flatten", { why });
+    if (!LIVE) { if (core.pos) { const p = core.pos, c = lastClose(p.m.sym) || p.fillPx; core.exit([], p.j ?? p.i, c / p.fillPx - 1, why); } return; }
+    if (rest) { await broker.cancel(rest.id).catch(() => null); rest = null; }
+    if (core.pos && !core.pos.pending) { core.pos.exiting = true; await liveExit(why).catch((e) => log("sell_failed", { err: String(e.message).slice(0, 200) })); }
+    const n = await broker.cancelAllOpen().catch(() => 0);
+    if (n) log("cancelled_open_orders", { count: n });
+    for (const p of await broker.openOptionPositions()) { // anything Robinhood still shows: sell at the bid
+      const q = Math.round(+p.quantity);
+      const b = await broker.optionBid(p.option_id).catch(() => null);
+      const id = await broker.placeById({ option_id: p.option_id, side: "sell", qty: q, limit: Math.max(0.01, (b && b.bid) || 0.01) });
+      log("flatten_sell", { option_id: p.option_id, qty: q, limit: b && b.bid, id });
+    }
+    if (core.pos && core.pos.pending) core.entryFailed(why); // the entry never went through
+    else if (core.pos) { const p = core.pos; core.pos = null; log("position_dropped", { sym: p.m.sym, note: "sold in the flatten; see the Robinhood account for the price" }); }
+    st.halt = st.halt || why;
+  }
+}
+
+// ---------- files ----------
+const READ_COLS = ["vixfix_reversal", "reversal", "ran_hard", "stalled", "fg80", "shade_ok", "spy_30m_your_way", "two_charts", "pane_with", "first_dots",
+  "trend_your_way", "shade_your_way", "option_trend_your_way", "strong_trend", "shrinking", "busy", "x_printed", "first_of_kind", "dot_before", "near_extreme", "day_your_way", "big_move_day", "under_3"];
+const RAW_COLS = ["mv15", "ne5", "st", "vk", "mv30", "eg"];
+const EXTRA_COLS = ["spy_bg", "call_bg", "put_bg", "spy_trend", "spy_over_tl", "option_over_tl", "spy_vf_fear", "spy_vf_greed", "call_vf_fear", "call_vf_greed", "put_vf_fear", "put_vf_greed",
+  "spy_cvf_fear", "spy_cvf_greed", "call_cvf_fear", "call_cvf_greed", "put_cvf_fear", "put_cvf_greed", "ttm_squeeze", "ttm_mom",
+  "gex_net", "gex_zero", "gex_call_wall", "gex_put_wall", "to_zero_gamma", "to_call_wall", "to_put_wall",
+  "flow_call_vol5", "flow_put_vol5", "flow_call_vol15", "flow_put_vol15", "flow_call_prem5", "flow_put_prem5", "flow_call_prem15", "flow_put_prem15", "vix", "vix1d"];
+const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit"];
+const csvq = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function flat(r) {
+  const x = r.extras || {}, rv = (r.raw && r.raw.rv) || {}, c = (k) => x[k] || {}, f = x.flow || {}, g = x.gex || {};
+  return {
+    ...r, ...(r.readings || {}), mv15: rv.mv15, ne5: rv.ne5, st: rv.st, vk: rv.vk, mv30: r.raw && r.raw.mv30, eg: r.raw && r.raw.eg,
+    spy_bg: c("spy").bg, call_bg: c("call").bg, put_bg: c("put").bg, spy_trend: c("spy").trend, spy_over_tl: c("spy").over_trend_line, option_over_tl: x.option_over_trend_line,
+    spy_vf_fear: c("spy").vf_fear, spy_vf_greed: c("spy").vf_greed, call_vf_fear: c("call").vf_fear, call_vf_greed: c("call").vf_greed, put_vf_fear: c("put").vf_fear, put_vf_greed: c("put").vf_greed,
+    spy_cvf_fear: (c("spy").cvf || {}).fear, spy_cvf_greed: (c("spy").cvf || {}).greed, call_cvf_fear: (c("call").cvf || {}).fear, call_cvf_greed: (c("call").cvf || {}).greed,
+    put_cvf_fear: (c("put").cvf || {}).fear, put_cvf_greed: (c("put").cvf || {}).greed, ttm_squeeze: c("spy").ttm_squeeze, ttm_mom: c("spy").ttm_mom,
+    gex_net: g.net_gamma, gex_zero: g.zero_gamma, gex_call_wall: g.call_wall, gex_put_wall: g.put_wall, to_zero_gamma: g.to_zero_gamma, to_call_wall: g.to_call_wall, to_put_wall: g.to_put_wall,
+    flow_call_vol5: (f.call || {}).v5, flow_put_vol5: (f.put || {}).v5, flow_call_vol15: (f.call || {}).v15, flow_put_vol15: (f.put || {}).v15,
+    flow_call_prem5: (f.call || {}).p5, flow_put_prem5: (f.put || {}).p5, flow_call_prem15: (f.call || {}).p15, flow_put_prem15: (f.put || {}).p15, vix: x.vix, vix1d: x.vix1d,
+    mark_price: r.vm ? r.vm.e : r.mark_price, under_3: r.vm && r.vm.e != null ? (r.vm.e < 3 ? 1 : 0) : "",
+    spread_entry: r.spread_entry, spread_exit: r.trade ? r.trade.spreadOut : r.spread_exit,
+  };
+}
+function writeMarksLog(rows) {
+  const F = path.join(DIR, "marks_log.csv");
+  const head = !fs.existsSync(F) ? MARK_COLS.join(",") + "\n" : "";
+  fs.appendFileSync(F, head + rows.map((r) => { const o = flat(r); return MARK_COLS.map((k) => csvq(o[k])).join(","); }).join("\n") + (rows.length ? "\n" : ""));
+}
+function writeTrades(st) {
+  const H = ["day", "time", "setup", "sym", "qty", "limit", "fill", "exit", "result_pct", "minutes_held", "exit_reason", "pnl", "balance", "live", "spread_entry", "spread_exit"];
+  fs.writeFileSync(path.join(DIR, "trades.csv"), H.join(",") + "\n" + st.trades.map((t) => [t.day, t.t, t.setup, t.sym, t.q, t.limit, t.fill, r2(t.fill * (1 + t.v)), t.ret, t.mins, t.why, t.pnl, t.eq, t.live ? "yes" : "no", t.spreadIn, t.spreadOut].map(csvq).join(",")).join("\n") + "\n");
+}
+function writeSummary({ day, live, st, events, rows, error, sawToday = true }) {
+  const dir = path.join(DIR, "summaries");
+  fs.mkdirSync(dir, { recursive: true });
+  const T = st.trades.filter((t) => t.day === day), pnl = T.reduce((a, t) => a + t.pnl, 0), won = T.filter((t) => t.v > 0).length;
+  const L = [`## Vibe trader · ${day} · ${live ? "LIVE (Robinhood)" : "DRY RUN (no orders sent)"}`, ""];
+  if (!sawToday) L.push("No SPY bars today (market closed?).");
+  L.push(`**Day:** ${usd(st.dayStart || st.balance)} → ${usd(st.balance)} (${pnl >= 0 ? "+" : ""}${usd(pnl)}) · ${T.length} trade${T.length === 1 ? "" : "s"}, ${won} won · ${rows.length} marks logged`);
+  for (const t of T) L.push(`- ${t.t} **${t.setup}** ${t.sym} x${t.q} @ ${t.fill} → **${t.ret >= 0 ? "+" : ""}${t.ret}%** (${t.pnl >= 0 ? "+" : ""}${usd(t.pnl)}) · ${t.why} · ${t.mins} min`);
+  const matched = rows.filter((r) => r.matched && !r.taken);
+  if (matched.length) L.push("", "**Setups that matched but weren't taken:** " + matched.map((r) => `${r.time} ${r.matched} (${r.skip.replace(/^no setup.*?·\s*/, "")})`).join(" · "));
+  L.push("", `Every mark, taken or skipped, is in spy0dte/vibe/marks_log.csv.`);
+  if (st.halt) L.push("", `**Stopped today:** ${st.halt}`);
+  if (error) L.push("", "**Error:** `" + String(error).slice(0, 300).replace(/`/g, "'") + "`");
+  const all = st.trades, aw = all.filter((t) => t.v > 0).length;
+  L.push("", `**All trades:** ${all.length}, ${aw} won · balance ${usd(st.balance)} · rules in spy0dte/vibe/rulebook.json`);
+  fs.writeFileSync(path.join(dir, `${day}.md`), L.join("\n") + "\n");
+  fs.writeFileSync(path.join(dir, `${day}.title`), `${live ? "LIVE" : "dry run"} · ${T.length} trade${T.length === 1 ? "" : "s"} · ${pnl >= 0 ? "+" : ""}${usd(pnl)}`);
+  void events;
+}
+
+module.exports = { main };
+if (require.main === module || process.env.VIBE_RUN === "1") main().catch((e) => { console.error(e); process.exit(1); });

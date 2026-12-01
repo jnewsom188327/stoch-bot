@@ -1,0 +1,88 @@
+import json, csv, sys, os, glob, datetime
+# 5% limit bid, same rule as the stress test page's entryOf: fills if the contract trades 5% (plus a penny) under the dot price
+# within 5 minutes; the path is then re-based to the fill price from the minute after the fill.
+def fill5(e, h, l, c):
+    for i in range(min(6, len(l) - 1)):
+        if l[i] / 1000 <= -0.05 - 0.01 / e:
+            rb = lambda a: [round(((1 + x / 1000) / 0.95 - 1) * 1000) for x in a[i + 1:]]
+            return rb(h), rb(l), rb(c)
+    return None
+def score5(e, h, l, c):
+    f = fill5(e, h, l, c)
+    if not f: return dict(fill5=0, hit10_5='', best5='', heat5='', green5_5='', fifty5='', twenty5='')
+    H, L, C = f; n = min(61, len(H))
+    if n < 10: return dict(fill5=1, hit10_5='', best5='', heat5='', green5_5='', fifty5='', twenty5='')
+    hit = 0
+    for j in range(n):
+        if L[j] <= -250: break
+        if H[j] >= 100: hit = 1; break
+    return dict(fill5=1, hit10_5=hit, best5=round(max(H[:n]) / 10, 1), heat5=round(min(L[:n]) / 10, 1),
+                green5_5=int(any(v > 0 for v in C[:6])), fifty5=int(max(H[:min(31, len(H))]) >= 500), twenty5=int(max(H[:min(31, len(H))]) >= 200))
+
+# usage: python3 -I build_itm.py marks.json itm.json repo/results db  -> marks_itm.csv
+# Every arrow, white dot and pane arrow on days with repo prices, scored on the 1-in-the-money contract (itm.json "s2").
+M = json.load(open(sys.argv[1])); X = json.load(open(sys.argv[2])); R = sys.argv[3]; DB = sys.argv[4]
+U = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc)
+# the chart pages' readings at each dot (leans, pegged, TTM...), matched by day, time, kind and side
+RD = {}
+for f in glob.glob(f'{DB}/*/dots/*.json'):
+    d = json.load(open(f))
+    if U(d['t']).strftime('%y%m%d') != d.get('day') or not d.get('read'): continue
+    dt = U(d['t'])
+    RD[(f'{dt.month}/{dt.day}', d.get('time'), 'A' if d['kind'].startswith('arrow') else 'D', 'C' if d['side'] == 'call' else 'P')] = d
+bars = {}
+def spy(d):
+    if d not in bars:
+        a, b = map(int, d.split('/')); f = f'{R}/bars_2026-{a:02d}-{b:02d}.json'
+        bars[d] = json.load(open(f))['spy'] if os.path.exists(f) else None
+    return bars[d]
+ALL = [m for m in M if spy(m['d'])]
+rows = []
+for m in ALL:
+    x = X.get('|'.join([m['d'], m['t'], m['k'], m.get('src') or '', m['s']])) or {}
+    p = x.get('s2')
+    if not p: continue
+    S = spy(m['d']); rv = x.get('rv') or {}
+    dr = 1 if m['s'] == 'C' else -1; i = m['tod']
+    O = [r[1] for r in S]; H = [r[2] for r in S]; L = [r[3] for r in S]; C = [r[4] for r in S]
+    h, l, c = p['h'], p['l'], p['c']; n = min(61, len(h))
+    hit = None
+    for j in range(n):
+        if l[j] <= -250: break
+        if h[j] >= 100: hit = j; break
+    same = [o for o in ALL if o['d'] == m['d'] and o['s'] == m['s'] and o['k'] == 'P' and o is not m]
+    prior = [o for o in ALL if o['d'] == m['d'] and o['s'] == m['s'] and o['k'] == m['k'] and (o.get('src') == m.get('src')) and o['tod'] < i]
+    near = [o for o in ALL if o['d'] == m['d'] and o['s'] == m['s'] and o['k'] in 'AD' and o is not m and 0 <= i - o['tod'] <= 5]
+    ex = (C[i] - min(L[:i+1])) if dr == 1 else (max(H[:i+1]) - C[i])
+    mv11 = (S[89][4] - S[0][1]) / S[0][1] * 100
+    rev = m['tw'] != 1 and bool(rv) and rv['mv15'] <= -1.5 and rv['ne5'] == 0 and rv['st'] < 0.8
+    d = RD.get((m['d'], m['t'], m['k'], m['s'])) if m['k'] != 'P' else None
+    r = (d or {}).get('read') or {}; ln = (d or {}).get('leans') or {}; txt = ln.get('txt', '')
+    rd = lambda v: int(v) if d else ''
+    a, b = map(int, m['d'].split('/'))
+    rows.append(dict(
+        _tod=i, date=f'2026-{a:02d}-{b:02d}', time=m['t'], kind={'A': 'arrow', 'D': 'white dot', 'P': 'pane arrow'}[m['k']],
+        chart=m.get('src') or '', side='call' if dr == 1 else 'put', entry=p['e'],
+        hit10_first=int(hit is not None), best_pct=round(max(h[:n]) / 10, 1), heat_pct=round(min(l[:n]) / 10, 1),
+        bid10_fills=int(min(l[:6]) <= -100), green_min5=int(any(v > 0 for v in c[:6])), min_to_10=hit if hit is not None else '',
+        fifty_in_30=int(max(h[:31]) >= 500), twenty_in_30=int(max(h[:31]) >= 200),
+        before_11=int(i < 90), before_1pm=int(i < 210), trend_your_way=int(m['tw'] == 1), shade_ok=int(m.get('ag', -1) != -1),
+        shade_your_way=int(m.get('ag') == 1), option_trend_your_way=int(m.get('otw') == 1), busy=int(m['busy'] == 1), x_printed=int(m.get('kill') == 1),
+        strong_trend=int(x.get('mv30') is not None and x['mv30'] >= 0.3 and (x.get('eg') or 0) >= 0.1),
+        spy_30m_your_way=int((x.get('mv30') or 0) > 0),
+        ran_hard=int(bool(rv) and rv['mv15'] <= -1.5), stalled=int(bool(rv) and rv['ne5'] == 0), shrinking=int(bool(rv) and rv['st'] < 0.8),
+        fg80=int((rv.get('vk') or 0) >= 80), reversal=int(rev), vixfix_reversal=int(rev and (rv.get('vk') or 0) >= 80),
+        under_3=int(p['e'] < 3), first_of_kind=int(not prior),
+        two_charts=int(m['k'] == 'P' and any(o['src'] != m['src'] and 0 <= i - o['tod'] <= 3 for o in same)),
+        pane_with=int(m['k'] != 'P' and any(abs(i - o['tod']) <= 3 for o in same)),
+        dot_before=int(bool(near)),
+        near_extreme=int(ex <= 0.5), day_your_way=int(dr * (C[i] - O[0]) > 0), big_move_day=int(abs(mv11) >= 0.9),
+        has_reading=int(bool(d)), leans=ln.get('n', 0) if d else '', first_dots=rd('1st-3rd' in txt), not_stretched=rd('not stretched' in txt),
+        pegged=rd((r.get('stretch') or 0) >= 95 and (r.get('other') or 100) <= 10),
+        ttm_deep_curl=rd((r.get('ttm') or 0) <= -2 and (r.get('ttmSlope') or 0) > 0), ttm_fast=rd((r.get('ttmSlope') or 0) >= 0.256),
+        other_curling=rd(bool(r.get('otherUp')) and (r.get('other') or 0) >= 49), **score5(p['e'], p['h'], p['l'], p['c'])))
+rows.sort(key=lambda r: (r['date'], r.pop('_tod')))
+with open('marks_itm.csv', 'w', newline='') as f:
+    w = csv.DictWriter(f, list(rows[0]), lineterminator='\n'); w.writeheader(); w.writerows(rows)
+from collections import Counter
+print(len(rows), 'marks over', len({r['date'] for r in rows}), 'days', Counter(r['kind'] for r in rows), 'with readings', sum(r['has_reading'] for r in rows), 'hit', sum(r['hit10_first'] for r in rows))

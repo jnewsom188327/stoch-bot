@@ -1,0 +1,214 @@
+// Vibe trader decision core: setup matching, entry timing, exits, day rules and sizing.
+// Pure and deterministic. The parity test (test_vibe_parity.js) and the live bot (vibebot.js) both run THIS code.
+// It reproduces build/rulebook_check.js (the reference backtest) exactly when fed the same marks and readings.
+//
+// Time: everything is in "tod" minutes after 9:30 ET. A mark at tod T has a contract path of 1-minute bars that starts
+// with the first bar AFTER the mark (index 0); bar i counts as minute T + i, the same clock the reference uses.
+// Prices on the path are permille vs the mark price e (h/l/c arrays), like marks.json.
+//
+// Modes:
+//   sim  - entries and exits are judged on the bars, exactly like the reference (parity test, and DRY RUN live)
+//   live - the runner places real orders: the core says when, the runner reports fills back (confirmEntry / exitFilled)
+const fs = require("fs");
+const path = require("path");
+
+const RULEBOOK = path.join(__dirname, "rulebook.json");
+function loadRulebook(file = RULEBOOK) { return JSON.parse(fs.readFileSync(file, "utf8")); }
+
+const hm2tod = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m - 570; };
+const KIND = { D: "white dot", A: "arrow", P: "pane arrow" };
+
+// trigger: mark kind, side and (pane arrows) chart
+function triggerOk(m, t) {
+  return KIND[m.k] === t.mark && (m.s === "C" ? "call" : "put") === t.side && (!t.chart || m.src === t.chart);
+}
+const yes = (m, a) => !!(m.readings && (m.readings[a] === 1 || m.readings[a] === true || m.readings[a] === "1"));
+
+// ---- entries (reference: E{} in rulebook_check.js), judged only on the bars available so far ----
+// returns { i, p } (entry bar and price in permille vs the mark), "wait" (could still fire) or null (window over, no entry)
+// from = the first bar index a trigger may use (a watch whose readings were still pending skips earlier triggers)
+const ENTRY = {
+  at_mark: (P, from = 0) => (from > 0 ? null : P.n >= 1 || P.eLive ? { i: 0, p: 0 } : "wait"),
+  bid_under: (P, from = 0) => { for (let i = from; i <= 5; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.l[i] <= -50) return { i, p: -50 }; } return null; },
+  first_green_close: (P, from = 0) => { for (let i = Math.max(1, from); i <= 10; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.c[i] > P.c[i - 1]) return { i, p: P.c[i] }; } return null; },
+  dip_then_green: (P, from = 0) => { let dip = false; for (let i = 0; i <= 15; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.l[i] <= -50) dip = true; if (dip && i > 0 && i >= from && P.c[i] > P.c[i - 1]) return { i, p: P.c[i] }; } return null; },
+};
+
+class VibeCore {
+  /**
+   * @param o.rb        rulebook object
+   * @param o.state     { balance } persisted; the core keeps day fields on it
+   * @param o.mode      "sim" | "live"
+   * @param o.log       (event, data) => void
+   * @param o.disabled  { setup_id: why } setups switched off (e.g. no leans reading live)
+   * @param o.maxContracts cap per trade (Infinity in the parity test)
+   * @param o.exact     true = book P&L with the reference's formula (parity); false = real fills
+   */
+  constructor({ rb, state, mode = "sim", log = () => {}, disabled = {}, maxContracts = Infinity, exact = true }) {
+    this.rb = rb; this.st = state; this.mode = mode; this.log = log; this.disabled = disabled; this.maxContracts = maxContracts; this.exact = exact;
+    this.prio = (id) => rb.priority.indexOf(id);
+    this.setupById = Object.fromEntries(rb.setups.map((s) => [s.id, s]));
+    this.watches = []; this.pos = null; this.marks = [];
+  }
+
+  newDay(day) {
+    const st = this.st;
+    st.day = day; st.dayStart = st.balance; st.dayPeak = 0; st.losses = 0; st.lost = []; st.locked = false; st.busy = -1; st.halt = null;
+    this.watches = []; this.pos = null; this.marks = [];
+  }
+
+  dayStopReason(setupId) {
+    const st = this.st, dr = this.rb.day_rules;
+    if (st.halt) return "day stopped: " + st.halt;
+    if (st.locked) return "day stopped: gave back a third of the day's gain";
+    if (st.losses >= dr.stop_after_losses) return `day stopped: ${st.losses} losses`;
+    if (dr.stop_setup_after_its_first_loss && st.lost.includes(setupId)) return `${setupId} lost once today`;
+    return null;
+  }
+
+  // A new mark. m = { id, d, t, tod, k, s, src, e, P:{h,l,c,n,done}, readings, sym }
+  // Returns the log row: matched setups (watches) or why nothing matched.
+  addMark(m) {
+    this.marks.push(m);
+    const row = { matched: [], skip: null, why: {} };
+    for (const s of this.rb.setups) {
+      if (!triggerOk(m, s.trigger)) continue;
+      if (this.disabled[s.id]) { row.why[s.id] = "disabled: " + this.disabled[s.id]; continue; }
+      const miss = s.require.filter((a) => !yes(m, a));
+      // a reading that can still turn true (pane_with: a pane arrow up to 3 min after the mark) keeps the watch open until its deadline
+      const pend = miss.filter((a) => m.pending && m.pending[a] != null);
+      if (miss.length > pend.length) { row.why[s.id] = "missing " + miss.join("+"); continue; }
+      const veto = s.veto.filter((a) => yes(m, a));
+      if (veto.length) { row.why[s.id] = "veto " + veto.join("+"); continue; }
+      const w = { m, s, id: m.id + "|" + s.id, pr: this.prio(s.id), en: undefined, state: "watching", need: pend, from: 0 };
+      this.watches.push(w); row.matched.push(s.id);
+    }
+    if (!row.matched.length) row.skip = Object.keys(row.why).length ? "no setup (" + Object.entries(row.why).map(([k, v]) => `${k}: ${v}`).join("; ") + ")" : "no setup";
+    return row;
+  }
+
+  // Advance to minute T (tod). Every bar with minute <= T on every path is final.
+  // Returns actions for the runner: { type: "enter", w, q, px, i } | { type: "exit", why, j, px } | { type: "skip", w, why }
+  step(T) {
+    const out = [];
+    // 1) the open trade: walk its bars up to T (an exit at minute X makes the account free from X+1)
+    if (this.pos) this.walkPos(T, out);
+    // 2) entries: resolve every watch whose entry bar is <= T, then take them in (minute, priority) order
+    const ready = [];
+    for (const w of this.watches) {
+      if (w.state !== "watching") continue;
+      if (w.need.length) {
+        w.need = w.need.filter((a) => !yes(w.m, a));
+        const late = w.need.filter((a) => T >= w.m.pending[a]);
+        if (late.length) { w.state = "done"; out.push({ type: "skip", w, why: "missing " + late.join("+") }); continue; }
+      }
+      const P = view(w.m.P, T - w.m.tod);
+      if (this.mode === "live" && w.s.entry.type === "bid_under") { // a resting limit works it (vibebot.js); it only expires here
+        if (P.n > 6 || (P.done && P.n <= 6 && !w.restId)) { w.state = "done"; out.push({ type: "skip", w, why: "not filled in 5 minutes" }); }
+        continue;
+      }
+      const en = ENTRY[w.s.entry.type](P, w.from);
+      if (en === "wait") continue;
+      if (en === null) { w.state = "done"; out.push({ type: "skip", w, why: w.from ? "entry came before the readings were in; no later entry" : "not filled (entry never came)" }); continue; }
+      const start = w.m.tod + en.i;
+      if (start > T && !(P.eLive && w.s.entry.type === "at_mark")) continue; // live at-the-mark buys as soon as the mark is seen
+      if (w.need.length) { w.from = en.i + 1; continue; } // readings not in yet: wait for the next trigger
+      w.en = en; w.start = start; w.state = "ready"; ready.push(w);
+    }
+    ready.sort((a, b) => a.start - b.start || a.pr - b.pr);
+    for (const w of ready) {
+      w.state = "done";
+      const why = this.entrySkip(w);
+      if (why) { out.push({ type: "skip", w, why }); continue; }
+      const px = w.m.e * (1 + w.en.p / 1000) + 0.01;
+      const size = w.s.size.base === "full" ? 1 : 0.5;
+      let q = Math.floor((this.st.balance * this.rb.account.size_pct_of_account * size) / (px * 100));
+      if (q > this.maxContracts) q = this.maxContracts;
+      if (q < 1) { out.push({ type: "skip", w, why: `too small (balance $${Math.round(this.st.balance)}, contract $${(px * 100).toFixed(0)})` }); continue; }
+      this.pos = { w, m: w.m, s: w.s, i: w.en.i, start: w.start, q, px, fillPx: px, pending: this.mode === "live" };
+      out.push({ type: "enter", w, q, px, i: w.en.i });
+      if (this.mode === "sim") this.walkPos(T, out); // bars after the entry bar that are already in
+      // only one trade at a time: other ready watches at this same minute are now blocked
+    }
+    return out;
+  }
+
+  // live resting bid: may one be placed for this watch now (minute T)?
+  restSkip(w, T) { return this.entrySkip({ ...w, start: Math.max(T, w.m.tod) }); }
+  activeRests() { return this.watches.filter((w) => w.state === "watching" && w.s.entry.type === "bid_under" && !w.need.length); }
+  // live: a resting bid filled at bar index i of its mark's path
+  takeLive(w, fillPx, qty, i) {
+    w.state = "done";
+    this.pos = { w, m: w.m, s: w.s, i, start: w.m.tod + i, q: qty, px: fillPx, fillPx, pending: false };
+  }
+
+  entrySkip(w) {
+    const st = this.st, t0 = w.start;
+    if (t0 < hm2tod(w.s.window[0]) || t0 >= hm2tod(w.s.window[1]) || t0 < 15) return "outside the entry window";
+    if (this.pos || t0 < st.busy) return "trade open (one at a time)";
+    return this.dayStopReason(w.s.id);
+  }
+
+  // live: the runner reports the real fill (or that the entry failed)
+  confirmEntry(fillPx, qty) { const p = this.pos; if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false; }
+  entryFailed(why) { const p = this.pos; if (!p) return; this.pos = null; this.log("entry_failed", { setup: p.s.id, mark: p.m.t, why }); }
+
+  // exits, exactly like ex() in the reference: from the bar after the entry, stop first, then the +10% take-profit; 60 bars max
+  walkPos(T, out) {
+    const p = this.pos; if (!p || p.pending || p.exiting) return;
+    const x = p.s.exit, sl = x.stop_pct / 100, tp = x.trim.at_pct / 100, m = p.m, base = this.exact ? p.px : p.fillPx;
+    const P = view(m.P, T - m.tod), end = Math.min(P.done ? P.n : Infinity, p.i + 61);
+    const L = (j) => (m.e * (1 + P.l[j] / 1000)) / base - 1, H = (j) => (m.e * (1 + P.h[j] / 1000)) / base - 1, C = (j) => (m.e * (1 + P.c[j] / 1000)) / base - 1;
+    for (let j = (p.j == null ? p.i : p.j) + 1; j < Math.min(end, P.n); j++) {
+      p.j = j;
+      if (L(j) <= -sl) return this.exit(out, j, -sl - 0.01 / base, `stop -${x.stop_pct}%`);
+      if (H(j) >= tp) {
+        if (this.mode === "live") { p.tpSeen = j; continue; } // the resting sell fills it (the runner reports it)
+        return this.exit(out, j, tp, `+${x.trim.at_pct}%`);
+      }
+      if (j === end - 1) return this.exit(out, j, C(j), "60 min");
+    }
+    // the path ended at or before the entry bar (reference: the loop never runs, out at that close)
+    if (P.done && this.pos === p && p.i >= end - 1) return this.exit(out, end - 1, C(end - 1), "end of the price path");
+  }
+
+  exit(out, j, v, why) {
+    const p = this.pos;
+    p.exitJ = j; p.v = v; p.why = why; p.exiting = this.mode === "live";
+    out.push({ type: "exit", why, j, v, px: +(p.fillPx * (1 + v)).toFixed(2) });
+    if (this.mode === "sim") this.booked(v);
+  }
+
+  // book a closed trade (sim: the reference's formula; live: the runner passes the real exit)
+  booked(v, realPnl) {
+    const p = this.pos, st = this.st, dr = this.rb.day_rules;
+    const pnl = realPnl != null ? realPnl : p.q * 100 * p.px * v;
+    st.balance += pnl;
+    st.busy = p.m.tod + (p.exitJ != null ? p.exitJ : p.j || p.i) + 1;
+    const t = { id: p.m.id, day: st.day, t: p.m.t, setup: p.s.id, sym: p.m.sym, q: p.q, px: +p.px.toFixed(2), fill: +p.fillPx.toFixed(2), v, ret: +(v * 100).toFixed(1), pnl: +pnl.toFixed(2), eq: +st.balance.toFixed(2), why: p.why, mins: (p.exitJ != null ? p.exitJ : p.i) - p.i, start: p.start, stop: st.busy - 1 };
+    this.pos = null;
+    if (v < 0) { st.losses++; st.lost.push(p.s.id); }
+    const g = st.balance / st.dayStart - 1; st.dayPeak = Math.max(st.dayPeak, g);
+    const lg = dr.lock_gains;
+    if (lg && st.dayPeak >= lg.after_day_gain_pct / 100 && g <= st.dayPeak * (1 - lg.stop_if_gives_back_share)) st.locked = true;
+    this.log("trade", t);
+    return t;
+  }
+
+  // live: the runner says the position is closed at a real price
+  exitFilled(exitPx, why, j) {
+    const p = this.pos; if (!p) return null;
+    if (j != null) p.exitJ = Math.max(j, p.i); p.why = why;
+    const v = exitPx / p.fillPx - 1;
+    return this.booked(v, p.q * 100 * (exitPx - p.fillPx));
+  }
+}
+
+// The bars of a path that count by minute T: indexes 0..k (k = T - mark tod), and whether the path is complete there
+function view(P, k) {
+  // P.cap (replay only): how many of the path's bars have closed in real time by then
+  const n = Math.max(0, Math.min(P.h.length, k + 1, P.cap == null ? Infinity : P.cap));
+  return { h: P.h, l: P.l, c: P.c, n, done: !!P.final && n === P.h.length, eLive: !!P.eLive };
+}
+
+module.exports = { VibeCore, loadRulebook, ENTRY, triggerOk, hm2tod, view };
