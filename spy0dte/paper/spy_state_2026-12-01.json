@@ -1,0 +1,108 @@
+{
+ "balance": 1064,
+ "trades": [
+  {
+   "day": "2026-11-19",
+   "mark": {
+    "t": "10:54",
+    "k": "P",
+    "src": "put",
+    "s": "P",
+    "tod": 84,
+    "tw": 1,
+    "ag": 0,
+    "px": 727.14
+   },
+   "sym": "SPY261119P00727000",
+   "qty": 3,
+   "entry": 3.09,
+   "ret": -33.9,
+   "pnl": -315,
+   "balance": 685,
+   "exits": "3@2.05 error: closing everything and stopping for the day",
+   "dry": false
+  },
+  {
+   "day": "2026-11-19",
+   "mark": {
+    "t": "11:31",
+    "k": "P",
+    "src": "SPY",
+    "s": "P",
+    "tod": 121,
+    "tw": 1,
+    "ag": 0,
+    "px": 728.41
+   },
+   "sym": "SPY261119P00728000",
+   "qty": 2,
+   "entry": 2.48,
+   "ret": -22.9,
+   "pnl": -363,
+   "balance": 327.74,
+   "exits": "3@1.28 error: closing everything and stopping for the day",
+   "dry": false
+  },
+  {
+   "day": "2026-12-01",
+   "mark": {
+    "t": "11:23",
+    "k": "D",
+    "src": "",
+    "s": "C",
+    "tod": 113,
+    "tw": 1,
+    "ag": 0,
+    "px": 738.08,
+    "mv30": 0.07,
+    "emaGap": 0.042
+   },
+   "sym": "SPY261201C00735000",
+   "qty": 1,
+   "entry": 3.33,
+   "ret": 9.3,
+   "pnl": 31,
+   "balance": 1031,
+   "exits": "1@3.65 +10% all out (1 contract)",
+   "dry": true
+  },
+  {
+   "day": "2026-12-01",
+   "mark": {
+    "t": "11:32",
+    "k": "P",
+    "src": "call",
+    "s": "C",
+    "tod": 122,
+    "tw": 1,
+    "ag": 1,
+    "px": 738.28,
+    "mv30": 0,
+    "emaGap": 0.082
+   },
+   "sym": "SPY261201C00735000",
+   "qty": 1,
+   "entry": 3.5,
+   "ret": 9.4,
+   "pnl": 33,
+   "balance": 1064,
+   "exits": "1@3.84 +10% all out (1 contract)",
+   "dry": true
+  }
+ ],
+ "last10": [
+  0,
+  0
+ ],
+ "day": "2026-12-01",
+ "halt": null,
+ "reviewHold": null,
+ "dayStart": 1000,
+ "dayBest": 64,
+ "lastRunDay": "2026-12-01",
+ "brake": {
+  "need": 0,
+  "half": false,
+  "target": null
+ }
+}
