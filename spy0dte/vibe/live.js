@@ -19,8 +19,11 @@ class LiveDay {
    * @param o.onAction(a)      called for every core action (enter / exit / skip)
    */
   // markPrice(vm): live only - the contract's quote when the mark is seen (the price to work orders from); null = first bar's open
-  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null }) {
+  // historyBeforeFirstBar: the bot started (or restarted) mid-day: marks from before its first bar are read for the readings
+  // (two_charts, pane_with, first_dots...) but never traded. Dec 1: a 11:32 restart caught up the morning and bought an old setup.
+  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null, historyBeforeFirstBar = false }) {
     this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
+    this.historyBeforeFirstBar = historyBeforeFirstBar; this.tradeFrom = null;
     this.seen = new Map(); this.dayMarks = []; this.lastT = -2; this.A = null;
   }
 
@@ -40,6 +43,7 @@ class LiveDay {
    */
   onBar(B, spyBars, paneOpt, optBars) {
     const A = (this.A = spyArrays(spyBars, coreT));
+    if (this.tradeFrom == null) this.tradeFrom = this.historyBeforeFirstBar ? B : -Infinity;
     const { marks, stalls } = computeMarks(this.day, spyBars, paneOpt);
     const fresh = [];
     for (const m of marks) {
@@ -65,7 +69,10 @@ class LiveDay {
     const need = new Set(this.needSyms());
     for (const vm of fresh) this.path(vm, optBars(vm.sym) || paneOpt[vm.sym]);
     for (const vm of this.dayMarks) if (!fresh.includes(vm) && need.has(vm.sym) && this.live(vm)) this.path(vm, optBars(vm.sym));
-    for (const vm of fresh.sort((a, b) => a.ts - b.ts)) this.onMark(vm, this.core.addMark(vm));
+    for (const vm of fresh.sort((a, b) => a.ts - b.ts)) {
+      if (vm.tod < this.tradeFrom) { this.core.marks.push(vm); this.onMark(vm, { matched: [], skip: "before the bot started (history only, not traded)", why: {} }); continue; }
+      this.onMark(vm, this.core.addMark(vm));
+    }
     // step the core through every minute up to B-1
     const acts = [];
     for (let T = Math.max(this.lastT + 1, -1); T <= B - 1; T++) for (const a of this.core.step(T)) { acts.push(a); this.onAction(a, T); }

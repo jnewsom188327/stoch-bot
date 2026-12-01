@@ -126,7 +126,7 @@ async function main() {
   let lastPos = null;
 
   const ld = new LiveDay({
-    day, core,
+    day, core, historyBeforeFirstBar: true,
     markPrice: LIVE ? (vm) => (quoteCache[vm.sym] && quoteCache[vm.sym].ref) || null : null,
     onMark: (vm, r) => {
       const row = { day, time: vm.t, kind: { D: "white dot", A: "arrow", P: "pane arrow" }[vm.k], chart: vm.src, side: vm.s === "C" ? "call" : "put", contract: vm.sym,
