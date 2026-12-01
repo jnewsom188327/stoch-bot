@@ -59,3 +59,17 @@ Dress rehearsal on a fake broker: `node spy0dte/test_vibe_mock.js 2026-11-24 dry
 ## Files written each day
 
 `state.json`, `trades.csv`, `marks_log.csv` (every mark, taken or skipped: readings, skip reasons, extras, fill/exit/result), `summaries/<day>.md`, `logs/<day>.jsonl`.
+
+## Daily review (after the close)
+
+`.github/workflows/spy0dte_vibe_review.yml` runs at 4:07 PM New York each weekday:
+
+1. `pull_bars.js` saves today's SPY + nearby 0DTE minute bars from Public to `bars/bars_<day>.json`. This replaces the old Alpaca pull (`daily_bars.yml`), which stopped when that account was deleted.
+2. `review.js` replays every saved day through the bot's own pipeline and writes `reviews/<day>.md`, also sent as a GitHub issue:
+   - **Verdict:** today vs an average day, under the rules.
+   - **Live vs the rules:** trades it missed or added, and fill slippage.
+   - **Setups on their own:** each setup's record on every signal, and its last 10. A setup under 80% on its last 10 is flagged for half size, under 70% for log only (the rulebook's nightly review). Flags are proposals only.
+   - **Weak spots:** losers with their readings, winners skipped because a trade was open, entries that didn't fill.
+   - **Possible new setups:** trigger × reading combos at 85%+ on 15+ trades across 5+ days that add 3+ trades the current setups don't take. They're mined from the saved days, so each must keep winning on new days before it's worth adding.
+
+No rule changes without your OK. Run it by hand: `node spy0dte/vibe/review.js 2026-11-30`.

@@ -15,7 +15,7 @@ const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { VibeCore, loadRulebook } = require("./vibe/core");
-const { LiveDay } = require("./vibe/live");
+const { runReplay } = require("./vibe/replay");
 
 const ROOT = path.join(__dirname, "..");
 const PAR = path.join(__dirname, "vibe", "parity");
@@ -87,33 +87,11 @@ function runA(M, R, disabled = {}) {
   return { st, trades: trades.map((t) => ({ ...t, d: mdOf(t.day) })) };
 }
 
-// ---------- B + C: the live pipeline on the saved bars ----------
-function toPublicSpy(B) { return B.spy.map(([t, o, h, l, c, v]) => ({ timestamp: t.slice(0, 19) + t.slice(-6), open: o, high: h, low: l, close: c, volume: v })); }
-function toPublicOpt(B, rows) {
-  const off = B.spy[0][0].slice(-6), base = new Date(B.day + "T09:30:00" + off).getTime();
-  return rows.map(([i, o, h, l, c]) => ({ i, timestamp: new Date(base + i * 60000 + Number(off.slice(0, 3)) * 3600000).toISOString().slice(0, 19) + off, open: o, high: h, low: l, close: c, volume: 1 }));
-}
+// ---------- B + C: the live pipeline on the saved bars (vibe/replay.js, shared with the daily review) ----------
 function runLive(disabled) {
-  const rb = loadRulebook(RB_FILE), st = { balance: 1000 }, trades = [], marks = [];
-  const core = new VibeCore({ rb, state: st, mode: "sim", disabled, log: (e, t) => e === "trade" && trades.push(t) });
-  for (const f of barsFiles()) {
-    const B = JSON.parse(fs.readFileSync(f, "utf8")), day = B.day;
-    core.newDay(day);
-    const spy = toPublicSpy(B), opt = {};
-    for (const [sym, rows] of Object.entries(B.opt)) opt[sym] = toPublicOpt(B, rows);
-    const ld = new LiveDay({ day, core, onMark: (vm) => marks.push(vm) });
-    const osi = (cp, K) => "SPY" + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
-    for (let b = 10; b <= 330; b++) { // after bar b closed (the live loop checks marks 9:40-3:00)
-      const spyNow = spy.slice(0, b + 1), close = +spyNow[b].close;
-      const upTo = (sym) => (opt[sym] ? opt[sym].filter((x) => x.i <= b) : null);
-      const pane = {};
-      for (const s of [osi("C", Math.floor(close) + 1), osi("P", Math.ceil(close) - 1)]) if (opt[s]) pane[s] = upTo(s);
-      ld.onBar(b, spyNow, pane, upTo);
-    }
-    // finish open trades/watches on the rest of the day (no new marks after 3:00, like the live loop)
-    for (let b = 331; b <= 389; b++) { const upTo = (sym) => (opt[sym] ? opt[sym].filter((x) => x.i <= b) : null); for (const vm of ld.dayMarks) if (ld.live(vm)) ld.path(vm, upTo(vm.sym)); for (const a of core.step(b - 1)) void a; }
-  }
-  return { st, trades: trades.map((t) => ({ ...t, d: mdOf(t.day) })), marks };
+  const files = barsFiles().map((file) => ({ file }));
+  const r = runReplay({ disabled, files });
+  return { st: r.st, trades: r.trades.map((t) => ({ ...t, d: mdOf(t.day) })), marks: r.marks };
 }
 
 // ---------- compare ----------

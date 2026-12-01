@@ -1,0 +1,68 @@
+name: SPY 0DTE vibe trader daily review
+
+# After the close each weekday: save today's SPY + 0DTE minute bars from Public (spy0dte/vibe/bars/, replaces the old Alpaca pull),
+# then run the daily review (spy0dte/vibe/review.js): live vs the rules, each setup's record, weak spots, possible new setups.
+# The review is saved to spy0dte/vibe/reviews/<day>.md and sent as a GitHub issue (phone notification). Data only, no orders.
+on:
+  schedule:
+    - cron: "7 21 * * 1-5"   # 4:07 PM New York in winter (EST)
+    - cron: "7 20 * * 1-5"   # 4:07 PM New York in summer (EDT); the other one finds the market still open and does nothing
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Review this day (YYYY-MM-DD, bars must be saved). Blank = today."
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: spy0dte-vibe-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the latest (the bot's state and mark log)
+        run: git pull --ff-only origin main || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Save today's bars from Public
+        if: github.event.inputs.day == ''
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+        run: node spy0dte/vibe/pull_bars.js
+      - name: Review
+        id: review
+        run: |
+          D="${{ github.event.inputs.day }}"
+          [ -z "$D" ] && D=$(TZ=America/New_York date +%F)
+          if [ ! -f "spy0dte/vibe/bars/bars_$D.json" ] && [ ! -f "results/bars_$D.json" ] && [ ! -f "spy0dte/vibe/parity/bars_$D.json" ]; then
+            echo "No bars saved for $D (before the close, or a market holiday): nothing to review."; exit 0
+          fi
+          node spy0dte/vibe/review.js "$D"
+          echo "day=$D" >> "$GITHUB_OUTPUT"
+      - name: Save bars + review
+        if: always()
+        run: |
+          git config user.name "spy0dte-bot"
+          git config user.email "spy0dte-bot@users.noreply.github.com"
+          git add spy0dte/vibe/bars spy0dte/vibe/reviews 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "vibe review $(TZ=America/New_York date +%F)"
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
+          fi
+      - name: Send the review (GitHub issue = phone notification)
+        if: steps.review.outputs.day != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="${{ steps.review.outputs.day }}"
+          F="spy0dte/vibe/reviews/$D.md"
+          if [ -f "$F" ]; then gh issue create --title "Vibe review · $D · $(cat "spy0dte/vibe/reviews/$D.title")" --body-file "$F" || true; fi
