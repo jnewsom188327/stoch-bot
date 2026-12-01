@@ -1,0 +1,100 @@
+// One trading day, minute by minute: live marks -> readings -> contract paths -> the decision core.
+// vibebot.js runs this on Public's live bars; test_vibe_parity.js runs the SAME code on the saved bars (results/bars_*.json).
+//
+// Clock: after SPY bar B (minutes after 9:30) closes, every mark with tod <= B is known, and every contract bar up to B is in.
+// A mark's path bar i is the contract's i-th traded bar after the mark, and counts as minute tod + i (the reference's clock),
+// so after bar B the core can be stepped to minute B - 1 (see core.js).
+const { computeMarks, coreT } = require("../marks");
+const { loadCore } = require("../core");
+const { spyArrays, readingsFor } = require("./readings");
+
+const L = loadCore();
+const keyOf = (m) => [m.ts, m.k, m.src || "", m.s].join("|");
+
+class LiveDay {
+  /**
+   * @param o.day   "YYYY-MM-DD"
+   * @param o.core  VibeCore (newDay already called)
+   * @param o.onMark(vm, row)  called for every new mark with the core's match/skip row (for the mark log)
+   * @param o.onAction(a)      called for every core action (enter / exit / skip)
+   */
+  // markPrice(vm): live only - the contract's quote when the mark is seen (the price to work orders from); null = first bar's open
+  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null }) {
+    this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
+    this.seen = new Map(); this.dayMarks = []; this.lastT = -2; this.A = null;
+  }
+
+  // the contracts whose bars the next minute needs: the pane strikes (from the last close) + every watched / held contract
+  needSyms() {
+    const out = new Set();
+    for (const w of this.core.watches) if (w.state === "watching") out.add(w.m.sym);
+    if (this.core.pos) out.add(this.core.pos.m.sym);
+    return [...out];
+  }
+
+  /**
+   * After SPY bar B closed.
+   * @param spyBars  today's closed SPY 1-min bars (Public shape)
+   * @param paneOpt  { OSI: closed Public bars } for the pane strikes of the last close (call floor+1, put ceil-1)
+   * @param optBars  (sym) => closed Public bars of that contract (today), or null if not fetched
+   */
+  onBar(B, spyBars, paneOpt, optBars) {
+    const A = (this.A = spyArrays(spyBars, coreT));
+    const { marks } = computeMarks(this.day, spyBars, paneOpt);
+    const fresh = [];
+    for (const m of marks) {
+      const k = keyOf(m);
+      if (this.seen.has(k)) continue;
+      const vm = {
+        id: `${this.day}|${m.t}|${m.k}|${m.src || ""}|${m.s}`, d: this.day, t: m.t, ts: m.ts, tod: m.tod, k: m.k, s: m.s, src: m.src || "",
+        tw: m.tw, ag: m.ag, kill: m.kill, busy: m.busy, px: m.px, sym: m.contract.sym, seenAt: B,
+        P: { h: [], l: [], c: [], final: false }, e: null,
+      };
+      vm.otw = this.optTrend(optBars(vm.sym) || paneOpt[vm.sym], m.ts);
+      const q = this.markPrice ? this.markPrice(vm) : null;
+      if (q > 0) { vm.e = +q.toFixed(2); vm.P.eLive = true; }
+      this.seen.set(k, vm); this.dayMarks.push(vm); fresh.push(vm);
+    }
+    // readings for the new marks (all of this minute's marks are in the day list first, so same-minute marks see each other)
+    for (const vm of fresh) { const r = readingsFor(vm, A, this.dayMarks); vm.readings = r.readings; vm.pending = r.pending; vm.raw = r.raw; }
+    // pane_with on earlier dots/arrows can still turn true from a new pane arrow (within 3 min)
+    if (fresh.some((x) => x.k === "P"))
+      for (const vm of this.dayMarks) if (vm.k !== "P" && vm.pending && vm.pending.pane_with != null && !vm.readings.pane_with)
+        vm.readings.pane_with = this.dayMarks.some((o) => o.k === "P" && o.s === vm.s && Math.abs(vm.tod - o.tod) <= 3) ? 1 : 0;
+    // paths of the new marks and of every contract the core still needs
+    const need = new Set(this.needSyms());
+    for (const vm of fresh) this.path(vm, optBars(vm.sym) || paneOpt[vm.sym]);
+    for (const vm of this.dayMarks) if (!fresh.includes(vm) && need.has(vm.sym) && this.live(vm)) this.path(vm, optBars(vm.sym));
+    for (const vm of fresh.sort((a, b) => a.ts - b.ts)) this.onMark(vm, this.core.addMark(vm));
+    // step the core through every minute up to B-1
+    const acts = [];
+    for (let T = Math.max(this.lastT + 1, -1); T <= B - 1; T++) for (const a of this.core.step(T)) { acts.push(a); this.onAction(a, T); }
+    this.lastT = Math.max(this.lastT, B - 1);
+    return { fresh, acts };
+  }
+
+  live(vm) { return this.core.watches.some((w) => w.m === vm && w.state === "watching") || (this.core.pos && this.core.pos.m === vm); }
+
+  // the contract's bars after the mark (traded minutes only, like build_day.js), in permille vs the first one's open
+  path(vm, bars) {
+    if (!bars) return;
+    const after = bars.filter((b) => +b.volume > 0 && coreT(b) > vm.ts).sort((a, b) => coreT(a) - coreT(b));
+    if (!after.length) { vm.P.t = []; return; }
+    if (vm.e == null) vm.e = +(+after[0].open).toFixed(2);
+    vm.eBar = +(+after[0].open).toFixed(2);
+    const e = vm.P.eLive ? vm.e : +after[0].open, q = (x) => Math.round((x / e - 1) * 1000);
+    vm.P.h = after.map((b) => q(+b.high)); vm.P.l = after.map((b) => q(+b.low)); vm.P.c = after.map((b) => q(+b.close));
+    vm.P.t = after.map(coreT);
+  }
+
+  // the option chart's trend color at the mark (build_day.js optCol): 1 if your way
+  optTrend(bars, ts) {
+    if (!bars || !bars.length) return null;
+    const p = L.parseBars(JSON.stringify({ regularMarket: { bars: bars.filter((b) => +b.volume > 0).map((b) => ({ ...b, volume: "1", open: String(b.open), high: String(b.high), low: String(b.low), close: String(b.close) })) } }));
+    const rows = L.compute(L.cleanPrints((p || []).filter((x) => !x.live && !x.fill)));
+    const r = rows.find((x) => x.t === ts);
+    return r ? (r.col > 0 ? 1 : 0) : 0;
+  }
+}
+
+module.exports = { LiveDay, keyOf };

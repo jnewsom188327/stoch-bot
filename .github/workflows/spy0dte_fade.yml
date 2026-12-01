@@ -1,5 +1,8 @@
 name: SPY 0DTE live bot (Fade + Trend + Swing, Robinhood)
 
+# DEC 1, 2026: LIVE TRADING OFF. Replaced by the vibe trader (spy0dte_vibe.yml). This workflow still runs as a DRY RUN (Public prices only,
+# no Robinhood orders) so its log keeps going. The two bots must never both trade live on the Robinhood account: leave FADE_LIVE at "no".
+
 # Fade MAIN + Trend your way + Swing Break (rules: spy0dte/FADE.md, approved by the user on Nov 29, 2026). Runs each market day 9:25 AM - 3:10 PM New York.
 # LIVE on the Robinhood MCP account. It switches itself to DRY RUN after a loss worse than -50% or 2 losses in a row,
 # until you run this workflow with clear_liveoff = yes. To stop live trading yourself: change FADE_LIVE below to "no".
@@ -44,7 +47,7 @@ jobs:
           PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
           RH_ACCOUNT: ${{ vars.RH_ACCOUNT }}
           RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
-          FADE_LIVE: "yes"
+          FADE_LIVE: "no"   # Dec 1, 2026: off. The vibe trader (spy0dte_vibe.yml) trades the Robinhood account now.
           MODE: ${{ github.event.inputs.mode || 'run' }}
           CLEAR_LIVEOFF: ${{ github.event.inputs.clear_liveoff || 'no' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}
