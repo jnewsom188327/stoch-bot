@@ -24,3 +24,168 @@
 {"at":"10:17:16","event":"order_buy_rest","setup":"call_pane_vf","mark":"10:11","sym":"SPY261201C00737000","qty":1,"limit":1.28,"note":"5% under the mark, 5 min"}
 {"at":"10:17:17","event":"ERROR","err":"Error: entry bid rejected: rejected\n    at checkRest (/home/runner/work/stoch-bot/stoch-bot/spy0dte/vibebot.js:210:112)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async main (/home/runner/work/stoch-bot/stoch-bot/spy0dte/vibebot.js:300:48)"}
 {"at":"10:17:17","event":"flatten","why":"error: closing everything and stopping for the day"}
+{"at":"11:33:10","event":"robinhood","account":"…7145","type":"limited_margin","optionLevel":"option_level_3"}
+{"at":"11:33:10","event":"start","bot":"vibe trader","rulebook":"2026-12-01 v2 (picked on all of Nov 3-30)","mode":"LIVE (Robinhood)","maxContracts":1,"setupsOff":{"dot_put_stall":"off for now (live first_dots also counts dots the backtest had no reading for)"},"balance":956.49}
+{"at":"11:33:11","event":"buying_power","robinhood":956.44}
+{"at":"11:33:11","event":"restart_resumed","losses":1,"satOut":["spy_pane_call_vf"],"dayStart":1000.49,"locked":false,"note":"today's losses still count"}
+{"at":"11:33:11","event":"watching","entries":"9:45 AM - 1:00 PM","marks_logged_until":"3:00 PM"}
+{"at":"11:33:12","event":"mark","t":"9:46","k":"P","src":"SPY","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"9:51","k":"D","src":"","s":"P","sym":"SPY261201P00737000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"11:33:12","event":"mark","t":"9:58","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"11:33:12","event":"mark","t":"10:00","k":"A","src":"","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup"}
+{"at":"11:33:12","event":"mark","t":"10:05","k":"D","src":"","s":"C","sym":"SPY261201C00737000","matched":[],"skip":"no setup (dot_call_curl: missing shade_ok)"}
+{"at":"11:33:12","event":"mark","t":"10:07","k":"P","src":"SPY","s":"C","sym":"SPY261201C00737000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:11","k":"D","src":"","s":"C","sym":"SPY261201C00737000","matched":["dot_call_curl"]}
+{"at":"11:33:12","event":"mark","t":"10:11","k":"P","src":"SPY","s":"C","sym":"SPY261201C00737000","matched":["spy_pane_call_vf"]}
+{"at":"11:33:12","event":"mark","t":"10:13","k":"P","src":"SPY","s":"C","sym":"SPY261201C00736000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:16","k":"P","src":"SPY","s":"C","sym":"SPY261201C00735000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:17","k":"D","src":"","s":"C","sym":"SPY261201C00735000","matched":[],"skip":"no setup (dot_call_curl: missing spy_30m_your_way)"}
+{"at":"11:33:12","event":"mark","t":"10:18","k":"A","src":"","s":"C","sym":"SPY261201C00736000","matched":[],"skip":"no setup (arrow_call_stall: missing stalled)"}
+{"at":"11:33:12","event":"mark","t":"10:32","k":"P","src":"SPY","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:34","k":"D","src":"","s":"P","sym":"SPY261201P00736000","matched":["dot_put_runfg"]}
+{"at":"11:33:12","event":"mark","t":"10:34","k":"P","src":"SPY","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:38","k":"P","src":"SPY","s":"P","sym":"SPY261201P00737000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:40","k":"D","src":"","s":"P","sym":"SPY261201P00737000","matched":["dot_put_runfg"]}
+{"at":"11:33:12","event":"mark","t":"10:40","k":"P","src":"SPY","s":"P","sym":"SPY261201P00737000","matched":["spy_pane_put_rev"]}
+{"at":"11:33:12","event":"mark","t":"10:44","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:44","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:46","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:46","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:48","k":"A","src":"","s":"P","sym":"SPY261201P00737000","matched":[],"skip":"no setup"}
+{"at":"11:33:12","event":"mark","t":"10:50","k":"P","src":"SPY","s":"P","sym":"SPY261201P00737000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:55","k":"P","src":"SPY","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:58","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"11:33:12","event":"mark","t":"10:58","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:58","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"10:59","k":"A","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup"}
+{"at":"11:33:12","event":"mark","t":"11:10","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"11:10","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:33:12","event":"mark","t":"11:18","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"11:21","k":"P","src":"SPY","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"11:23","k":"D","src":"","s":"C","sym":"SPY261201C00739000","matched":["dot_call_curl"]}
+{"at":"11:33:12","event":"mark","t":"11:25","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"11:25","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:33:12","event":"mark","t":"11:29","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal+two_charts)"}
+{"at":"11:33:12","event":"mark","t":"11:32","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:33:18","event":"order_buy","setup":"dot_call_curl","mark":"11:23","sym":"SPY261201C00739000","qty":1,"limit":1,"entry":"dip_then_green","quote":{"bid":0.99,"ask":1,"ref":0.995,"spread":0.01,"spreadPct":1.01}}
+{"at":"11:33:21","event":"entry_fill","setup":"dot_call_curl","sym":"SPY261201C00739000","qty":1,"price":1}
+{"at":"11:33:22","event":"order_tp","sym":"SPY261201C00739000","qty":1,"limit":1.1}
+{"at":"11:34:57","event":"trade","id":"2026-12-01|11:23|D||C","day":"2026-12-01","t":"11:23","setup":"dot_call_curl","sym":"SPY261201C00739000","q":1,"px":1,"fill":1,"v":0.10000000000000009,"ret":10,"pnl":10,"eq":966.44,"why":"+10%","mins":7,"start":114,"stop":121,"live":true,"spreadIn":0.01,"spreadOut":0.02,"limit":1}
+{"at":"11:35:07","event":"mark","t":"11:20","k":"P","src":"SPY","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:36:07","event":"mark","t":"11:34","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:37:08","event":"mark","t":"10:40","k":"P","src":"put","s":"P","sym":"SPY261201P00737000","matched":["put_pane_rev"]}
+{"at":"11:37:08","event":"mark","t":"10:51","k":"P","src":"put","s":"P","sym":"SPY261201P00737000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:37:08","event":"mark","t":"11:21","k":"P","src":"call","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:39:05","event":"mark","t":"11:38","k":"P","src":"SPY","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"11:40:05","event":"mark","t":"11:38","k":"P","src":"call","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:40:05","event":"mark","t":"11:39","k":"D","src":"","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (dot_call_curl: missing shade_ok+spy_30m_your_way)"}
+{"at":"11:43:07","event":"mark","t":"11:42","k":"A","src":"","s":"C","sym":"SPY261201C00739000","matched":["arrow_call_stall"]}
+{"at":"11:45:04","event":"mark","t":"11:41","k":"P","src":"call","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:47:06","event":"order_buy","setup":"arrow_call_stall","mark":"11:42","sym":"SPY261201C00739000","qty":1,"limit":0.88,"entry":"first_green_close","quote":{"bid":1.03,"ask":1.04,"ref":1.0350000000000001,"spread":0.01,"spreadPct":0.97}}
+{"at":"11:48:09","event":"entry_cancel","setup":"arrow_call_stall","mark":"11:42","why":"not filled in 1 minute"}
+{"at":"11:48:09","event":"entry_failed","setup":"arrow_call_stall","mark":"11:42","why":"not filled in 1 minute"}
+{"at":"11:48:15","event":"mark","t":"11:46","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"11:51:09","event":"mark","t":"10:55","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:51:09","event":"mark","t":"11:50","k":"P","src":"SPY","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:53:06","event":"mark","t":"11:52","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"11:53:06","event":"mark","t":"11:52","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"11:54:06","event":"mark","t":"11:52","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:55:07","event":"mark","t":"11:50","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:55:07","event":"mark","t":"11:54","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"11:58:05","event":"mark","t":"11:57","k":"A","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup"}
+{"at":"12:09:04","event":"mark","t":"12:08","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"12:11:06","event":"mark","t":"12:08","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"12:13:08","event":"mark","t":"12:12","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"12:15:05","event":"mark","t":"12:14","k":"P","src":"SPY","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"12:18:08","event":"mark","t":"12:17","k":"D","src":"","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (dot_call_curl: missing spy_30m_your_way)"}
+{"at":"12:18:08","event":"mark","t":"12:17","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"12:18:08","event":"mark","t":"12:17","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"12:23:05","event":"mark","t":"12:22","k":"D","src":"","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (dot_call_curl: missing spy_30m_your_way)"}
+{"at":"12:23:05","event":"mark","t":"12:22","k":"P","src":"SPY","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"12:24:04","event":"mark","t":"12:22","k":"P","src":"call","s":"C","sym":"SPY261201C00738000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"12:26:06","event":"mark","t":"12:25","k":"A","src":"","s":"C","sym":"SPY261201C00739000","matched":["arrow_call_stall"]}
+{"at":"12:27:07","event":"mark","t":"12:25","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"12:28:08","event":"mark","t":"12:27","k":"P","src":"SPY","s":"P","sym":"SPY261201P00737000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:30:07","event":"order_buy","setup":"arrow_call_stall","mark":"12:25","sym":"SPY261201C00739000","qty":1,"limit":0.69,"entry":"first_green_close","quote":{"bid":0.77,"ask":0.78,"ref":0.775,"spread":0.01,"spreadPct":1.29}}
+{"at":"12:31:09","event":"entry_cancel","setup":"arrow_call_stall","mark":"12:25","why":"not filled in 1 minute"}
+{"at":"12:31:09","event":"entry_failed","setup":"arrow_call_stall","mark":"12:25","why":"not filled in 1 minute"}
+{"at":"12:32:08","event":"mark","t":"12:31","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:33:09","event":"mark","t":"12:31","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:35:06","event":"mark","t":"12:33","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:36:08","event":"mark","t":"12:35","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"12:39:07","event":"mark","t":"12:38","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:40:08","event":"mark","t":"12:38","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:41:09","event":"mark","t":"12:40","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:42:05","event":"mark","t":"12:40","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:43:06","event":"mark","t":"12:42","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:45:08","event":"mark","t":"12:43","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:45:08","event":"mark","t":"12:44","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"12:46:09","event":"mark","t":"12:45","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:47:04","event":"mark","t":"12:45","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:49:06","event":"mark","t":"12:34","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"12:49:06","event":"mark","t":"12:48","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:49:06","event":"mark","t":"12:48","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:50:07","event":"mark","t":"12:49","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"12:52:08","event":"mark","t":"12:50","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:53:06","event":"mark","t":"12:52","k":"D","src":"","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"12:55:08","event":"mark","t":"12:54","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"12:56:04","event":"mark","t":"12:54","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"12:56:04","event":"mark","t":"12:55","k":"A","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup"}
+{"at":"13:12:07","event":"mark","t":"1:10","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal+two_charts)"}
+{"at":"13:15:05","event":"mark","t":"1:14","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"13:16:06","event":"mark","t":"1:14","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:19:06","event":"mark","t":"1:17","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:22:04","event":"mark","t":"1:21","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"13:23:06","event":"mark","t":"1:21","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:24:08","event":"mark","t":"1:23","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"13:24:08","event":"mark","t":"1:23","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:26:05","event":"mark","t":"1:25","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"13:27:05","event":"mark","t":"1:25","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:28:07","event":"mark","t":"1:27","k":"D","src":"","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (dot_call_curl: missing shade_ok+spy_30m_your_way)"}
+{"at":"13:29:07","event":"mark","t":"1:28","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"13:30:07","event":"mark","t":"1:28","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:31:07","event":"mark","t":"1:30","k":"A","src":"","s":"C","sym":"SPY261201C00739000","matched":["arrow_call_stall"]}
+{"at":"13:31:07","event":"mark","t":"1:30","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"13:31:07","event":"mark","t":"1:30","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:37:05","event":"mark","t":"1:35","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal+two_charts)"}
+{"at":"13:38:06","event":"mark","t":"1:36","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:44:05","event":"mark","t":"1:42","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"13:46:06","event":"mark","t":"1:45","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"13:47:07","event":"mark","t":"1:45","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"13:47:07","event":"mark","t":"1:46","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"13:49:09","event":"mark","t":"1:48","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"13:50:05","event":"mark","t":"1:48","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"13:52:07","event":"mark","t":"1:51","k":"A","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup"}
+{"at":"13:52:07","event":"mark","t":"1:51","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"13:53:08","event":"mark","t":"1:51","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"13:57:08","event":"mark","t":"1:56","k":"P","src":"SPY","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"13:58:08","event":"mark","t":"1:57","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"13:59:07","event":"mark","t":"1:57","k":"P","src":"put","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"13:59:07","event":"mark","t":"1:58","k":"A","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup"}
+{"at":"14:03:18","event":"mark","t":"2:02","k":"D","src":"","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"14:04:03","event":"mark","t":"2:03","k":"P","src":"SPY","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"14:05:08","event":"mark","t":"2:03","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"14:06:05","event":"mark","t":"2:05","k":"A","src":"","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup"}
+{"at":"14:15:06","event":"mark","t":"2:13","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"14:20:08","event":"mark","t":"2:18","k":"P","src":"call","s":"C","sym":"SPY261201C00740000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"14:23:07","event":"mark","t":"2:21","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal+two_charts)"}
+{"at":"14:32:05","event":"mark","t":"2:31","k":"D","src":"","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (dot_call_curl: missing shade_ok+spy_30m_your_way)"}
+{"at":"14:33:05","event":"mark","t":"2:32","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"14:34:05","event":"mark","t":"2:32","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"14:36:06","event":"mark","t":"2:35","k":"D","src":"","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (dot_call_curl: missing shade_ok+spy_30m_your_way)"}
+{"at":"14:38:08","event":"mark","t":"2:37","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"14:39:04","event":"mark","t":"2:37","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"14:39:04","event":"mark","t":"2:38","k":"D","src":"","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (dot_call_curl: missing spy_30m_your_way)"}
+{"at":"14:44:06","event":"mark","t":"2:43","k":"P","src":"SPY","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"14:45:08","event":"mark","t":"2:43","k":"P","src":"call","s":"C","sym":"SPY261201C00739000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"14:48:08","event":"mark","t":"2:46","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal+two_charts)"}
+{"at":"14:48:08","event":"mark","t":"2:47","k":"D","src":"","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"14:50:06","event":"mark","t":"2:48","k":"P","src":"call","s":"C","sym":"SPY261201C00740000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"14:50:06","event":"mark","t":"2:49","k":"P","src":"SPY","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"14:51:07","event":"mark","t":"2:49","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"14:52:05","event":"mark","t":"2:51","k":"D","src":"","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"14:53:05","event":"mark","t":"2:52","k":"P","src":"SPY","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"14:54:06","event":"mark","t":"2:52","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"14:56:04","event":"mark","t":"2:55","k":"P","src":"SPY","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"14:57:06","event":"mark","t":"2:55","k":"P","src":"put","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (put_pane_rev: missing reversal)"}
+{"at":"14:57:06","event":"mark","t":"2:56","k":"D","src":"","s":"P","sym":"SPY261201P00739000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}

@@ -1,5 +1,5 @@
 {
- "balance": 956.49,
+ "balance": 966.44,
  "trades": [
   {
    "id": "2026-12-01|10:11|P|SPY|C",
@@ -22,6 +22,28 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 1.26
+  },
+  {
+   "id": "2026-12-01|11:23|D||C",
+   "day": "2026-12-01",
+   "t": "11:23",
+   "setup": "dot_call_curl",
+   "sym": "SPY261201C00739000",
+   "q": 1,
+   "px": 1,
+   "fill": 1,
+   "v": 0.10000000000000009,
+   "ret": 10,
+   "pnl": 10,
+   "eq": 966.44,
+   "why": "+10%",
+   "mins": 7,
+   "start": 114,
+   "stop": 121,
+   "live": true,
+   "spreadIn": 0.01,
+   "spreadOut": 0.02,
+   "limit": 1
   }
  ],
  "lastRunDay": "2026-12-01",
@@ -33,6 +55,6 @@
   "spy_pane_call_vf"
  ],
  "locked": false,
- "busy": 44,
- "halt": "error"
+ "busy": 122,
+ "halt": null
 }
