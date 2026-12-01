@@ -15,7 +15,7 @@ for (const f of fs.readdirSync(SRC)) if (f.endsWith(".js")) fs.copyFileSync(path
 fs.mkdirSync(path.join(TMP, "vibe"));
 for (const f of fs.readdirSync(path.join(SRC, "vibe"))) if (/\.(js|json)$/.test(f) && f !== "state.json") fs.copyFileSync(path.join(SRC, "vibe", f), path.join(TMP, "vibe", f));
 
-const BF = [path.join(SRC, "..", "results", `bars_${day}.json`), path.join(SRC, "vibe", "parity", `bars_${day}.json`)].find((f) => fs.existsSync(f));
+const BF = [path.join(SRC, "vibe", "bars", `bars_${day}.json`), path.join(SRC, "..", "results", `bars_${day}.json`), path.join(SRC, "vibe", "parity", `bars_${day}.json`)].find((f) => fs.existsSync(f));
 const B = JSON.parse(fs.readFileSync(BF, "utf8"));
 const off = B.spy[0][0].slice(-6);
 const base = Date.parse(day + "T09:30:00" + off);
@@ -36,7 +36,8 @@ const realSetTimeout = setTimeout;
 global.setTimeout = (fn, ms) => { NOW += ms || 0; return realSetTimeout(fn, 0); };
 
 // bars visible at NOW: closed bars + the running (partial) one, like the real API
-const visible = (bars) => bars.filter((b) => b.ms <= NOW).map(({ ms, ...b }) => b);
+const visible = (bars, lag = 0) => bars.filter((b) => b.ms + (lag ? 60000 + lag : 0) <= NOW || (!lag && b.ms <= NOW)).map(({ ms, ...b }) => b);
+const OPT_LAG = (+process.env.MOCK_OPT_LAG_SEC || 0) * 1000; // Public publishes a minute's option bar a few seconds after it closes
 const barAt = (bars) => [...bars].reverse().find((b) => b.ms + 60000 <= NOW);
 
 // ---------- fake broker ----------
@@ -48,7 +49,11 @@ function settle(o) {
   const bars = opt[o.instrument.symbol] || [];
   const since = bars.filter((b) => b.ms >= o.placedMs - 60000 && b.ms + 60000 <= NOW);
   let px = null;
-  if (o.orderType === "LIMIT" && o.orderSide === "BUY") { const b = since.find((b) => +b.low <= +o.limitPrice - 0.01); if (b) px = +o.limitPrice; }
+  if (o.orderType === "LIMIT" && o.orderSide === "BUY") {
+    const b = since.find((b) => +b.low <= +o.limitPrice - 0.01), now = barAt(bars);
+    if (b) px = +o.limitPrice;
+    else if (now && +o.limitPrice >= +now.close + 0.01) px = +now.close + 0.01; // marketable: at or above the ask fills right away, at the ask
+  }
   // a resting sell fills when a bar after it was placed trades a cent through it; a sell at/below the market fills at once
   if (o.orderType === "LIMIT" && o.orderSide === "SELL") { const b = since.find((b) => b.ms >= o.placedMs - 60000 && +b.high >= +o.limitPrice + 0.01) || (barAt(bars) && +barAt(bars).close >= +o.limitPrice ? barAt(bars) : null); if (b) px = +o.limitPrice; }
   if (o.orderType === "STOP") { const b = since.find((b) => +b.low <= +o.stopPrice); if (b) px = +o.stopPrice; }
@@ -132,7 +137,7 @@ async function publicFetch(url, opts = {}) {
   let mm;
   if ((mm = p.match(/historicdata\/(\w+)\/([^/]+)\/DAY\/ONE_MINUTE$/))) {
     const sym = decodeURIComponent(mm[2]);
-    return ok({ regularMarket: { bars: visible(mm[1] === "EQUITY" ? spy : opt[sym] || []) } });
+    return ok({ regularMarket: { bars: mm[1] === "EQUITY" ? visible(spy) : visible(opt[sym] || [], OPT_LAG) } });
   }
   if (p.endsWith("/quotes")) {
     const quotes = body.instruments.map(({ symbol }) => {
