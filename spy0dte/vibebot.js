@@ -101,6 +101,20 @@ async function main() {
     return { bid, ask, ref, spread: r2(ask - bid), spreadPct: ref > 0 ? r2(((ask - bid) / ref) * 100) : null };
   };
   const fetchOpt = async (sym, nowReal) => { optCache[sym] = closedOnly(await api.bars(sym, "OPTION"), nowReal); return optCache[sym]; };
+  // Public publishes a minute's option bar a few seconds after the SPY bar (Dec 1: every call/put-chart mark, first-green entry and
+  // bar stop came a full minute late). Re-fetch until each contract has the bar of minute B, for up to 20 s (a contract that didn't
+  // trade that minute never gets one).
+  const lastTod = (bars) => { const b = bars && bars[bars.length - 1]; if (!b) return -1; const t = coreT(b); return (((t % 86400) + 86400) % 86400) / 60 - 570; };
+  async function fetchFresh(syms, B) {
+    const t0 = Date.now(); let pending = [...new Set(syms)], tries = 0;
+    for (;;) {
+      for (const s of pending) await fetchOpt(s, Math.floor(Date.now() / 1000));
+      pending = pending.filter((s) => lastTod(optCache[s]) < B); tries++;
+      if (!pending.length || Date.now() - t0 > 20000) break;
+      await sleep(2500);
+    }
+    return { waitedSec: Math.round((Date.now() - t0) / 1000), tries, missing: pending };
+  }
   const quoteCache = {};
 
   // ---------- the day ----------
@@ -169,8 +183,8 @@ async function main() {
     const q = await quote(m.sym).catch(() => null);
     const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
     log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, entry: type, quote: q });
-    const o = await waitFill(id, 60000), f = Math.round(+o.filledQuantity || 0);
-    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 1 minute" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 1 minute"); }
+    const o = await waitFill(id, 40000), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
+    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s"); }
     core.confirmEntry(+o.averagePrice, f);
     lastPos = { m, limit, spreadIn: q && q.spread };
     log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice });
@@ -294,8 +308,9 @@ async function main() {
           if (B >= 10 && (B <= MARKS_UNTIL || core.pos || core.watches.some((w) => w.state === "watching"))) {
             const ps = [osi(day, "C", Math.floor(close) + 1), osi(day, "P", Math.ceil(close) - 1)];
             const pane = {};
-            if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = await fetchOpt(s, nowReal);
-            for (const s of ld.needSyms()) if (!pane[s]) await fetchOpt(s, nowReal);
+            const fr = await fetchFresh([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms()], B);
+            if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
+            if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
             spyNow = spy; paneNow = pane;
             const { fresh, acts } = B <= MARKS_UNTIL ? ld.onBar(B, spy, pane, (s) => optCache[s] || null) : stepOnly(B);

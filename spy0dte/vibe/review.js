@@ -51,7 +51,12 @@ function main() {
   const dry = (st.trades || []).filter((t) => t.day === day && !t.live);
   const key = (t) => `${t.t} ${t.setup}`;
   const mk = new Map(model.map((t) => [key(t), t])), lk = new Map(live.map((t) => [key(t), t]));
-  let rows = []; try { rows = readCsv(path.join(DIR, "marks_log.csv")).filter((r) => r.day === day); } catch {}
+  let rows = [];
+  try { // one row per mark (a restart logs the morning's marks again)
+    const seen = new Set();
+    rows = readCsv(path.join(DIR, "marks_log.csv")).filter((r) => r.day === day).reverse()
+      .filter((r) => { const k = [r.time, r.kind, r.chart, r.side].join("|"); if (seen.has(k)) return false; seen.add(k); return true; }).reverse();
+  } catch {}
   const skipOf = (t) => { const r = rows.find((x) => x.time === t.t && (x.matched || "").includes(t.setup)); return r ? (r.skip || "").split(" · ").find((x) => x.startsWith(t.setup)) || r.skip : "no live log row"; };
 
   // 3) every setup on its own, on every signal
