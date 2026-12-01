@@ -25,7 +25,7 @@ const opt = {};
 for (const [sym, rows] of Object.entries(B.opt)) opt[sym] = rows.map(([i, o, h, l, c]) => ({ ms: base + i * 60000, timestamp: iso(base + i * 60000), open: String(o), high: String(h), low: String(l), close: String(c), volume: "5" }));
 
 // ---------- fake clock ----------
-let NOW = base - 10 * 60000; // 9:20 ET
+let NOW = base - 10 * 60000 + (+process.env.MOCK_START_MIN || 0) * 60000; // 9:20 ET (MOCK_START_MIN: start that many minutes later, e.g. a mid-day restart)
 const RealDate = Date;
 class FakeDate extends RealDate {
   constructor(...a) { if (a.length) super(...a); else super(NOW); }
