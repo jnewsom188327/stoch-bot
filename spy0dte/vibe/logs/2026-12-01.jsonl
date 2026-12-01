@@ -1,0 +1,26 @@
+{"at":"09:08:39","event":"robinhood","account":"…7145","type":"limited_margin","optionLevel":"option_level_3"}
+{"at":"09:08:39","event":"start","bot":"vibe trader","rulebook":"2026-12-01 v2 (picked on all of Nov 3-30)","mode":"LIVE (Robinhood)","maxContracts":1,"setupsOff":{"dot_put_stall":"off for now (live first_dots also counts dots the backtest had no reading for)"},"balance":1000}
+{"at":"09:08:40","event":"buying_power","robinhood":1000.49}
+{"at":"09:25:01","event":"watching","entries":"9:45 AM - 1:00 PM","marks_logged_until":"3:00 PM"}
+{"at":"09:47:08","event":"mark","t":"9:46","k":"P","src":"SPY","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup (spy_pane_put_rev: missing reversal)"}
+{"at":"09:52:09","event":"mark","t":"9:51","k":"D","src":"","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"09:59:09","event":"mark","t":"9:58","k":"D","src":"","s":"P","sym":"SPY261201P00738000","matched":[],"skip":"no setup (dot_put_runfg: missing ran_hard+fg80; dot_put_stall: disabled: off for now (live first_dots also counts dots the backtest had no reading for))"}
+{"at":"10:01:07","event":"mark","t":"10:00","k":"A","src":"","s":"P","sym":"SPY261201P00736000","matched":[],"skip":"no setup"}
+{"at":"10:06:08","event":"mark","t":"10:05","k":"D","src":"","s":"C","sym":"SPY261201C00737000","matched":[],"skip":"no setup (dot_call_curl: missing shade_ok)"}
+{"at":"10:07:09","event":"mark","t":"10:05","k":"P","src":"call","s":"C","sym":"SPY261201C00737000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"10:08:11","event":"mark","t":"10:07","k":"P","src":"SPY","s":"C","sym":"SPY261201C00737000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"10:09:05","event":"mark","t":"10:07","k":"P","src":"call","s":"C","sym":"SPY261201C00737000","matched":[],"skip":"no setup (call_pane_vf: missing vixfix_reversal)"}
+{"at":"10:12:08","event":"mark","t":"10:11","k":"D","src":"","s":"C","sym":"SPY261201C00737000","matched":["dot_call_curl"]}
+{"at":"10:12:08","event":"mark","t":"10:11","k":"P","src":"SPY","s":"C","sym":"SPY261201C00737000","matched":["spy_pane_call_vf"]}
+{"at":"10:12:17","event":"order_buy_rest","setup":"spy_pane_call_vf","mark":"10:11","sym":"SPY261201C00737000","qty":1,"limit":1.26,"note":"5% under the mark, 5 min"}
+{"at":"10:12:35","event":"entry_fill","setup":"spy_pane_call_vf","sym":"SPY261201C00737000","qty":1,"price":1.26,"from":"resting bid"}
+{"at":"10:12:36","event":"order_tp","sym":"SPY261201C00737000","qty":1,"limit":1.39}
+{"at":"10:13:07","event":"mark","t":"10:11","k":"P","src":"call","s":"C","sym":"SPY261201C00737000","matched":["call_pane_vf"]}
+{"at":"10:14:07","event":"mark","t":"10:13","k":"P","src":"SPY","s":"C","sym":"SPY261201C00736000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"10:16:09","event":"order_sell","sym":"SPY261201C00737000","qty":1,"limit":0.82,"why":"stop -25%"}
+{"at":"10:16:12","event":"trade","id":"2026-12-01|10:11|P|SPY|C","day":"2026-12-01","t":"10:11","setup":"spy_pane_call_vf","sym":"SPY261201C00737000","q":1,"px":1.26,"fill":1.26,"v":-0.3492063492063493,"ret":-34.9,"pnl":-44,"eq":956.49,"why":"stop -25%","mins":2,"start":41,"stop":43,"live":true,"spreadIn":0.01,"spreadOut":0.01,"limit":1.26}
+{"at":"10:16:13","event":"order_buy_rest","setup":"call_pane_vf","mark":"10:11","sym":"SPY261201C00737000","qty":1,"limit":1.28,"note":"5% under the mark, 5 min"}
+{"at":"10:17:07","event":"mark","t":"10:16","k":"P","src":"SPY","s":"C","sym":"SPY261201C00734000","matched":[],"skip":"no setup (spy_pane_call_vf: missing vixfix_reversal)"}
+{"at":"10:17:16","event":"order_buy_rest","setup":"call_pane_vf","mark":"10:11","sym":"SPY261201C00737000","qty":1,"limit":1.28,"note":"5% under the mark, 5 min"}
+{"at":"10:17:17","event":"ERROR","err":"Error: entry bid rejected: rejected\n    at checkRest (/home/runner/work/stoch-bot/stoch-bot/spy0dte/vibebot.js:210:112)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async main (/home/runner/work/stoch-bot/stoch-bot/spy0dte/vibebot.js:300:48)"}
+{"at":"10:17:17","event":"flatten","why":"error: closing everything and stopping for the day"}

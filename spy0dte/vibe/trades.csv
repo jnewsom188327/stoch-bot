@@ -1,0 +1,2 @@
+day,time,setup,sym,qty,limit,fill,exit,result_pct,minutes_held,exit_reason,pnl,balance,live,spread_entry,spread_exit
+2026-12-01,10:11,spy_pane_call_vf,SPY261201C00737000,1,1.26,1.26,0.82,-34.9,2,stop -25%,-44,956.49,yes,0.01,0.01
