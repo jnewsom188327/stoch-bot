@@ -41,6 +41,7 @@ const barAt = (bars) => [...bars].reverse().find((b) => b.ms + 60000 <= NOW);
 
 // ---------- fake broker ----------
 const orders = new Map();
+let buys = 0;
 const pos = {};
 function settle(o) {
   if (o.status !== "NEW") return;
@@ -78,9 +79,11 @@ function rhTool(name, a) {
   if (name === "place_option_order") {
     if (process.env.MOCK_FAIL_ORDER && orders.size + 1 === +process.env.MOCK_FAIL_ORDER) { orders.set("x" + orders.size, { status: "REJECTED" }); throw new Error("fake RH: order refused (MOCK_FAIL_ORDER)"); }
     const l = a.legs[0], id = "rh-" + (orders.size + 1);
+    if (l.side === "buy") buys++;
+    const refuse = process.env.MOCK_REJECT_BUY && buys === +process.env.MOCK_REJECT_BUY;
     const nowMin = (NOW - base) / 60000;
     const tooEarly = a.type === "stop_market" && nowMin < 15;
-    orders.set(id, { orderId: id, instrument: { symbol: idToSym(l.option_id), type: "OPTION" }, orderSide: l.side.toUpperCase(), orderType: a.type === "stop_market" ? "STOP" : "LIMIT", quantity: a.quantity, limitPrice: a.price, stopPrice: a.stop_price, status: tooEarly ? "REJECTED" : process.env.MOCK_STOP_STUCK && a.type === "stop_market" ? "PENDING_NEW" : "NEW", placedMs: NOW });
+    orders.set(id, { orderId: id, instrument: { symbol: idToSym(l.option_id), type: "OPTION" }, orderSide: l.side.toUpperCase(), orderType: a.type === "stop_market" ? "STOP" : "LIMIT", quantity: a.quantity, limitPrice: a.price, stopPrice: a.stop_price, status: tooEarly || refuse ? "REJECTED" : process.env.MOCK_STOP_STUCK && a.type === "stop_market" ? "PENDING_NEW" : "NEW", placedMs: NOW });
     return process.env.MOCK_NO_ID ? D({ message: "Order submitted" }) : D({ order: { id, state: "queued" } });
   }
   if (name === "get_option_orders" && !a.order_id) {
@@ -172,4 +175,5 @@ process.on("exit", () => {
   console.error(`\n[mock] ${mode}: ${calls.length} API calls, orders sent ${orders.size}, open fake positions ${JSON.stringify(Object.fromEntries(Object.entries(pos).filter(([, q]) => q)))}, balance ${st.balance}`);
   if (Object.values(pos).some((q) => q)) { console.error("[mock] FAIL: position left open"); process.exitCode = 1; }
 });
+if (process.env.MOCK_STATE) fs.writeFileSync(path.join(TMP, "vibe", "state.json"), process.env.MOCK_STATE);
 require(path.join(TMP, "vibebot.js"));
