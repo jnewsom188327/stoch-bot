@@ -350,6 +350,188 @@
         "cut_if_not_green_by_min": null
       },
       "evidence": "16 trades over 9 days, Nov 3-30: won 100%, avg +10.0% Exit: all out at +10% (quick exits free the account for the next setup)."
+    },
+    {
+      "id": "call_pane_trend",
+      "name": "Call-chart pane calls · strong trend + background OK",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "call",
+        "side": "call"
+      },
+      "require": [
+        "shade_ok",
+        "strong_trend"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "Nov 3-Dec 1 on their own: SPY 26/28 (93%), QQQ 32/34 (94%). Account with the current setups: 13/14 SPY, 20/21 QQQ.",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "dot_put_trend_fg",
+      "name": "White dot puts · trend your way + fear/greed 80+",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "trend_your_way",
+        "fg80"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 16/17 (94%), QQQ 17/18 (94%). Account: 10/10 SPY, 7/7 QQQ.",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "dot_put_strong",
+      "name": "White dot puts · strong trend",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 13/14 (93%), QQQ 16/16 (100%).",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "put_pane_trend2",
+      "name": "Put-chart pane puts · trend your way + both charts agree",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "trend_your_way",
+        "two_charts"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 19/21 (90%), QQQ 28/32 (88%). Account: 10/12 SPY, 9/11 QQQ.",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "spy_pane_put_strong",
+      "name": "SPY pane puts · strong trend + both charts agree",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "SPY",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend",
+        "two_charts"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 13/15 (87%), QQQ 17/19 (89%).",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
     }
   ],
   "priority": [
@@ -360,9 +542,14 @@
     "dot_call_curl",
     "put_pane_rev",
     "spy_pane_put_rev",
-    "arrow_call_stall"
+    "arrow_call_stall",
+    "call_pane_trend",
+    "dot_put_trend_fg",
+    "dot_put_strong",
+    "put_pane_trend2",
+    "spy_pane_put_strong"
   ],
-  "priority_note": "If two setups fire in the same minute, take the first in this list.",
+  "priority_note": "If two setups fire in the same minute, take the first in this list. The with-trend setups (added Dec 2) come after the reversal setups.",
   "not_traded": {
     "arrow puts": "Best combo 78%.",
     "everything at the mark with no readings": "61-71% on every trigger."
