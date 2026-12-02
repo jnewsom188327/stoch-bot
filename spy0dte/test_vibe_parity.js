@@ -133,8 +133,11 @@ function main() {
 
   let pass = nA === 0;
   if (days[0] === "11/3" && days[days.length - 1] === "11/30") {
-    const eq = A.st.balance, ok = Math.abs(A.trades.length - 87) <= 3 && Math.abs(eq - 20890) / 20890 <= 0.02;
-    console.log(`   full period check (87 trades, $20,890): ${ok ? "PASS" : "FAIL"}`);
+    // the Trading Hub's published figure is for the original 8 setups: setups added later ("added" in the rulebook) are left out of this check
+    const later = Object.fromEntries(loadRulebook(RB_FILE).setups.filter((s) => s.added).map((s) => [s.id, "added later"]));
+    const A0 = Object.keys(later).length ? runA(M, R, later) : A;
+    const eq = A0.st.balance, ok = Math.abs(A0.trades.length - 87) <= 3 && Math.abs(eq - 20890) / 20890 <= 0.02;
+    console.log(`   full period check, original 8 setups (87 trades, $20,890): ${A0.trades.length} trades, $${Math.round(eq).toLocaleString("en-US")} ${ok ? "PASS" : "FAIL"}`);
     pass = pass && ok;
   } else console.log(`   (Nov 3-30 not covered; pass --marks <Edge Stress Test marks.json> for the $20,890 / 87-trade check)`);
   if (!given && barsFiles().some((f) => f.startsWith(PAR))) console.log("   note: Nov 30 bars are Robinhood's feed (vibe/parity/bars_2026-11-30.json); 134 of the 148 Nov 30 marks are identical to the Edge Stress Test's");
