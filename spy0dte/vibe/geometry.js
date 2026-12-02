@@ -104,7 +104,7 @@ function smartTurns(marks, files, day) {
     const px = c.Cl[i], K = s === "C" ? Math.floor(px) + 1 : Math.ceil(px) - 1, o = c.b.opt[osi(m.d, s, K)]; if (!o) continue;
     const by = new Map(o.map((x) => [x[0], x])), e = by.get(i); if (!e) continue; const ep = +e[4] + 0.01; if (ep < 0.06) continue;
     const res = TG.map((g) => { let last = ep; for (let j = i + 1; j <= Math.min(i + 60, c.Cl.length - 1); j++) { const x = by.get(j); if (!x) continue; last = +x[4]; if (+x[3] <= ep * 0.75) return Math.min(+x[4], ep * 0.75) / ep - 1; if (+x[2] >= ep * (1 + g)) return g; } return last / ep - 1; });
-    out.push({ d: m.d, t, kind: m.id.split("|")[2] + (m.id.split("|")[2] === "P" ? m.id.split("|")[3] : ""), s, peak: r(pk), ago: i - pk, res });
+    out.push({ id: m.id, d: m.d, t, kind: m.id.split("|")[2] + (m.id.split("|")[2] === "P" ? m.id.split("|")[3] : ""), s, peak: r(pk), ago: i - pk, res });
   }
   return out;
 }
@@ -166,6 +166,13 @@ function geometryReport({ marks, ent, files, day, dir }) {
   L.push(`| | n | +10% | +25% | +50% | +100% |`, `|---|---|---|---|---|---|`);
   for (const [lab, a] of [["all saved days", st], [`since ${SMART.since}`, stNew], ["today", stDay]]) L.push(`| ${lab} | ${a.length} | ${avg(a, 0)} | ${avg(a, 1)} | ${avg(a, 2)} | ${avg(a, 3)} |`);
   if (stDay.length) L.push(`- today: ${stDay.map((x) => `${x.t} ${x.kind} ${x.s === "C" ? "call" : "put"} → hold-to-100% ${sgn(x.res[3] * 100, 0)}%`).join(" · ")}`);
+
+  // 2c) the same smart turns on the bot's own exit (+10% before -25%, 60 min), every entry, and with SPY price flat (stall < 8°)
+  const smartIds = new Set(st.map((x) => x.id)), ENT4 = ["at_mark", "bid_under", "first_green_close", "dip_then_green"];
+  const wrE = (a, e) => { const z = a.filter((r) => r.o[e]); return z.length ? `${z.filter((r) => r.o[e].v > 0).length}/${z.length}` : "–"; };
+  L.push("", "Smart turns on the bot's exit (+10% before −25%), won/taken by entry:", "| | at mark | bid under | first green | dip then green |", "|---|---|---|---|---|");
+  for (const [lab, f] of [["smart turn", (r) => smartIds.has(r.m.id)], ["smart turn + SPY flat", (r) => smartIds.has(r.m.id) && r.f.spy_stall_deg < 8]])
+    for (const [when, g] of [["all days", () => true], [`since ${SMART.since}`, (r) => r.m.d >= SMART.since]]) { const a = rows.filter((r) => f(r) && g(r)); L.push(`| ${lab} · ${when} | ${ENT4.map((e) => wrE(a, e)).join(" | ")} |`); }
 
   // 3) the search: per mark type x entry, features that move the win rate 6+ points the same way in both halves of the saved days,
   //    then a formula on those, fit on one half and graded on the other (both ways). Only shown if it beats "take them all" both ways.
