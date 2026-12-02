@@ -286,43 +286,75 @@ function afternoon({ marks, rb, setups, day }) {
   return L;
 }
 
-// Seasons (Dec 2): SPY runs in seasons. Each setup week by week and over the last 5 days vs its whole record, so the ones
-// fading and the ones heating up show early. Also each week's character: trend vs chop, tempo, which family (reversal / trend) led.
+// Seasons (Dec 2): SPY runs in seasons. Each setup's record with real statistics, and whether its last 5 days differ from its own
+// past by more than chance. Week by week, and each week's character (trend vs chop, tempo, which family led).
+// Stats: win rate with a 95% Wilson range; edge per trade (mean of the % results) with a 95% range (t, n-1);
+// break-even win rate from its own avg win / avg loss; P(edge > 0) = chance the true win rate beats break-even
+// (Beta(wins+1, losses+1)); last 5 days vs the rest: Fisher's exact test on wins (two-sided p) and Welch's t on edge.
+const ST = {
+  wilson(w, n, z = 1.96) { if (!n) return [0, 1]; const p = w / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), h = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n)); return [(c - h) / d, (c + h) / d]; },
+  mean: (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0),
+  sd(a) { if (a.length < 2) return 0; const m = ST.mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); },
+  t975(df) { const T = [12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13, 2.12, 2.11, 2.10, 2.09, 2.09]; return df < 1 ? Infinity : df <= 20 ? T[df - 1] : df <= 30 ? 2.05 : df <= 60 ? 2.01 : 1.98; },
+  lnf(n) { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; },
+  fisher(a, b, c, d) { // two-sided exact p for [[a,b],[c,d]]
+    const n = a + b + c + d, r1 = a + b, c1 = a + c, pr = (x) => Math.exp(ST.lnf(r1) + ST.lnf(n - r1) + ST.lnf(c1) + ST.lnf(n - c1) - ST.lnf(n) - ST.lnf(x) - ST.lnf(r1 - x) - ST.lnf(c1 - x) - ST.lnf(n - r1 - c1 + x));
+    const p0 = pr(a); let p = 0; for (let x = Math.max(0, r1 + c1 - n); x <= Math.min(r1, c1); x++) { const q = pr(x); if (q <= p0 * (1 + 1e-9)) p += q; } return Math.min(1, p);
+  },
+  welchP(a, b) { // two-sided p, normal approximation on Welch's t
+    if (a.length < 2 || b.length < 2) return 1; const se = Math.sqrt(ST.sd(a) ** 2 / a.length + ST.sd(b) ** 2 / b.length); if (!se) return ST.mean(a) === ST.mean(b) ? 1 : 0;
+    const z = Math.abs(ST.mean(a) - ST.mean(b)) / se, t = 1 / (1 + 0.2316419 * z), phi = Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+    return Math.min(1, 2 * phi * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))));
+  },
+  pAbove(w, n, be) { // P(true win rate > be), Beta(w+1, n-w+1), numeric
+    const a = w + 1, b = n - w + 1, N = 2000; let tot = 0, above = 0;
+    for (let i = 1; i < N; i++) { const x = i / N, f = Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x)); tot += f; if (x > be) above += f; } return above / tot;
+  },
+};
 function seasons({ setups, rec, days, day, marks, dayTempo, dayRet }) {
-  const L = ["", "### Seasons: which setups are heating up and which are fading"];
+  const L = ["", "### Seasons: each setup's statistics, and whether it's heating up or fading"];
   const monday = (d) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); };
-  const weeks = [...new Set(days.filter((d) => d <= day).map(monday))].sort().slice(-5), last5 = days.filter((d) => d <= day).slice(-5);
-  const W = (a) => a.filter((x) => x.win).length, E = (a) => (a.length ? a.reduce((s, x) => s + x.v, 0) / a.length : 0);
-  const cell = (a) => (a.length ? `${W(a)}/${a.length}` : "–"), ep = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
-  const status = (all, l5) => {
-    if (l5.length < 3) return "· quiet";
-    const r5 = W(l5) / l5.length, e5 = E(l5), eA = E(all);
-    if (e5 < 0) return "🔴 cold";
-    if (r5 < 0.8 || e5 < eA / 2) return "🟡 cooling";
-    if (e5 >= eA && r5 >= 0.9) return "🔥 heating";
-    return "🟢 steady";
+  const upto = days.filter((d) => d <= day), weeks = [...new Set(upto.map(monday))].sort().slice(-5), last5 = upto.slice(-5);
+  const W = (a) => a.filter((x) => x.win).length, P = (x, d = 0) => (x * 100).toFixed(d) + "%", ep = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+  const stat = (a) => {
+    const n = a.length, w = W(a), v = a.map((x) => x.v), m = ST.mean(v), h = n > 1 ? (ST.t975(n - 1) * ST.sd(v)) / Math.sqrt(n) : NaN;
+    const wins = a.filter((x) => x.win).map((x) => x.v), losses = a.filter((x) => !x.win).map((x) => -x.v);
+    const aw = wins.length ? ST.mean(wins) : 0.1, al = losses.length ? ST.mean(losses) : 0.25, be = al / (aw + al);
+    return { n, w, wr: n ? w / n : 0, ci: ST.wilson(w, n), m, h, be, pEdge: n ? ST.pAbove(w, n, be) : 0 };
   };
-  L.push(`| setup | ${weeks.map((w) => "wk " + w.slice(5)).join(" | ")} | last 5 days | edge last 5 / all | season |`, `|---|${weeks.map(() => "---").join("|")}|---|---|---|`);
-  const tally = { "🔥 heating": [], "🟡 cooling": [], "🔴 cold": [] };
+  L.push("All saved days, every signal on the bot's exit (+10 / −25, 60 min):", "", "| setup | n | won (95% range) | edge per trade (95% range) | break-even | P(edge > 0) | last 5 days: won · edge | change vs before (p) | season |", "|---|---|---|---|---|---|---|---|---|");
+  const tally = { heating: [], cooling: [], cold: [] };
   for (const s of setups) {
     if (DISABLED[s.id]) continue;
-    const r = rec[s.id].filter((x) => x.d <= day), l5 = r.filter((x) => last5.includes(x.d)), st = status(r, l5);
-    if (tally[st]) tally[st].push(s.id);
-    L.push(`| ${s.id}${s.added ? " (trend)" : ""} | ${weeks.map((w) => cell(r.filter((x) => monday(x.d) === w))).join(" | ")} | ${cell(l5)} | ${ep(E(l5))} / ${ep(E(r))} | ${st} |`);
+    const r = rec[s.id].filter((x) => x.d <= day), l5 = r.filter((x) => last5.includes(x.d)), pre = r.filter((x) => !last5.includes(x.d));
+    const A = stat(r), F = stat(l5);
+    const pW = l5.length && pre.length ? ST.fisher(W(l5), l5.length - W(l5), W(pre), pre.length - W(pre)) : 1, pE = ST.welchP(l5.map((x) => x.v), pre.map((x) => x.v)), p = Math.min(pW, pE);
+    const down = F.m < ST.mean(pre.map((x) => x.v)), sig = l5.length >= 3 && p < 0.1;
+    const season = l5.length < 3 ? "quiet (under 3 trades)" : F.m < 0 && sig ? "🔴 cold" : sig && down ? "🟡 cooling" : sig && !down ? "🔥 heating" : down ? "🟢 steady (dip not significant)" : "🟢 steady";
+    if (/cold/.test(season)) tally.cold.push(s.id); else if (/cooling/.test(season)) tally.cooling.push(s.id); else if (/heating/.test(season)) tally.heating.push(s.id);
+    L.push(`| ${s.id}${s.added ? " (trend)" : ""} | ${A.n} | ${P(A.wr)} (${P(A.ci[0])}–${P(A.ci[1])}) | ${ep(A.m)} (${isNaN(A.h) ? "–" : `${ep(A.m - A.h)} to ${ep(A.m + A.h)}`}) | ${P(A.be)} | ${P(A.pEdge)} | ${l5.length ? `${W(l5)}/${l5.length} · ${ep(F.m)}` : "–"} | ${l5.length && pre.length ? `p=${p.toFixed(2)}` : "–"} | ${season} |`);
   }
-  // the week's character
-  const fam = (wk, trend) => setups.filter((s) => !DISABLED[s.id] && !!s.added === trend).flatMap((s) => rec[s.id].filter((x) => monday(x.d) === wk));
-  L.push("", "| week | rules' result (model account, 50% size) | tempo | trend share of marks | reversal setups | trend setups |", "|---|---|---|---|---|---|");
+  // all active setups together
+  {
+    const r = setups.filter((s) => !DISABLED[s.id]).flatMap((s) => rec[s.id].filter((x) => x.d <= day)), A = stat(r), l5 = r.filter((x) => last5.includes(x.d)), F = stat(l5), pre = r.filter((x) => !last5.includes(x.d));
+    const p = Math.min(ST.fisher(W(l5), l5.length - W(l5), W(pre), pre.length - W(pre)), ST.welchP(l5.map((x) => x.v), pre.map((x) => x.v)));
+    L.push(`| **all active** | ${A.n} | ${P(A.wr)} (${P(A.ci[0])}–${P(A.ci[1])}) | ${ep(A.m)} (${ep(A.m - A.h)} to ${ep(A.m + A.h)}) | ${P(A.be)} | ${P(A.pEdge)} | ${W(l5)}/${l5.length} · ${ep(F.m)} | p=${p.toFixed(2)} | |`);
+  }
+  // week by week (wins/trades and edge), and each week's character
+  L.push("", `| setup | ${weeks.map((w) => "wk " + w.slice(5)).join(" | ")} |`, `|---|${weeks.map(() => "---").join("|")}|`);
+  for (const s of setups) { if (DISABLED[s.id]) continue; const r = rec[s.id]; L.push(`| ${s.id} | ${weeks.map((w) => { const a = r.filter((x) => monday(x.d) === w && x.d <= day); return a.length ? `${W(a)}/${a.length} ${ep(ST.mean(a.map((x) => x.v)))}` : "–"; }).join(" | ")} |`); }
+  const fam = (wk, trend) => setups.filter((s) => !DISABLED[s.id] && !!s.added === trend).flatMap((s) => rec[s.id].filter((x) => monday(x.d) === wk && x.d <= day));
+  L.push("", "| week | model account (50% size) | tempo vs normal | marks in a trend | reversal setups | trend setups |", "|---|---|---|---|---|---|");
   for (const w of weeks) {
-    const wd = days.filter((d) => monday(d) === w && d <= day), wm = marks.filter((m) => monday(m.d) === w && m.d <= day);
-    const tp = wd.map((d) => dayTempo[d]).filter((x) => x != null), ret = wd.reduce((a, d) => a * (1 + (dayRet(d) || 0) / 100), 1) - 1;
-    const trendShare = wm.length ? wm.filter((m) => yes(m, "strong_trend") || yes(m, "trend_your_way")).length / wm.length : 0;
-    const rv = fam(w, false), tr = fam(w, true);
-    L.push(`| ${w.slice(5)} (${wd.length}d) | ${ep(ret)} | ${tp.length ? (tp.reduce((a, b) => a + b, 0) / tp.length).toFixed(2) + "x" : "–"} | ${Math.round(trendShare * 100)}% | ${cell(rv)} ${rv.length ? ep(E(rv)) : ""} | ${cell(tr)} ${tr.length ? ep(E(tr)) : ""} |`);
+    const wd = upto.filter((d) => monday(d) === w), wm = marks.filter((m) => monday(m.d) === w && m.d <= day), tp = wd.map((d) => dayTempo[d]).filter((x) => x != null);
+    const ret = wd.reduce((a, d) => a * (1 + (dayRet(d) || 0) / 100), 1) - 1, ts = wm.length ? wm.filter((m) => yes(m, "strong_trend") || yes(m, "trend_your_way")).length / wm.length : 0, rv = fam(w, false), tr = fam(w, true);
+    const c = (a) => (a.length ? `${W(a)}/${a.length} ${ep(ST.mean(a.map((x) => x.v)))}` : "–");
+    L.push(`| ${w.slice(5)} (${wd.length}d) | ${ep(ret)} | ${tp.length ? ST.mean(tp).toFixed(2) + "x" : "–"} | ${P(ts)} | ${c(rv)} | ${c(tr)} |`);
   }
-  const say = (k, txt) => (tally[k].length ? `${txt}: ${tally[k].join(", ")}` : "");
-  const line = [say("🔥 heating", "🔥 Heating"), say("🟡 cooling", "🟡 Cooling"), say("🔴 cold", "🔴 Cold")].filter(Boolean).join(" · ");
-  L.push(line ? `- ${line}` : "- Every active setup is steady or quiet.", "- _Season = last 5 trading days vs the setup's whole record (every signal, the bot's exit). Cooling: under 80% or under half its usual edge. Cold: losing money. Heating: 90%+ and at or above its usual edge. Pop-ups: see Possible new setups, Afternoon and Log-only below._");
+  const say = (k, t) => (tally[k].length ? `${t}: ${tally[k].join(", ")}` : "");
+  const line = [say("heating", "🔥 Heating"), say("cooling", "🟡 Cooling"), say("cold", "🔴 Cold")].filter(Boolean).join(" · ");
+  L.push(line ? `- ${line}` : "- No setup's last 5 days differ from its own past by more than chance (p < 0.10).",
+    "- _How to read: \"won (95% range)\" is where the true win rate likely sits given the sample; P(edge > 0) is the chance the true win rate beats that setup's break-even. A season tag needs 3+ trades in the last 5 days AND p < 0.10 vs its own past (Fisher exact on wins, Welch on edge); otherwise it's steady. Pop-ups: Possible new setups, Afternoon and Log-only below._");
   return L;
 }
 
