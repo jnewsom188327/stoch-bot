@@ -1,4 +1,4 @@
-// Exit lab: every mark, every entry type, run through many exits (fixed target/stop pairs, ratchets, trails) + heat on every trade.
+// Exit lab: every mark, every entry type, run through many exits (every 5% target × every 5% stop, step ratchets 5–50, trails) + heat on every trade.
 // LOG-ONLY. Never trades and never changes a rule (the user approves any change). Called by review.js each night.
 // Same entry and price path as the bot (core.js standalone): entry fill = the entry's price + $0.01, exits from the bar after the
 // entry, 60 minutes max. Within a minute the stop is checked before the target (the bars can't say which came first: conservative).
@@ -10,8 +10,9 @@ const { ENTRY, hm2tod, view, triggerOk } = require("./core");
 // trail: { sl, arm, trail }             -sl% until the trade is +arm%; then the stop trails trail% points under the best price
 // ratchet/trail can also take a cap tp (all out there)
 const PLANS = [];
-for (const tp of [10, 15, 20, 25, 30, 40, 50, 75, 100]) for (const sl of [10, 15, 20, 25, 30, 35]) PLANS.push({ id: `${tp}/-${sl}`, kind: "fixed", tp, sl });
-for (const sl of [15, 20, 25]) for (const step of [10, 20]) PLANS.push({ id: `ratchet ${step} (-${sl})`, kind: "ratchet", sl, step });
+for (let tp = 5; tp <= 100; tp += 5) for (let sl = 5; sl <= 50; sl += 5) PLANS.push({ id: `${tp}/-${sl}`, kind: "fixed", tp, sl });
+// step ratchets: stop at -step (or -25), every +step gained moves the stop up one step (+step -> 0, +2*step -> +step ...)
+for (let st = 5; st <= 50; st += 5) { PLANS.push({ id: `step ${st} (-${st})`, kind: "ratchet", sl: st, step: st }); if (st !== 25) PLANS.push({ id: `step ${st} (-25)`, kind: "ratchet", sl: 25, step: st }); }
 for (const sl of [15, 20, 25]) for (const [arm, trail] of [[10, 10], [15, 10], [20, 15], [30, 20]]) PLANS.push({ id: `trail ${trail} after +${arm} (-${sl})`, kind: "trail", sl, arm, trail });
 const CURRENT = "10/-25";
 
@@ -77,7 +78,7 @@ function exitReport({ marks, rb, setups, disabled, day, files }) {
   const path = (m, e) => { const k = m.id + "|" + e; if (!cache.has(k)) { const T = tradePath(m, e, win); cache.set(k, T ? { ...T, d: m.d, m } : null); } return cache.get(k); };
 
   const L = ["", "### Exits (log-only): which exit pays best, and the heat taken"];
-  L.push(`Every signal run through ${PLANS.length} exits (fixed target/stop pairs, ratchets, trails). The best is picked on one half of the days (split at ${half}) and graded on the other, so it isn't just fitted. Current exit: +10 / −25.`);
+  L.push(`Every signal run through ${PLANS.length} exits (every 5% target × every 5% stop, step ratchets 5–50, trails). The best is picked on one half of the days (split at ${half}) and graded on the other, so it isn't just fitted. Current exit: +10 / −25.`);
 
   // 1) the shipped setups, each on its own signals
   const rows = [];
@@ -106,7 +107,7 @@ function exitReport({ marks, rb, setups, disabled, day, files }) {
   }
 
   // the log: every mark x entry, its heat and what a few key exits would have done
-  const KEY = ["10/-10", "10/-25", "15/-15", "20/-20", "25/-25", "50/-25", "100/-25", "ratchet 10 (-25)", "trail 10 after +10 (-25)", "trail 15 after +20 (-20)"];
+  const KEY = ["5/-5", "10/-10", "10/-25", "10/-50", "15/-15", "15/-25", "20/-20", "25/-25", "30/-30", "50/-25", "70/-20", "100/-25", "step 50 (-25)", "step 10 (-25)", "trail 10 after +10 (-25)", "trail 15 after +20 (-20)"];
   const csv = [["day", "time", "kind", "chart", "side", "entry", "fill", "worst_pct", "best_pct", "min_to_best", "worst_before_plus10_pct", ...KEY.map((k) => k.replace(/[ ()+]/g, "_").replace(/__+/g, "_").replace(/_$/, ""))].join(",")];
   const byId = Object.fromEntries(PLANS.map((p) => [p.id, p]));
   for (const m of live) for (const e of ENTS) {
