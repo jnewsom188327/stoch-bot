@@ -31,7 +31,7 @@ class LiveDay {
   needSyms() {
     const out = new Set();
     for (const w of this.core.watches) if (w.state === "watching") out.add(w.m.sym);
-    if (this.core.pos) out.add(this.core.pos.m.sym);
+    for (const p of this.core.open || (this.core.pos ? [this.core.pos] : [])) out.add(p.m.sym);
     return [...out];
   }
 
@@ -80,7 +80,7 @@ class LiveDay {
     return { fresh, acts };
   }
 
-  live(vm) { return this.core.watches.some((w) => w.m === vm && w.state === "watching") || (this.core.pos && this.core.pos.m === vm); }
+  live(vm) { return this.core.watches.some((w) => w.m === vm && w.state === "watching") || (this.core.open || (this.core.pos ? [this.core.pos] : [])).some((p) => p.m === vm); }
 
   // the contract's bars after the mark (traded minutes only, like build_day.js), in permille vs the first one's open
   path(vm, bars) {

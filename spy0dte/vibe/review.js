@@ -43,7 +43,8 @@ function main() {
   const upto = files.filter((f) => f.day <= day);
 
   // 1) the model account, as the bot ships, over every day up to today (full paths kept for the standalone scoring)
-  const M = runReplay({ disabled: DISABLED, files: upto, full: true, rb });
+  const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // as the bot trades (VIBE_MAX_OPEN)
+  const M = runReplay({ disabled: DISABLED, files: upto, full: true, rb, maxOpen: MAX_OPEN });
   const days = upto.map((f) => f.day);
   const byDay = {};
   for (const t of M.trades) (byDay[t.day] = byDay[t.day] || []).push(t);

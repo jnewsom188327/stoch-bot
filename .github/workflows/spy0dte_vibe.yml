@@ -52,6 +52,7 @@ jobs:
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           VIBE_LIVE: ${{ vars.VIBE_LIVE }}
           VIBE_MAX_CONTRACTS: ${{ vars.VIBE_MAX_CONTRACTS || '1' }}
+          VIBE_MAX_OPEN: ${{ vars.VIBE_MAX_OPEN || '1' }}
           MODE: ${{ github.event.inputs.mode || 'run' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}

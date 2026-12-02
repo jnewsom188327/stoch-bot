@@ -64,9 +64,9 @@ function replayDay(B, core, { full = false, onAction = () => {}, LiveDayClass = 
 }
 
 /** run days through one account. disabled: { setup: why }. Returns { st, trades, marks } */
-function runReplay({ disabled = {}, files = dayFiles(), full = false, rb = loadRulebook(), maxContracts = Infinity } = {}) {
+function runReplay({ disabled = {}, files = dayFiles(), full = false, rb = loadRulebook(), maxContracts = Infinity, maxOpen = 1 } = {}) {
   const st = { balance: 1000 }, trades = [], marks = [];
-  const core = new VibeCore({ rb, state: st, mode: "sim", disabled, maxContracts, log: (e, t) => e === "trade" && trades.push(t) });
+  const core = new VibeCore({ rb, state: st, mode: "sim", disabled, maxContracts, maxOpen, log: (e, t) => e === "trade" && trades.push(t) });
   for (const { file } of files) {
     const B = JSON.parse(fs.readFileSync(file, "utf8"));
     core.newDay(B.day);

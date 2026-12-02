@@ -64,8 +64,8 @@ class LabCore extends VibeCore {
 
 // LiveDay has to see every account's watches and positions (so every path any account needs gets updated)
 class FanDay extends LiveDay {
-  needSyms() { const o = new Set(); for (const c of this.core.cores) { for (const w of c.watches) if (w.state === "watching") o.add(w.m.sym); if (c.pos) o.add(c.pos.m.sym); for (const r of c.runners) if (!r.closed) o.add(r.m.sym); } return [...o]; }
-  live(vm) { return this.core.cores.some((c) => c.watches.some((w) => w.m === vm && w.state === "watching") || (c.pos && c.pos.m === vm) || c.runners.some((r) => !r.closed && r.m === vm)); }
+  needSyms() { const o = new Set(); for (const c of this.core.cores) { for (const w of c.watches) if (w.state === "watching") o.add(w.m.sym); for (const p of c.open) o.add(p.m.sym); for (const r of c.runners) if (!r.closed) o.add(r.m.sym); } return [...o]; }
+  live(vm) { return this.core.cores.some((c) => c.watches.some((w) => w.m === vm && w.state === "watching") || c.open.some((p) => p.m === vm) || c.runners.some((r) => !r.closed && r.m === vm)); }
 }
 
 // the plans
