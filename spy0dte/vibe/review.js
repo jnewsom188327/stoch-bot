@@ -159,6 +159,7 @@ function main() {
     else L.push(`- ${t.t} ${t.setup}: rules ${sgn(t.ret)}% · **not traded live** (${live.length || rows.length ? skipOf(t) : "no live run"})`);
   }
   for (const l of live) if (!mk.has(key(l))) L.push(`- ${l.t} ${l.setup}: **live only** ${sgn(l.ret)}% @ ${l.fill} (${l.why}): the rules on the saved bars didn't take it`);
+  L.push(...compounding({ st, M, days, day }));
   L.push("", "### Setups on their own (every signal, all saved days)");
   L.push("| setup | trades | won | last 10 | today | flag |", "|---|---|---|---|---|---|");
   for (const s of setups) {
@@ -209,6 +210,34 @@ function main() {
   fs.writeFileSync(path.join(out, `${day}.md`), L.join("\n") + "\n");
   fs.writeFileSync(path.join(out, `${day}.title`), `${verdict.split(" ")[0]} · rules ${sgn(today)}% · live ${live.length ? (lpnl >= 0 ? "+" : "") + usd(lpnl) : "none"}`);
   console.log(L.join("\n"));
+}
+
+// Compounding readout: daily growth ~ size x edge per trade x trades per day (Dec 2: the replay's 23.7%/day came out of 0.5 x 7.0% x 6.8).
+// Live numbers (state.json, every live trade so far) next to the model's, what they project at each size, and the checks for more contracts.
+function compounding({ st, M, days, day }) {
+  const L = ["", "### Compounding (size × edge per trade × trades per day)"];
+  const stats = (T, nDays) => {
+    if (!T.length) return null;
+    const w = T.filter((t) => t.v > 0), l = T.filter((t) => t.v <= 0), edge = T.reduce((a, t) => a + t.v, 0) / T.length;
+    const mins = T.reduce((a, t) => a + (t.mins || 0) + 1, 0);
+    return { n: T.length, won: w.length / T.length, win: w.length ? w.reduce((a, t) => a + t.v, 0) / w.length : 0, loss: l.length ? l.reduce((a, t) => a + t.v, 0) / l.length : 0,
+      edge, perDay: T.length / nDays, minsDay: mins / nDays, perMin: edge / (mins / T.length) };
+  };
+  const liveAll = (st.trades || []).filter((t) => t.live && t.day <= day), liveDays = [...new Set(liveAll.map((t) => t.day))];
+  const firstLive = liveDays[0] || day, liveSpan = days.filter((d) => d >= firstLive && d <= day).length || 1; // trading days since going live (days with no trade count)
+  const Lv = stats(liveAll, liveSpan), Md = stats(M.trades, days.length), Td = stats(liveAll.filter((t) => t.day === day), 1);
+  const pc = (x, d = 1) => (x >= 0 ? "+" : "") + (x * 100).toFixed(d) + "%";
+  const row = (lab, x) => x ? `| ${lab} | ${x.n} | ${Math.round(x.won * 100)}% | ${pc(x.win)} / ${pc(x.loss)} | **${pc(x.edge, 2)}** | ${x.perDay.toFixed(1)} | ${Math.round(x.minsDay)} min | ${pc(x.perMin, 2)} |` : `| ${lab} | 0 | – | – | – | – | – | – |`;
+  L.push("| | trades | won | avg win / loss | edge per trade | trades/day | money working/day | edge per minute |", "|---|---|---|---|---|---|---|---|");
+  L.push(row("live, today", Td), row(`live, since ${firstLive} (${liveSpan} days)`, Lv), row(`model (rules on the same bars, ${days.length} days)`, Md));
+  const proj = (x) => [0.25, 0.5, 0.75, 1].map((z) => { const g = z * x.edge * x.perDay; return `${z * 100}%: ${pc(g)}/day${g > 0 ? ` (doubles in ~${Math.max(1, Math.round(Math.log(2) / Math.log(1 + g)))} days)` : ""}`; }).join(" · ");
+  if (Lv) L.push(`- Projected from the LIVE numbers (if the account were sized by %, no contract cap): ${proj(Lv)}`);
+  if (Md) L.push(`- Projected from the model: ${proj(Md)}`);
+  if (Lv && Md) L.push(`- Live edge is ${Md.edge ? Math.round((Lv.edge / Md.edge) * 100) : 0}% of the model's${Lv.n < 15 ? ` (only ${Lv.n} live trades so far: still noisy)` : ""}.`);
+  // the checks for adding contracts (Dec 2 plan): 3 clean live days -> 2 contracts; 15+ live trades at 85%+ and ~$2,000 -> more
+  const bal = st.balance || 0, clean = liveDays.length;
+  L.push(`- More contracts: live days ${clean}/3 for 2 contracts${clean >= 3 ? " ✅ (check slippage above is small)" : ""} · live trades ${Lv ? Lv.n : 0}/15 at ${Lv ? Math.round(Lv.won * 100) : 0}% won (need 85%+) · account $${Math.round(bal)} (≈$2,000 for 3+)`);
+  return L;
 }
 
 function readCsv(f) {
