@@ -50,5 +50,6 @@ jobs:
           git add results
           if ! git diff --cached --quiet; then
             git commit -m "daily bars ${{ inputs.sym }} $(date -u +%F)"
-            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
+            if [ -n "${{ inputs.sym }}" ]; then git push origin "HEAD:${{ github.ref_name }}"; else
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done; fi
           fi
