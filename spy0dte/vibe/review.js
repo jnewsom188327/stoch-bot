@@ -63,6 +63,16 @@ function main() {
 
   // 3) every setup on its own, on every signal
   const marks = M.marks, rec = {};
+  // TEMPO (Dec 1, the user's read: "speed and tempo of price action was weird today, kinda slow"):
+  // at each mark, SPY's average 1-minute bar (high - low) over the last 15 min, divided by the average 1-minute bar of the
+  // 5 saved days before (9:45 AM - 1:00 PM). 1.0 = normal, under 0.8 = slow, over 1.25 = fast. Day tempo = the same over 9:45-1:00.
+  const rangeOf = {}, dayTempo = {};
+  for (const f of upto) { const B = JSON.parse(fs.readFileSync(f.file, "utf8")); rangeOf[f.day] = B.spy.map((r) => +r[2] - +r[3]); }
+  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const normalFor = (d) => { const prev = days.filter((x) => x < d).slice(-5); return prev.length ? mean(prev.flatMap((x) => rangeOf[x].slice(15, 210))) : null; };
+  for (const d of days) { const n = normalFor(d); dayTempo[d] = n ? mean(rangeOf[d].slice(15, 210)) / n : null; }
+  for (const m of marks) { const n = normalFor(m.d), r = rangeOf[m.d]; if (!n || m.tod < 15) continue; m.tempo = mean(r.slice(m.tod - 14, m.tod + 1)) / n; }
+  const tempoBin = (t) => (t == null ? "?" : t < 0.8 ? "slow" : t > 1.25 ? "fast" : "normal");
   // Clean VF "chart running against" at each mark (SPY, the 1-OTM call and put charts), as the old live bot's filter
   for (const f of upto) {
     const B = JSON.parse(fs.readFileSync(f.file, "utf8")), C = B.spy.map((r) => +r[4]);
@@ -134,6 +144,7 @@ function main() {
   const verdict = today > avg + 2 ? "BETTER than an average day" : today < avg - 2 ? "WORSE than an average day" : "about an average day";
   L.push(`## Vibe trader review · ${day}`, "");
   L.push(`**Verdict:** the rules made ${sgn(today)}% on today's bars, ${verdict} (average ${sgn(avg)}% over ${days.length - 1} earlier days).`);
+  if (dayTempo[day] != null) L.push(`**Tempo:** SPY's 1-min bars ran ${dayTempo[day].toFixed(2)}x normal 9:45-1:00 (${tempoBin(dayTempo[day])}; normal = the 5 days before).`);
   L.push(`**Live:** ${live.length ? `${live.length} trade${live.length === 1 ? "" : "s"}, ${lwon} won, ${lpnl >= 0 ? "+" : ""}${usd(lpnl)}` : dry.length ? `dry run only (${dry.length} trades)` : "no live trades"} · **rules said:** ${model.length} trades, ${model.filter((t) => t.v > 0).length} won`);
   L.push("");
   L.push("### Live vs the rules");
@@ -150,6 +161,16 @@ function main() {
     const r = rec[s.id], w = r.filter((x) => x.win).length, l10 = r.slice(-10), w10 = l10.filter((x) => x.win).length, td = r.filter((x) => x.d === day);
     const flag = DISABLED[s.id] ? "off" : l10.length >= 10 && w10 / l10.length < 0.7 ? "⚠️ <70%: propose log only" : l10.length >= 10 && w10 / l10.length < 0.8 ? "⚠️ <80%: propose half size" : "ok";
     L.push(`| ${s.id} | ${r.length} | ${pct(w, r.length)}% | ${w10}/${l10.length} | ${td.length ? `${td.filter((x) => x.win).length}/${td.length}` : "–"} | ${flag} |`);
+  }
+  // setups split by tempo at the mark (every signal on its own, all saved days with 5 days before them)
+  {
+    const bins = ["slow", "normal", "fast"], cell = (a) => (a.length ? `${a.filter((x) => x.win).length}/${a.length}` : "–");
+    L.push("", "### Tempo at the mark (every signal, all saved days)", "| setup | slow | normal | fast |", "|---|---|---|---|");
+    for (const s of setups) { if (DISABLED[s.id]) continue; const r = rec[s.id].filter((x) => x.m.tempo != null); L.push(`| ${s.id} | ${bins.map((b) => cell(r.filter((x) => tempoBin(x.m.tempo) === b))).join(" | ")} |`); }
+    const allr = setups.filter((s) => !DISABLED[s.id]).flatMap((s) => rec[s.id]).filter((x) => x.m.tempo != null);
+    L.push(`| **all** | ${bins.map((b) => cell(allr.filter((x) => tempoBin(x.m.tempo) === b))).join(" | ")} |`);
+    const dayList = days.filter((d) => dayTempo[d] != null).map((d) => `${d.slice(5)} ${dayTempo[d].toFixed(2)}x ${sgn(dayRet(d))}%`);
+    L.push(`Days (tempo, the rules' result): ${dayList.join(" · ")}`);
   }
   L.push("", "### Weak spots today");
   const losers = [...model.filter((t) => t.v < 0)];
