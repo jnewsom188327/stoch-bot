@@ -9,6 +9,7 @@ Replaces the Fade + Trend + Swing live bot (`spy0dte_fade.yml`, now dry run only
 - SPY 0DTE, 1 strike out of the money. Entries 9:45 AM – 1:00 PM New York.
 - One trade at a time. The first setup to fire wins; same minute → the rulebook's `priority` order.
 - 50% of the account per trade, whole contracts, never more than Robinhood's buying power, capped by `VIBE_MAX_CONTRACTS`.
+- Green-close entries (`first_green_close`, `dip_then_green`) bid the live ask, at most 20% over the rule's price (`CHASE_MAX_PCT` in `../vibebot.js`): the signal is only known ~1 min after its bar closes, and by then the contract has often run. On Nov 3-30 the old limit (rule price + $0.01) would have missed 15 of 80 such entries, all winners; the chase fills 77, 71 won.
 - All out at +10% (resting limit sell placed right after the fill). Stop −25% (bar low, then a marketable sell). 60 min max. Nothing held past 3:25 (the 3:30 safety close stays on).
 - Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day (`lock_gains`).
 
@@ -68,6 +69,7 @@ Dress rehearsal on a fake broker: `node spy0dte/test_vibe_mock.js 2026-11-24 dry
 2. `review.js` replays every saved day through the bot's own pipeline and writes `reviews/<day>.md`, also sent as a GitHub issue:
    - **Verdict:** today vs an average day, under the rules.
    - **Live vs the rules:** trades it missed or added, and fill slippage.
+   - **Mark timing:** every matched mark that reached the bot 3+ min late (`marks_log.csv` `seen_late_min`, from Dec 3) or landed on a different strike than the replay. The replay assumes every mark is seen on time, so these explain most live-vs-rules gaps.
    - **Setups on their own:** each setup's record on every signal, and its last 10. A setup under 80% on its last 10 is flagged for half size, under 70% for log only (the rulebook's nightly review). Flags are proposals only.
    - **Weak spots:** losers with their readings, winners skipped because a trade was open, entries that didn't fill.
    - **Possible new setups:** trigger × reading combos at 85%+ on 15+ trades across 5+ days that add 3+ trades the current setups don't take. They're mined from the saved days, so each must keep winning on new days before it's worth adding.

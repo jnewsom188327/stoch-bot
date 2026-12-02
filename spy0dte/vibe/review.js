@@ -160,6 +160,7 @@ function main() {
     else L.push(`- ${t.t} ${t.setup}: rules ${sgn(t.ret)}% · **not traded live** (${live.length || rows.length ? skipOf(t) : "no live run"})`);
   }
   for (const l of live) if (!mk.has(key(l))) L.push(`- ${l.t} ${l.setup}: **live only** ${sgn(l.ret)}% @ ${l.fill} (${l.why}): the rules on the saved bars didn't take it`);
+  L.push(...markTiming({ rows, marks: M.marks, day }));
   L.push(...compounding({ st, M, days, day }));
   L.push(...seasons({ setups, rec, days, day, marks, dayTempo, dayRet }));
   L.push("", "### Setups on their own (every signal, all saved days)");
@@ -356,6 +357,32 @@ function seasons({ setups, rec, days, day, marks, dayTempo, dayRet }) {
   L.push(line ? `- ${line}` : "- No setup's last 5 days differ from its own past by more than chance (p < 0.10).",
     "- _How to read: \"won (95% range)\" is where the true win rate likely sits given the sample; P(edge > 0) is the chance the true win rate beats that setup's break-even. A season tag needs 3+ trades in the last 5 days AND p < 0.10 vs its own past (Fisher exact on wins, Welch on edge); otherwise it's steady. Pop-ups: Possible new setups, Afternoon and Log-only below._");
   return L;
+}
+
+// MARK TIMING (Dec 2, user approved): the replay sees every mark the minute it prints, on the strike the saved bars give.
+// Live, a mark can reach the bot minutes late (Dec 2: a 10:47 put pane arrow at 10:55, a 1:50 arrow at 2:02), and the bot only
+// fetches the pane strikes nearest SPY's last close, so it can land on another strike (Dec 2 10:47: live 737 put, replay 738 put).
+// Either one makes live and the rules trade different things. This lists every matched mark: minutes late (marks_log
+// seen_late_min, logged from Dec 3) and the live vs replay contract, so a week of it can show whether late marks should be skipped.
+function markTiming({ rows, marks, day }) {
+  const side = (s) => (s === "C" ? "call" : "put");
+  const rep = new Map(marks.filter((m) => m.d === day).map((m) => [[m.t, KIND[m.k], m.src || "", side(m.s)].join("|"), m]));
+  const T = rows.filter((r) => r.matched).map((r) => {
+    const m = rep.get([r.time, r.kind, r.chart || "", r.side].join("|"));
+    const late = r.seen_late_min == null || r.seen_late_min === "" ? null : +r.seen_late_min;
+    return { r, m, late, other: m ? m.sym !== r.contract : null };
+  });
+  if (!T.length) return [];
+  const short = (s) => (s ? s.replace(/^SPY\d{6}/, "").replace(/^([CP])0*(\d+)000$/, (_, cp, k) => `${k}${cp === "C" ? "c" : "p"}`) : "?");
+  const out = ["", "### Mark timing (live vs the saved bars)"];
+  const logged = T.filter((x) => x.late != null);
+  if (logged.length) out.push(`- ${logged.filter((x) => x.late >= 3).length} of ${logged.length} matched marks reached the bot 3+ min late · ${T.filter((x) => x.other).length} on a different strike than the replay${T.some((x) => !x.m) ? ` · ${T.filter((x) => !x.m).length} not in the replay at all` : ""}`);
+  else out.push(`- Minutes late not logged on this day (starts Dec 3) · ${T.filter((x) => x.other).length} of ${T.length} matched marks on a different strike than the replay${T.some((x) => !x.m) ? ` · ${T.filter((x) => !x.m).length} not in the replay at all` : ""}`);
+  for (const x of T) {
+    if (!(x.late >= 3 || x.other || !x.m)) continue;
+    out.push(`- ${x.r.time} ${x.r.kind}${x.r.chart ? " (" + x.r.chart + ")" : ""} ${x.r.side} · ${x.r.matched}${x.late >= 3 ? ` · ⏱ ${x.late} min late` : ""} · live ${short(x.r.contract)}${x.m ? (x.other ? ` vs replay ${short(x.m.sym)} ⚠️` : "") : " · replay: no such mark"}${x.r.taken ? " · traded" : ""}`);
+  }
+  return out;
 }
 
 function readCsv(f) {
