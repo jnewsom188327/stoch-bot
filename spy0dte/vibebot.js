@@ -3,7 +3,7 @@
 // Decisions: spy0dte/vibe/core.js (the same code the parity test checks against the reference backtest, test_vibe_parity.js).
 // Marks + readings: spy0dte/vibe/live.js (marks.js = the Edge Stress Test's own CORE; readings line for line from readings_reference).
 //
-//   One trade at a time · 50% of the account (whole contracts, never more than Robinhood's buying power, capped by VIBE_MAX_CONTRACTS)
+//   One trade at a time (VIBE_MAX_OPEN=2: up to two, never the same contract) · 50% of the account (whole contracts, never more than Robinhood's buying power, capped by VIBE_MAX_CONTRACTS)
 //   Exit: all out at +10% (resting limit sell placed right after the fill), stop -25% (bar low, then a marketable sell), 60 min max
 //   Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day
 //   dot_put_stall is OFF (see DISABLED). first_dots (1st-3rd white-dot signal on that side today, the Clean VF Calls & Puts page's
@@ -24,6 +24,7 @@ const STATE = path.join(DIR, "state.json");
 const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
+const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
 const { DISABLED } = require("./vibe/settings"); // setups switched off (dot_put_stall), shared with the daily review
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
@@ -67,7 +68,7 @@ async function main() {
     const info = await broker.setup();
     log("robinhood", { account: "…" + info.account.slice(-4), type: info.type, optionLevel: info.optionLevel });
   }
-  log("start", { bot: "vibe trader", rulebook: rb.version, mode: LIVE ? "LIVE (Robinhood)" : "DRY RUN (no orders)", maxContracts: MAX_C, setupsOff: DISABLED, balance: st.balance });
+  log("start", { bot: "vibe trader", rulebook: rb.version, mode: LIVE ? "LIVE (Robinhood)" : "DRY RUN (no orders)", maxContracts: MAX_C, maxOpen: MAX_OPEN, setupsOff: DISABLED, balance: st.balance });
 
   if (MODE === "check") {
     const bp = await broker.optionsBuyingPower();
@@ -119,7 +120,7 @@ async function main() {
 
   // ---------- the day ----------
   const rows = new Map(); // mark id -> its log row
-  const core = new VibeCore({ rb, state: st, mode: LIVE ? "live" : "sim", exact: !LIVE, disabled: DISABLED, maxContracts: MAX_C, log: (e, t) => { if (e === "trade") onTrade(t); else log(e, t); } });
+  const core = new VibeCore({ rb, state: st, mode: LIVE ? "live" : "sim", exact: !LIVE, disabled: DISABLED, maxContracts: MAX_C, maxOpen: MAX_OPEN, log: (e, t) => { if (e === "trade") onTrade(t); else log(e, t); } });
   const resume = process.env.RESTART === "yes" && st.day === day;
   core.newDay(day, { resume });
   if (resume) log("restart_resumed", { losses: st.losses, satOut: st.lost, dayStart: st.dayStart, locked: st.locked, note: "today's losses still count" });
@@ -128,7 +129,7 @@ async function main() {
   let spyNow = [], paneNow = {};
 
   function onTrade(t) {
-    const p = lastPos || {};
+    const p = meta.get(t.id + "|" + t.setup) || {};
     const tr = { ...t, live: LIVE, spreadIn: p.spreadIn ?? null, spreadOut: p.spreadOut ?? null, limit: p.limit ?? t.px };
     st.trades.push(tr);
     const row = rows.get(t.id);
@@ -137,7 +138,9 @@ async function main() {
     log(LIVE ? "trade" : "trade_DRY", tr);
     saveState(st);
   }
-  let lastPos = null;
+  const meta = new Map(); // "mark id|setup" -> { m, limit, spreadIn, spreadOut } for the trade log
+  const mkey = (m, sid) => m.id + "|" + sid;
+  const metaOf = (p) => { const k = mkey(p.m, p.s.id); if (!meta.has(k)) meta.set(k, { m: p.m }); return meta.get(k); };
 
   const ld = new LiveDay({
     day, core, historyBeforeFirstBar: true,
@@ -156,14 +159,14 @@ async function main() {
   const lastClose = (sym) => { const b = optCache[sym] || []; return b.length ? +b[b.length - 1].close : null; };
   const sizeFor = async (q, limit) => { const bp = await broker.optionsBuyingPower(); return { qty: Math.min(q, MAX_C, Math.floor(bp / (limit * 100))), bp }; };
 
-  async function waitFill(id, ms) {
+  // tick: while waiting on a buy, keep watching the other open trade's +10% sell and stop
+  async function waitFill(id, ms, tick = null) {
     const t0 = Date.now();
-    while (Date.now() - t0 < ms) { const o = await broker.order(id); if (o.status === "FILLED") return o; if (["REJECTED", "CANCELLED"].includes(o.status)) return o; await sleep(2500); }
+    while (Date.now() - t0 < ms) { const o = await broker.order(id); if (o.status === "FILLED") return o; if (["REJECTED", "CANCELLED"].includes(o.status)) return o; if (tick) await tick(); await sleep(2500); }
     return broker.cancel(id); // FILLED / CANCELLED (filledQuantity says how much went through)
   }
 
-  async function placeTP() {
-    const p = core.pos;
+  async function placeTP(p) {
     p.tpPx = Math.ceil(p.fillPx * 1.1 * 100 - 1e-6) / 100;
     p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
@@ -171,29 +174,29 @@ async function main() {
   }
 
   async function liveEnter(a) {
-    const w = a.w, m = w.m, type = w.s.entry.type;
-    if (rest) { // a resting bid is working: pull it first
+    const w = a.w, m = w.m, type = w.s.entry.type, p = a.p;
+    if (rest && (core.slotsFull() || rest.w.m.sym === m.sym)) { // a resting bid is working and this entry takes the last slot: pull it first
       const o = await broker.cancel(rest.id), f = Math.round(+o.filledQuantity || 0);
       const was = rest; rest = null;
-      if (f > 0) { core.entryFailed("the resting bid filled first"); core.takeLive(was.w, +o.averagePrice, f, was.w.m.P.h.length); lastPos = { m: was.w.m, limit: was.limit }; await placeTP(); return; }
+      if (f > 0) { core.entryFailed("the resting bid filled first", p); const rp = core.takeLive(was.w, +o.averagePrice, f, was.w.m.P.h.length); Object.assign(metaOf(rp), { limit: was.limit }); await placeTP(rp); return; }
     }
     const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
     const { qty, bp } = await sizeFor(a.q, limit);
-    if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`);
+    if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
     const q = await quote(m.sym).catch(() => null);
     const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
     log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, entry: type, quote: q });
-    const o = await waitFill(id, 40000), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
-    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s"); }
-    core.confirmEntry(+o.averagePrice, f);
-    lastPos = { m, limit, spreadIn: q && q.spread };
+    const o = await waitFill(id, 40000, () => checkPos(et().min - 570, p)), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
+    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s", p); }
+    core.confirmEntry(+o.averagePrice, f, p);
+    Object.assign(metaOf(p), { limit, spreadIn: q && q.spread });
     log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice });
-    await placeTP();
+    await placeTP(p);
   }
 
   // a resting 5%-under bid for the best bid_under watch, when nothing is open
   async function workRest(T) {
-    if (core.pos || rest) return;
+    if (core.slotsFull() || rest) return;
     for (const w of core.activeRests().sort((a, b) => a.pr - b.pr)) {
       if (core.restSkip(w, T)) continue;
       const limit = Math.floor(w.m.e * 0.95 * 100 + 1e-6) / 100;
@@ -211,16 +214,16 @@ async function main() {
     if (!rest) return;
     const w = rest.w;
     let o = await broker.order(rest.id);
-    if (o.status !== "FILLED" && (w.state === "done" || core.pos)) o = await broker.cancel(rest.id); // window over (or something else got in)
+    if (o.status !== "FILLED" && (w.state === "done" || core.slotsFull())) o = await broker.cancel(rest.id); // window over (or the slots filled)
     const f = Math.round(+o.filledQuantity || 0);
     if (o.status === "FILLED" || (f > 0 && o.status === "CANCELLED")) {
       const r = rest; rest = null;
-      if (core.pos) throw new Error("a resting bid filled while another trade was open");
-      core.takeLive(w, +o.averagePrice, f, w.m.P.h.length);
-      lastPos = { m: w.m, limit: r.limit, spreadIn: r.q && r.q.spread };
+      if (core.slotsFull()) throw new Error("a resting bid filled while the trade slots were full");
+      const rp = core.takeLive(w, +o.averagePrice, f, w.m.P.h.length);
+      Object.assign(metaOf(rp), { limit: r.limit, spreadIn: r.q && r.q.spread });
       log("entry_fill", { setup: w.s.id, sym: w.m.sym, qty: f, price: +o.averagePrice, from: "resting bid" });
       const row = rows.get(w.m.id); if (row) row.taken = w.s.id;
-      await placeTP();
+      await placeTP(rp);
     } else if (["CANCELLED", "REJECTED"].includes(o.status)) {
       // Robinhood refused or cancelled the bid itself (Dec 1: it did both, with no reason): skip THIS entry, keep watching the day
       rest = null;
@@ -230,14 +233,14 @@ async function main() {
   }
 
   // sell everything held (marketable limit at the bid), after pulling the +10% sell
-  async function liveExit(why, j) {
-    const p = core.pos; if (!p || p.pending) return;
+  async function liveExit(p, why, j) {
+    if (!p || p.pending || !core.open.includes(p)) return;
     let left = p.q, got = 0, value = 0;
     if (p.tpId) {
       const o = await broker.cancel(p.tpId); p.tpId = null;
       const f = Math.round(+o.filledQuantity || 0);
       if (f > 0) { got += f; value += f * +o.averagePrice; left -= f; }
-      if (left <= 0) return booked(value / got, `+${rb.setups[0].exit.trim.at_pct}%`, j);
+      if (left <= 0) return booked(p, value / got, `+${rb.setups[0].exit.trim.at_pct}%`, j);
     }
     const q0 = await quote(p.m.sym).catch(() => null);
     for (let tries = 0; tries < 8 && left > 0; tries++) {
@@ -249,23 +252,26 @@ async function main() {
       if (f > 0) { got += f; value += f * +o.averagePrice; left -= f; }
     }
     if (left > 0) throw new Error(`could not sell ${left} ${p.m.sym}`);
-    lastPos = { ...(lastPos || {}), spreadOut: q0 && q0.spread };
-    return booked(value / got, why, j);
+    metaOf(p).spreadOut = q0 && q0.spread;
+    return booked(p, value / got, why, j);
   }
-  function booked(px, why, j) { core.exitFilled(px, why, j); }
+  function booked(p, px, why, j) { core.exitFilled(px, why, j, p); }
 
-  async function checkPos(tod) {
-    const p = core.pos; if (!p || p.pending) return;
+  // every open trade: its +10% sell, the -25% stop on the live bid, the 60-min clock, the 3:25 close (skip: the one being bought)
+  async function checkPos(tod, skip = null) {
+    for (const p of core.open.slice()) if (p !== skip && !p.pending && !p.exiting) await checkOne(p, tod);
+  }
+  async function checkOne(p, tod) {
     if (p.tpId) {
       const o = await broker.order(p.tpId);
-      if (o.status === "FILLED") { p.tpId = null; const q = await quote(p.m.sym).catch(() => null); lastPos = { ...(lastPos || {}), spreadOut: q && q.spread }; return booked(+o.averagePrice, "+10%", p.tpSeen ?? p.m.P.h.length - 1); }
+      if (o.status === "FILLED") { p.tpId = null; const q = await quote(p.m.sym).catch(() => null); metaOf(p).spreadOut = q && q.spread; return booked(p, +o.averagePrice, "+10%", p.tpSeen ?? p.m.P.h.length - 1); }
     }
     // the -25% stop on the live bid, every few seconds (the bar check alone sold at -35% on Dec 1)
     const stopPx = p.fillPx * (1 - rb.setups.find((s) => s.id === p.s.id).exit.stop_pct / 100);
     const q = await quote(p.m.sym).catch(() => null);
-    if (q && q.bid > 0 && q.bid <= stopPx) { p.exiting = true; log("stop_hit", { sym: p.m.sym, bid: q.bid, stop: +stopPx.toFixed(2), note: "bid at/under the stop" }); return liveExit(`stop -${Math.round((1 - stopPx / p.fillPx) * 100)}%`); }
-    if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) return liveExit("60 min (clock)");
-    if (tod >= HARD_CLOSE) return liveExit("3:25 PM close");
+    if (q && q.bid > 0 && q.bid <= stopPx) { p.exiting = true; log("stop_hit", { sym: p.m.sym, bid: q.bid, stop: +stopPx.toFixed(2), note: "bid at/under the stop" }); return liveExit(p, `stop -${Math.round((1 - stopPx / p.fillPx) * 100)}%`); }
+    if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) return liveExit(p, "60 min (clock)");
+    if (tod >= HARD_CLOSE) return liveExit(p, "3:25 PM close");
   }
 
   async function handle(a) {
@@ -273,10 +279,10 @@ async function main() {
     if (a.type === "skip") { if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${a.w.s.id}: ${a.why}`; return; }
     if (a.type === "enter") {
       if (row) row.taken = a.w.s.id;
-      lastPos = { m: a.w.m, limit: r2(a.px) };
+      meta.set(mkey(a.w.m, a.w.s.id), { m: a.w.m, limit: r2(a.px) });
       if (!LIVE) {
         const q = await quote(a.w.m.sym).catch(() => null);
-        lastPos.spreadIn = q && q.spread;
+        meta.get(mkey(a.w.m, a.w.s.id)).spreadIn = q && q.spread;
         log("order_buy_DRY", { setup: a.w.s.id, mark: a.w.m.t, sym: a.w.m.sym, qty: a.q, limit: r2(a.px), entry: a.w.s.entry.type, quote: q });
         log("order_tp_DRY", { sym: a.w.m.sym, qty: a.q, limit: Math.ceil(a.px * 1.1 * 100 - 1e-6) / 100 });
         return;
@@ -284,8 +290,8 @@ async function main() {
       return liveEnter(a);
     }
     if (a.type === "exit") {
-      if (!LIVE) { const q = await quote(lastPos && lastPos.m ? lastPos.m.sym : "").catch(() => null); if (lastPos) lastPos.spreadOut = q && q.spread; log("order_sell_DRY", { why: a.why, px: a.px }); if (st.trades.length) st.trades[st.trades.length - 1].spreadOut = q && q.spread; return; }
-      return liveExit(a.why, a.j);
+      if (!LIVE) { const q = await quote(a.p.m.sym).catch(() => null); metaOf(a.p).spreadOut = q && q.spread; log("order_sell_DRY", { why: a.why, px: a.px, sym: a.p.m.sym }); const tr = st.trades.slice().reverse().find((t) => t.id === a.p.m.id && t.setup === a.p.s.id); if (tr) tr.spreadOut = q && q.spread; return; }
+      return liveExit(a.p, a.why, a.j);
     }
   }
 
@@ -305,7 +311,7 @@ async function main() {
           sawToday = true; lastBarT = Math.floor(Date.parse(last.timestamp) / 1000);
           const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
           gex.tick();
-          if (B >= 10 && (B <= MARKS_UNTIL || core.pos || core.watches.some((w) => w.state === "watching"))) {
+          if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching"))) {
             const ps = [osi(day, "C", Math.floor(close) + 1), osi(day, "P", Math.ceil(close) - 1)];
             const pane = {};
             const fr = await fetchFresh([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms()], B);
@@ -325,7 +331,7 @@ async function main() {
           }
           saveState(st);
         }
-      } else if (LIVE && (core.pos || rest)) { await checkRest(); await checkPos(t.min - 570); }
+      } else if (LIVE && (core.open.length || rest)) { await checkRest(); await checkPos(t.min - 570); }
     } catch (e) {
       error = String((e && e.stack) || e);
       log("ERROR", { err: error.slice(0, 600) });
@@ -335,10 +341,10 @@ async function main() {
       break;
     }
     const tod = et().min - 570;
-    if (tod > MARKS_UNTIL && !core.pos && !rest && !core.watches.some((w) => w.state === "watching")) break;
-    await sleep(LIVE && (core.pos || rest) ? 2000 : 5000);
+    if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching")) break;
+    await sleep(LIVE && (core.open.length || rest) ? 2000 : 5000);
   }
-  if (core.pos || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
+  if (core.open.length || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
   saveState(st);
   const dayRows = [...rows.values()];
   writeMarksLog(dayRows);
@@ -356,9 +362,9 @@ async function main() {
 
   async function flattenAll(why) {
     log("flatten", { why });
-    if (!LIVE) { if (core.pos) { const p = core.pos, c = lastClose(p.m.sym) || p.fillPx; core.exit([], p.j ?? p.i, c / p.fillPx - 1, why); } return; }
+    if (!LIVE) { for (const p of core.open.slice()) { const c = lastClose(p.m.sym) || p.fillPx; core.pos = p; core.exit([], p.j ?? p.i, c / p.fillPx - 1, why); } core.sync(); return; }
     if (rest) { await broker.cancel(rest.id).catch(() => null); rest = null; }
-    if (core.pos && !core.pos.pending) { core.pos.exiting = true; await liveExit(why).catch((e) => log("sell_failed", { err: String(e.message).slice(0, 200) })); }
+    for (const p of core.open.slice()) if (!p.pending) { p.exiting = true; await liveExit(p, why).catch((e) => log("sell_failed", { err: String(e.message).slice(0, 200) })); }
     const n = await broker.cancelAllOpen().catch(() => 0);
     if (n) log("cancelled_open_orders", { count: n });
     for (const p of await broker.openOptionPositions()) { // anything Robinhood still shows: sell at the bid
@@ -367,8 +373,10 @@ async function main() {
       const id = await broker.placeById({ option_id: p.option_id, side: "sell", qty: q, limit: Math.max(0.01, (b && b.bid) || 0.01) });
       log("flatten_sell", { option_id: p.option_id, qty: q, limit: b && b.bid, id });
     }
-    if (core.pos && core.pos.pending) core.entryFailed(why); // the entry never went through
-    else if (core.pos) { const p = core.pos; core.pos = null; log("position_dropped", { sym: p.m.sym, note: "sold in the flatten; see the Robinhood account for the price" }); }
+    for (const p of core.open.slice()) {
+      if (p.pending) core.entryFailed(why, p); // the entry never went through
+      else { core.open = core.open.filter((o) => o !== p); core.sync(); log("position_dropped", { sym: p.m.sym, note: "sold in the flatten; see the Robinhood account for the price" }); }
+    }
     st.halt = st.halt || why;
   }
 }

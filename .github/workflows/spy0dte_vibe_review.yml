@@ -40,6 +40,8 @@ jobs:
         run: node spy0dte/vibe/pull_bars.js
       - name: Review
         id: review
+        env:
+          VIBE_MAX_OPEN: ${{ vars.VIBE_MAX_OPEN || '1' }}
         run: |
           D="${{ github.event.inputs.day }}"
           [ -z "$D" ] && D=$(TZ=America/New_York date +%F)

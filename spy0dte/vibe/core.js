@@ -43,9 +43,13 @@ class VibeCore {
    * @param o.disabled  { setup_id: why } setups switched off (e.g. no leans reading live)
    * @param o.maxContracts cap per trade (Infinity in the parity test)
    * @param o.exact     true = book P&L with the reference's formula (parity); false = real fills
+   * @param o.maxOpen   trades open at once (1 = the reference's one-at-a-time; 2 = a second setup may trade while one is open)
    */
-  constructor({ rb, state, mode = "sim", log = () => {}, disabled = {}, maxContracts = Infinity, exact = true }) {
+  constructor({ rb, state, mode = "sim", log = () => {}, disabled = {}, maxContracts = Infinity, exact = true, maxOpen = 1 }) {
     this.rb = rb; this.st = state; this.mode = mode; this.log = log; this.disabled = disabled; this.maxContracts = maxContracts; this.exact = exact;
+    this.maxOpen = Math.max(1, Math.floor(maxOpen) || 1);
+    // open trades. this.pos points at the one being handled (walkPos / exit / booked); between calls it is the first open trade (or null)
+    this.open = []; this.closedBusy = [];
     this.prio = (id) => rb.priority.indexOf(id);
     this.setupById = Object.fromEntries(rb.setups.map((s) => [s.id, s]));
     this.watches = []; this.pos = null; this.marks = [];
@@ -54,6 +58,7 @@ class VibeCore {
   // resume = a restart later the same day: keep the day's losses, sit-outs, gain lock and start balance (only the stop reason clears)
   newDay(day, { resume = false } = {}) {
     const st = this.st;
+    this.open = []; this.closedBusy = [];
     if (resume && st.day === day) { st.busy = -1; st.halt = null; st.lost = st.lost || []; st.losses = st.losses || 0; this.watches = []; this.pos = null; this.marks = []; return; }
     st.day = day; st.dayStart = st.balance; st.dayPeak = 0; st.losses = 0; st.lost = []; st.locked = false; st.busy = -1; st.halt = null;
     this.watches = []; this.pos = null; this.marks = [];
@@ -94,7 +99,8 @@ class VibeCore {
   step(T) {
     const out = [];
     // 1) the open trade: walk its bars up to T (an exit at minute X makes the account free from X+1)
-    if (this.pos) this.walkPos(T, out);
+    for (const p of this.open.slice()) { this.pos = p; this.walkPos(T, out); }
+    this.sync();
     // 2) entries: resolve every watch whose entry bar is <= T, then take them in (minute, priority) order
     const ready = [];
     for (const w of this.watches) {
@@ -126,11 +132,14 @@ class VibeCore {
       const size = w.s.size.base === "full" ? 1 : 0.5;
       let q = Math.floor((this.st.balance * this.rb.account.size_pct_of_account * size) / (px * 100));
       if (q > this.maxContracts) q = this.maxContracts;
+      const free = this.st.balance - this.open.reduce((a, o) => a + o.q * 100 * o.px, 0); // cash not already in an open trade
+      if (q * px * 100 > free) q = Math.floor(free / (px * 100));
       if (q < 1) { out.push({ type: "skip", w, why: `too small (balance $${Math.round(this.st.balance)}, contract $${(px * 100).toFixed(0)})` }); continue; }
-      this.pos = { w, m: w.m, s: w.s, i: w.en.i, start: w.start, q, px, fillPx: px, pending: this.mode === "live" };
-      out.push({ type: "enter", w, q, px, i: w.en.i });
+      const p = { w, m: w.m, s: w.s, i: w.en.i, start: w.start, q, px, fillPx: px, pending: this.mode === "live" };
+      this.open.push(p); this.pos = p;
+      out.push({ type: "enter", w, q, px, i: w.en.i, p });
       if (this.mode === "sim") this.walkPos(T, out); // bars after the entry bar that are already in
-      // only one trade at a time: other ready watches at this same minute are now blocked
+      this.sync(); // with maxOpen trades open, the other ready watches at this minute are blocked (entrySkip)
     }
     return out;
   }
@@ -141,19 +150,26 @@ class VibeCore {
   // live: a resting bid filled at bar index i of its mark's path
   takeLive(w, fillPx, qty, i) {
     w.state = "done";
-    this.pos = { w, m: w.m, s: w.s, i, start: w.m.tod + i, q: qty, px: fillPx, fillPx, pending: false };
+    const p = { w, m: w.m, s: w.s, i, start: w.m.tod + i, q: qty, px: fillPx, fillPx, pending: false };
+    this.open.push(p); this.sync();
+    return p;
   }
+  sync() { this.pos = this.open[0] || null; }
+  slotsFull() { return this.open.length >= this.maxOpen; }
 
   entrySkip(w) {
     const st = this.st, t0 = w.start;
     if (t0 < hm2tod(w.s.window[0]) || t0 >= hm2tod(w.s.window[1]) || t0 < 15) return "outside the entry window";
-    if (this.pos || t0 < st.busy) return "trade open (one at a time)";
+    // a trade counts as open from its entry minute through its exit minute (an exit at minute X frees the slot from X+1)
+    if (this.open.length + this.closedBusy.filter((b) => t0 < b).length >= this.maxOpen) return this.maxOpen === 1 ? "trade open (one at a time)" : `${this.maxOpen} trades open`;
+    if (this.open.some((o) => o.m.sym === w.m.sym)) return "same contract already open";
     return this.dayStopReason(w.s.id);
   }
 
   // live: the runner reports the real fill (or that the entry failed)
-  confirmEntry(fillPx, qty) { const p = this.pos; if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false; }
-  entryFailed(why) { const p = this.pos; if (!p) return; this.pos = null; this.log("entry_failed", { setup: p.s.id, mark: p.m.t, why }); }
+  // (p: which trade; default the pending one / the first open one, as with one trade at a time)
+  confirmEntry(fillPx, qty, p = this.open.find((o) => o.pending) || this.pos) { if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false; }
+  entryFailed(why, p = this.open.find((o) => o.pending) || this.pos) { if (!p) return; this.open = this.open.filter((o) => o !== p); this.sync(); this.log("entry_failed", { setup: p.s.id, mark: p.m.t, why }); }
 
   // exits, exactly like ex() in the reference: from the bar after the entry, stop first, then the +10% take-profit; 60 bars max
   walkPos(T, out) {
@@ -177,7 +193,7 @@ class VibeCore {
   exit(out, j, v, why) {
     const p = this.pos;
     p.exitJ = j; p.v = v; p.why = why; p.exiting = this.mode === "live";
-    out.push({ type: "exit", why, j, v, px: +(p.fillPx * (1 + v)).toFixed(2) });
+    out.push({ type: "exit", why, j, v, px: +(p.fillPx * (1 + v)).toFixed(2), p });
     if (this.mode === "sim") this.booked(v);
   }
 
@@ -186,9 +202,10 @@ class VibeCore {
     const p = this.pos, st = this.st, dr = this.rb.day_rules;
     const pnl = realPnl != null ? realPnl : p.q * 100 * p.px * v;
     st.balance += pnl;
-    st.busy = p.m.tod + (p.exitJ != null ? p.exitJ : p.j || p.i) + 1;
+    const busy = p.m.tod + (p.exitJ != null ? p.exitJ : p.j || p.i) + 1;
+    st.busy = Math.max(st.busy == null ? -1 : st.busy, busy); this.closedBusy.push(busy);
     const t = { id: p.m.id, day: st.day, t: p.m.t, setup: p.s.id, sym: p.m.sym, q: p.q, px: +p.px.toFixed(2), fill: +p.fillPx.toFixed(2), v, ret: +(v * 100).toFixed(1), pnl: +pnl.toFixed(2), eq: +st.balance.toFixed(2), why: p.why, mins: (p.exitJ != null ? p.exitJ : p.i) - p.i, start: p.start, stop: st.busy - 1 };
-    this.pos = null;
+    this.open = this.open.filter((o) => o !== p); this.sync();
     if (v < 0) { st.losses++; st.lost.push(p.s.id); }
     const g = st.balance / st.dayStart - 1; st.dayPeak = Math.max(st.dayPeak, g);
     const lg = dr.lock_gains;
@@ -198,8 +215,8 @@ class VibeCore {
   }
 
   // live: the runner says the position is closed at a real price
-  exitFilled(exitPx, why, j) {
-    const p = this.pos; if (!p) return null;
+  exitFilled(exitPx, why, j, p = this.pos) {
+    if (!p) return null; this.pos = p;
     if (j != null) p.exitJ = Math.max(j, p.i); p.why = why;
     const v = exitPx / p.fillPx - 1;
     return this.booked(v, p.q * 100 * (exitPx - p.fillPx));
