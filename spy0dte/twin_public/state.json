@@ -124,12 +124,12 @@
   0,
   0
  ],
- "day": "2026-12-01",
+ "day": "2026-12-02",
  "halt": null,
  "reviewHold": null,
- "dayStart": 1114,
- "dayBest": 30,
- "lastRunDay": "2026-12-01",
+ "dayStart": 1144,
+ "dayBest": 0,
+ "lastRunDay": "2026-12-02",
  "brake": {
   "need": 0,
   "half": false,
