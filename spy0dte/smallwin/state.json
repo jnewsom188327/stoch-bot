@@ -1,5 +1,5 @@
 {
- "balance": 1115,
+ "balance": 1167,
  "trades": [
   {
    "day": "2026-11-30",
@@ -100,21 +100,174 @@
     "optFearFalling": true
    },
    "confirm": "none"
+  },
+  {
+   "day": "2026-12-02",
+   "mark": {
+    "t": "10:37",
+    "k": "S",
+    "src": "maxed",
+    "s": "C",
+    "tod": 67,
+    "tw": 0,
+    "ag": 1,
+    "px": 737.99
+   },
+   "sym": "SPY261202C00736000",
+   "qty": 2,
+   "entry": 2.65,
+   "ret": 4.1,
+   "pnl": 22,
+   "balance": 1137,
+   "exits": "1@2.85 +8% most; 1@2.69 runner ratchet",
+   "dry": true,
+   "setup": "maxed",
+   "boosters": "vix_pane",
+   "read": {
+    "peak": 100,
+    "peakAgo": 10,
+    "hover": 10,
+    "oppAtPeak": 7.8,
+    "sideNow": 64.1,
+    "oppNow": 13.2,
+    "ran15": 1.09,
+    "stall": 6,
+    "trendLine": "against",
+    "col": -2,
+    "shading": "your way",
+    "ttm": -1.7,
+    "ttmTurning": true,
+    "spy": 737.61,
+    "ext": 737.07,
+    "waited": 2,
+    "vixGreed": 39.1,
+    "vixFear": 31.6
+   },
+   "optRead": {
+    "optFear": 61.2,
+    "optGreed": 17.9,
+    "optGreedRising": true,
+    "optFearFalling": true
+   },
+   "confirm": "fear/greed letting off"
+  },
+  {
+   "day": "2026-12-02",
+   "mark": {
+    "t": "11:14",
+    "k": "S",
+    "src": "maxed",
+    "s": "P",
+    "tod": 104,
+    "tw": 0,
+    "ag": 0,
+    "px": 739.79
+   },
+   "sym": "SPY261202P00742000",
+   "qty": 2,
+   "entry": 2.71,
+   "ret": 8.5,
+   "pnl": 46,
+   "balance": 1183,
+   "exits": "1@2.92 +8% most; 1@2.98 runner ratchet",
+   "dry": true,
+   "setup": "maxed",
+   "boosters": "none",
+   "read": {
+    "peak": 100,
+    "peakAgo": 3,
+    "hover": 8,
+    "oppAtPeak": 4,
+    "sideNow": 85.8,
+    "oppNow": 9.2,
+    "ran15": 1.01,
+    "stall": 3,
+    "trendLine": "against",
+    "col": 2,
+    "shading": "none",
+    "ttm": 2.3,
+    "ttmTurning": false,
+    "spy": 739.79,
+    "ext": 740.2,
+    "waited": 0,
+    "vixGreed": 0,
+    "vixFear": 75.4
+   },
+   "optRead": {
+    "optFear": 92.9,
+    "optGreed": 5.3,
+    "optGreedRising": false,
+    "optFearFalling": true
+   },
+   "confirm": "fear/greed letting off"
+  },
+  {
+   "day": "2026-12-02",
+   "mark": {
+    "t": "12:37",
+    "k": "S",
+    "src": "maxed",
+    "s": "P",
+    "tod": 187,
+    "tw": 0,
+    "ag": 0,
+    "px": 739.95
+   },
+   "sym": "SPY261202P00742000",
+   "qty": 2,
+   "entry": 2.31,
+   "ret": -3.4,
+   "pnl": -16,
+   "balance": 1167,
+   "exits": "2@2.24 fear/greed breaking with price",
+   "dry": true,
+   "setup": "maxed",
+   "boosters": "none",
+   "read": {
+    "peak": 100,
+    "peakAgo": 3,
+    "hover": 11,
+    "oppAtPeak": 0.9,
+    "sideNow": 89.9,
+    "oppNow": 13.2,
+    "ran15": 1.17,
+    "stall": 3,
+    "trendLine": "against",
+    "col": 2,
+    "shading": "none",
+    "ttm": 3.4,
+    "ttmTurning": false,
+    "spy": 739.91,
+    "ext": 740.2,
+    "waited": 1,
+    "vixGreed": 14.4,
+    "vixFear": 87.5
+   },
+   "optRead": {
+    "optFear": 88.1,
+    "optGreed": 8.5,
+    "optGreedRising": false,
+    "optFearFalling": true
+   },
+   "confirm": "none"
   }
  ],
  "last10": [
   0,
+  0,
+  0,
+  0,
   0
  ],
- "day": "2026-12-01",
+ "day": "2026-12-02",
  "halt": null,
  "reviewHold": null,
- "dayStart": 1140,
+ "dayStart": 1115,
  "dayBest": 0,
- "lastRunDay": "2026-12-01",
- "swDay": "2026-12-01",
+ "lastRunDay": "2026-12-02",
+ "swDay": "2026-12-02",
  "dayLosses": 1,
- "dayTrades": 1,
- "lastClose": 739.19,
- "lastCloseDay": "2026-12-01"
+ "dayTrades": 3,
+ "lastClose": 740.64,
+ "lastCloseDay": "2026-12-02"
 }
