@@ -45,6 +45,7 @@ function main() {
   // 1) the model account, as the bot ships, over every day up to today (full paths kept for the standalone scoring)
   const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // as the bot trades (VIBE_MAX_OPEN)
   const M = runReplay({ disabled: DISABLED, files: upto, full: true, rb, maxOpen: MAX_OPEN });
+  M.one = runReplay({ disabled: DISABLED, files: upto, rb, maxOpen: MAX_OPEN, maxContracts: 1 }); // the model at the live size, for the day-by-day table
   const days = upto.map((f) => f.day);
   const byDay = {};
   for (const t of M.trades) (byDay[t.day] = byDay[t.day] || []).push(t);
@@ -236,6 +237,15 @@ function compounding({ st, M, days, day }) {
   if (Lv && Md) L.push(`- Live edge is ${Md.edge ? Math.round((Lv.edge / Md.edge) * 100) : 0}% of the model's${Lv.n < 15 ? ` (only ${Lv.n} live trades so far: still noisy)` : ""}.`);
   // the checks for adding contracts (Dec 2 plan): 3 clean live days -> 2 contracts; 15+ live trades at 85%+ and ~$2,000 -> more
   const bal = st.balance || 0, clean = liveDays.length;
+  // every day: the model (rules on that day's bars) next to live. Nov 3 - Dec 1 = the days the setups were picked on (in-sample); later days are forward.
+  const PICKED_UNTIL = "2026-12-01";
+  L.push("", "Every day, model vs live (1 contract per trade; edge = average per trade):", "| day | | model: trades · won · edge · $ | live: trades · won · edge · $ |", "|---|---|---|---|");
+  const fmt = (T) => T.length ? `${T.length} · ${Math.round((T.filter((t) => t.v > 0).length / T.length) * 100)}% · ${pc(T.reduce((a, t) => a + t.v, 0) / T.length)} · ${T.reduce((a, t) => a + (t.pnl || 0), 0) >= 0 ? "+" : "−"}$${Math.abs(Math.round(T.reduce((a, t) => a + (t.pnl || 0), 0)))}` : "–";
+  const M1 = M.one || null;
+  for (const d of days) {
+    const mt = (M1 ? M1.trades : M.trades).filter((t) => t.day === d), lt = liveAll.filter((t) => t.day === d);
+    L.push(`| ${d.slice(5)} | ${d <= PICKED_UNTIL ? (lt.length ? "live (in-sample)" : "backtest") : "**forward**"} | ${fmt(mt)} | ${fmt(lt)} |`);
+  }
   L.push(`- More contracts: live days ${clean}/3 for 2 contracts${clean >= 3 ? " ✅ (check slippage above is small)" : ""} · live trades ${Lv ? Lv.n : 0}/15 at ${Lv ? Math.round(Lv.won * 100) : 0}% won (need 85%+) · account $${Math.round(bal)} (≈$2,000 for 3+)`);
   return L;
 }
