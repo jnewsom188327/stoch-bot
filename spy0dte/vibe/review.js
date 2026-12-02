@@ -14,6 +14,8 @@ const { DISABLED, SHADOW = [] } = require("./settings");
 const CVF = require("../cleanvf");
 const { osi } = require("../marks");
 const { geometryReport } = require("./geometry");
+const { exitReport } = require("./exits");
+const { accountReport } = require("./exit_accounts");
 
 const DIR = __dirname;
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -196,6 +198,8 @@ function main() {
   L.push("85%+ won on 15+ trades across 5+ days, scored on their own, adding 3+ trades the current setups don't take.");
   if (!fresh.length) L.push("- None today.");
   for (const c of fresh) L.push(`- ${c.tr} · ${c.req.join(" + ")} · ${c.e.replace(/_/g, " ")}: ${c.won}/${c.n} (${pct(c.won, c.n)}%), ${c.nd} days, avg ${sgn(c.avg * 100)}%, last 10 ${c.last10}/10 · adds ${c.add} trades (${c.addWon} won)${c.today ? ` · ${c.today} today` : ""}`);
+  try { const X = exitReport({ marks, rb, setups, disabled: DISABLED, day, files: upto }); L.push(...X.lines); fs.writeFileSync(path.join(DIR, "exits_log.csv"), X.csv); } catch (e) { L.push("", `_Exit lab failed: ${String(e.message).slice(0, 120)}_`); }
+  try { L.push(...accountReport({ files: upto, rb, disabled: DISABLED })); } catch (e) { L.push("", `_Exit accounts failed: ${String(e.message).slice(0, 120)}_`); }
   try { L.push(...geometryReport({ marks, ent, files: upto, day, dir: DIR })); } catch (e) { L.push("", `_Scalp geometry failed: ${String(e.message).slice(0, 120)}_`); }
   L.push("", `_Model account (as shipped, $1,000 on ${days[0]}): ${usd(M.st.balance)} after ${M.trades.length} trades. Days replayed: ${days.length}._`);
 
