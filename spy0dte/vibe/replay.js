@@ -33,11 +33,11 @@ function toPublicOpt(B, rows) {
 }
 
 /** replay one day's bars B through core (newDay already called). Returns the day's marks (with readings and, if full, final paths). */
-function replayDay(B, core, { full = false, onAction = () => {} } = {}) {
+function replayDay(B, core, { full = false, onAction = () => {}, LiveDayClass = LiveDay } = {}) {
   const day = B.day, spy = toPublicSpy(B), opt = {};
   for (const [sym, rows] of Object.entries(B.opt)) opt[sym] = toPublicOpt(B, rows);
   const marks = [];
-  const ld = new LiveDay({ day, core, onMark: (vm, row) => { vm.row = row; marks.push(vm); }, onAction });
+  const ld = new LiveDayClass({ day, core, onMark: (vm, row) => { vm.row = row; marks.push(vm); }, onAction });
   const osi = (cp, K) => "SPY" + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
   const last = spy.length - 1;
   for (let b = 10; b <= Math.min(330, last); b++) { // after bar b closed (the live loop reads marks 9:40-3:00)
