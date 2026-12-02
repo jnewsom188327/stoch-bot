@@ -10,7 +10,9 @@ const fs = require("fs");
 const path = require("path");
 const { loadRulebook, standalone, yes, triggerOk } = require("./core");
 const { dayFiles, runReplay } = require("./replay");
-const { DISABLED } = require("./settings");
+const { DISABLED, SHADOW = [] } = require("./settings");
+const CVF = require("../cleanvf");
+const { osi } = require("../marks");
 
 const DIR = __dirname;
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -61,6 +63,19 @@ function main() {
 
   // 3) every setup on its own, on every signal
   const marks = M.marks, rec = {};
+  // Clean VF "chart running against" at each mark (SPY, the 1-OTM call and put charts), as the old live bot's filter
+  for (const f of upto) {
+    const B = JSON.parse(fs.readFileSync(f.file, "utf8")), C = B.spy.map((r) => +r[4]);
+    const vS = CVF.cvf(B.spy.map((r) => +r[1]), B.spy.map((r) => +r[2]), B.spy.map((r) => +r[3]), C), vo = {};
+    const of = (sym) => { if (sym in vo) return vo[sym]; const r = B.opt[sym]; const x = r ? CVF.dense(r, C.length) : null; return (vo[sym] = x ? CVF.cvf(x.O, x.H, x.L, x.C) : null); };
+    for (const m of marks.filter((x) => x.d === B.day)) {
+      const Lg = m.s === "C", px = C[m.tod]; if (px == null) continue;
+      const s = CVF.view(vS, m.tod, Lg), my = CVF.view(of(osi(B.day, Lg ? "C" : "P", Lg ? Math.floor(px) + 1 : Math.ceil(px) - 1)), m.tod, true), ot = CVF.view(of(osi(B.day, Lg ? "P" : "C", Lg ? Math.ceil(px) - 1 : Math.floor(px) + 1)), m.tod, false);
+      if (!s) continue;
+      const against = !!(s.against || (my && my.against) || (ot && ot.against));
+      m.readings.cvf_against = against ? 1 : 0; m.readings.cvf_ok = against ? 0 : 1;
+    }
+  }
   const setups = rb.setups;
   for (const s of setups) rec[s.id] = [];
   for (const m of marks) for (const s of setups) {
@@ -144,6 +159,17 @@ function main() {
   const nf = rows.filter((r) => /not filled|can't afford/.test(r.skip || ""));
   if (nf.length) L.push(`- Entries that didn't fill / couldn't size live: ${nf.map((r) => `${r.time} ${r.matched}`).join(", ")}`);
   if (rows.length && Math.abs(rows.length - todayMarks.length) > 3) L.push(`- ⚠️ The live log has ${rows.length} marks, the replay ${todayMarks.length}: check the bot's mark reading.`);
+  if (SHADOW.length) {
+    L.push("", "### Log-only setups (never traded)");
+    L.push("Promote with your OK after 85%+ won on 15+ new trades.");
+    for (const sh of SHADOW) {
+      const s = { trigger: sh.trigger, window: rb.account.entry_window, exit: setups[0].exit, entry: { type: sh.entry } };
+      const r = marks.filter((m) => triggerOk(m, sh.trigger) && sh.require.every((a) => yes(m, a))).map((m) => ({ m, o: standalone(m, s) })).filter((x) => x.o);
+      const nw = r.filter((x) => x.m.d >= sh.since), td = r.filter((x) => x.m.d === day);
+      const W = (a) => a.filter((x) => x.o.v > 0).length;
+      L.push(`- ${sh.name}: **new ${W(nw)}/${nw.length}**${nw.length >= 15 && W(nw) / nw.length >= 0.85 ? " ✅ ready to propose" : ""} · today ${td.length ? `${W(td)}/${td.length} (${td.map((x) => `${x.m.t} ${x.o.v > 0 ? "won" : (x.o.v * 100).toFixed(0) + "%"}`).join(", ")})` : "–"} · before ${sh.since}: ${W(r) - W(nw)}/${r.length - nw.length}`);
+    }
+  }
   L.push("", "### Possible new setups (need your OK)");
   L.push("85%+ won on 15+ trades across 5+ days, scored on their own, adding 3+ trades the current setups don't take.");
   if (!fresh.length) L.push("- None today.");
