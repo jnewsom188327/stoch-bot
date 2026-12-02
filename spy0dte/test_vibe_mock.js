@@ -150,6 +150,7 @@ async function publicFetch(url, opts = {}) {
   }
   if (p.endsWith("/option-expirations")) return ok({ expirations: [day, "2026-11-18", "2026-11-19"] });
   if (p.endsWith("/portfolio/v2") && process.env.MOCK_BREAK && NOW >= base + 75 * 60000) return ok({ buyingPower: { optionsBuyingPower: "100000" }, positions: [] }); // 10:45: Public "loses" the position
+  if (p.endsWith("/portfolio/v2") && process.env.MOCK_PUBLIC_EMPTY) return ok({ buyingPower: { optionsBuyingPower: "100000" }, positions: [] }); // the position is only at Robinhood
   if (p.endsWith("/portfolio/v2")) return ok({ buyingPower: { optionsBuyingPower: "100000" }, positions: Object.entries(pos).filter(([, q]) => q).map(([symbol, q]) => ({ instrument: { symbol, type: "OPTION" }, quantity: String(q) })) });
   if (p.endsWith("/preflight/single-leg")) return ok({ estimatedCost: "1" });
   if (p.endsWith("/order") && m === "POST") { orders.set(body.orderId, { ...body, status: process.env.MOCK_STOP_STUCK && body.orderType === "STOP" ? "PENDING_NEW" : "NEW", placedMs: NOW }); return ok({ orderId: body.orderId }); }
@@ -174,6 +175,7 @@ process.env.VIBE_MAX_CONTRACTS = process.env.VIBE_MAX_CONTRACTS || "1";
 process.env.VIBE_RUN = "1";
 process.env.MODE = "run";
 process.on("exit", () => {
+  if (process.env.MOCK_SCRIPT) { console.error(`[mock] ${process.env.MOCK_SCRIPT}: orders sent ${orders.size}, open fake positions ${JSON.stringify(Object.fromEntries(Object.entries(pos).filter(([, q]) => q)))}`); if (Object.values(pos).some((q) => q)) { console.error("[mock] FAIL: position left open"); process.exitCode = 1; } return; }
   const st = JSON.parse(fs.readFileSync(path.join(TMP, "vibe", "state.json"), "utf8"));
   console.error(`[mock] files: ${TMP}/vibe`);
   for (const t of st.trades) console.error(`[mock] trade ${t.t} ${t.setup} ${t.sym} x${t.q} fill ${t.fill} -> ${t.ret}% (${t.why}, ${t.mins} min)`);
@@ -181,4 +183,6 @@ process.on("exit", () => {
   if (Object.values(pos).some((q) => q)) { console.error("[mock] FAIL: position left open"); process.exitCode = 1; }
 });
 if (process.env.MOCK_STATE) fs.writeFileSync(path.join(TMP, "vibe", "state.json"), process.env.MOCK_STATE);
-require(path.join(TMP, "vibebot.js"));
+// MOCK_SCRIPT=safety.js + MOCK_POS=SYMBOL:qty: run the safety close with a position left open (as if the bot crashed mid-trade)
+if (process.env.MOCK_POS) for (const x of process.env.MOCK_POS.split(",")) { const [sym, q] = x.split(":"); pos[sym] = +q; }
+require(path.join(TMP, process.env.MOCK_SCRIPT || "vibebot.js"));

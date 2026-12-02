@@ -33,7 +33,7 @@ jobs:
         env:
           PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
           PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
-          SPY0DTE_BROKER: ${{ vars.SPY0DTE_BROKER }}
+          SPY0DTE_BROKER: robinhood   # Dec 1: always check the Robinhood bot account too (the vibe trader trades there); Public is always checked
           RH_ACCOUNT: ${{ vars.RH_ACCOUNT }}
           RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
           SPY0DTE_SAFETY: ${{ vars.SPY0DTE_SAFETY }}

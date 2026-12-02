@@ -56,6 +56,18 @@ jobs:
           RESTART: ${{ github.event.inputs.restart || 'no' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
         run: node spy0dte/vibebot.js
+      - name: If the bot crashed or was cancelled, close everything now
+        # The -25% stop lives inside the running bot (Robinhood holds only the +10% sell), so if the job dies mid-trade
+        # nothing protects the position. This runs the safety close right away: cancels open orders, sells at the bid.
+        if: (failure() || cancelled()) && (github.event.inputs.mode || 'run') == 'run'
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          RH_ACCOUNT: ${{ vars.RH_ACCOUNT }}
+          RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
+          SPY0DTE_BROKER: robinhood
+          FORCE: "yes"
+        run: node spy0dte/safety.js
       - name: Save state + logs
         if: always()
         run: |
