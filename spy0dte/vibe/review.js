@@ -197,6 +197,7 @@ function main() {
       L.push(`- ${sh.name}: **new ${W(nw)}/${nw.length}**${nw.length >= 15 && W(nw) / nw.length >= 0.85 ? " ✅ ready to propose" : ""} · today ${td.length ? `${W(td)}/${td.length} (${td.map((x) => `${x.m.t} ${x.o.v > 0 ? "won" : (x.o.v * 100).toFixed(0) + "%"}`).join(", ")})` : "–"} · before ${sh.since}: ${W(r) - W(nw)}/${r.length - nw.length}`);
     }
   }
+  L.push(...afternoon({ marks, rb, setups, day }));
   L.push("", "### Possible new setups (need your OK)");
   L.push("85%+ won on 15+ trades across 5+ days, scored on their own, adding 3+ trades the current setups don't take.");
   if (!fresh.length) L.push("- None today.");
@@ -247,6 +248,40 @@ function compounding({ st, M, days, day }) {
     L.push(`| ${d.slice(5)} | ${d <= PICKED_UNTIL ? (lt.length ? "live (in-sample)" : "backtest") : "**forward**"} | ${fmt(mt)} | ${fmt(lt)} |`);
   }
   L.push(`- More contracts: live days ${clean}/3 for 2 contracts${clean >= 3 ? " ✅ (check slippage above is small)" : ""} · live trades ${Lv ? Lv.n : 0}/15 at ${Lv ? Math.round(Lv.won * 100) : 0}% won (need 85%+) · account $${Math.round(bal)} (≈$2,000 for 3+)`);
+  return L;
+}
+
+// Afternoon (log-only, Dec 2): entries stop at 1:00 PM because the bot's setups lose after 1 (calls) or earn half (puts).
+// Every 1:00-3:00 PM signal is scored here anyway, per setup and per trigger x reading combo, to catch afternoon scalps worth a setup.
+function afternoon({ marks, rb, setups, day }) {
+  const L = ["", "### Afternoon 1:00-3:00 PM (log-only, not traded)"], ex = setups[0].exit, PM = ["13:00", "15:00"];
+  const days = [...new Set(marks.map((m) => m.d))].sort(), half = days[Math.floor(days.length / 2)], H1 = (d) => d < half;
+  const W = (a) => a.filter((x) => x.o.v > 0).length, E = (a) => (a.length ? (a.reduce((s, x) => s + x.o.v, 0) / a.length) * 100 : 0);
+  const f = (a) => `${W(a)}/${a.length}${a.length ? ` (${Math.round((W(a) / a.length) * 100)}%, ${E(a) >= 0 ? "+" : ""}${E(a).toFixed(1)}%)` : ""}`;
+  L.push("| setup | all days | today |", "|---|---|---|");
+  for (const s of setups) {
+    const r = marks.filter((m) => triggerOk(m, s.trigger) && s.require.every((a) => yes(m, a))).map((m) => ({ m, o: standalone(m, { ...s, window: PM }) })).filter((x) => x.o);
+    if (r.length) L.push(`| ${s.id} | ${f(r)} | ${f(r.filter((x) => x.m.d === day))} |`);
+  }
+  // combos: trigger x up to two readings x entry, 1-3 PM only: 85%+ on 10+ trades, 4+ days, 80%+ in both halves
+  const out = [];
+  for (const tr of TRIGGERS) {
+    const ms = marks.filter((m) => triggerOk(m, tr));
+    for (const e of ENTRIES) {
+      const pool = ms.map((m) => ({ m, o: standalone(m, { entry: { type: e }, window: PM, exit: ex }) })).filter((x) => x.o);
+      if (pool.length < 10) continue;
+      for (let i = 0; i < READS.length; i++) for (let j = i; j < READS.length; j++) {
+        const req = i === j ? [READS[i]] : [READS[i], READS[j]], hit = pool.filter((x) => req.every((a) => yes(x.m, a)));
+        if (hit.length < 10 || W(hit) / hit.length < 0.85 || new Set(hit.map((x) => x.m.d)).size < 4) continue;
+        const a = hit.filter((x) => H1(x.m.d)), b = hit.filter((x) => !H1(x.m.d));
+        if (a.length < 3 || b.length < 3 || W(a) / a.length < 0.8 || W(b) / b.length < 0.8) continue;
+        out.push({ name: `${trigName(tr)} · ${req.join(" + ")} · ${e.replace(/_/g, " ")}`, hit, sig: hit.map((x) => x.m.id).join() });
+      }
+    }
+  }
+  const seen = new Set(), uniq = out.sort((x, y) => W(y.hit) / y.hit.length - W(x.hit) / x.hit.length || y.hit.length - x.hit.length).filter((c) => (seen.has(c.sig) ? false : seen.add(c.sig)));
+  L.push("", `Afternoon combos (85%+ on 10+ trades, 4+ days, 80%+ in both halves${half ? ` split at ${half}` : ""}): ${uniq.length ? "" : "none yet"}`);
+  for (const c of uniq.slice(0, 8)) L.push(`- ${c.name}: ${f(c.hit)}, ${new Set(c.hit.map((x) => x.m.d)).size} days`);
   return L;
 }
 
