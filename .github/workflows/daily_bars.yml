@@ -8,6 +8,10 @@ on:
         description: "Days to pull, like 2026-11-16 (blank = today plus any missed days this week)"
         required: false
         default: ""
+      sym:
+        description: "Symbol (blank = SPY). QQQ saves to results/qqq/"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -25,6 +29,7 @@ jobs:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           DAYS_IN: ${{ inputs.days }}
+          BARS_SYM: ${{ inputs.sym }}
         run: |
           if [ -n "$DAYS_IN" ]; then
             export BARS_DAYS="$DAYS_IN"
@@ -44,6 +49,6 @@ jobs:
           git config user.email "stoch-bot@users.noreply.github.com"
           git add results
           if ! git diff --cached --quiet; then
-            git commit -m "daily bars $(date -u +%F)"
+            git commit -m "daily bars ${{ inputs.sym }} $(date -u +%F)"
             for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
           fi

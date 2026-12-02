@@ -1,6 +1,6 @@
 """Daily price pull for the Edge Stress Test (data only, no orders).
 After the close, saves SPY 1-minute bars and every nearby 0DTE call/put's 1-minute bars to results/bars_<day>.json.
-Run by .github/workflows/daily_bars.yml every weekday. BARS_DAYS=2026-11-12,2026-11-13 pulls other days."""
+Run by .github/workflows/daily_bars.yml every weekday. BARS_SYM=QQQ pulls QQQ into results/qqq/ (the bars stay under the "spy" key so the same code reads them). BARS_DAYS=2026-11-12,2026-11-13 pulls other days."""
 import math
 import os
 import sys
@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 
 NY = ZoneInfo("America/New_York")
-OUT = "results"
+SYM = (os.getenv("BARS_SYM", "") or "SPY").upper()
+OUT = "results" if SYM == "SPY" else f"results/{SYM.lower()}"
 
 
 def fetch_1m(symbol, start, end):
@@ -63,7 +64,7 @@ def fetch_1m(symbol, start, end):
 
 
 def dots_occ(day, cp, k):
-    return f"SPY{day:%y%m%d}{cp}{int(round(k * 1000)):08d}"
+    return f"{SYM}{day:%y%m%d}{cp}{int(round(k * 1000)):08d}"
 
 
 def dots_fetch_options(oc, contracts, day):
@@ -110,21 +111,21 @@ def main():
         if day.weekday() >= 5:
             print(f"{ds}: weekend, skipped"); continue
         st = pd.Timestamp(ds, tz=NY) + pd.Timedelta(hours=9)
-        df1, feed = fetch_1m("SPY", st.tz_convert("UTC").to_pydatetime(), min(st + pd.Timedelta(hours=7), pd.Timestamp.now(tz=NY) - pd.Timedelta(minutes=16)).tz_convert("UTC").to_pydatetime())
+        df1, feed = fetch_1m(SYM, st.tz_convert("UTC").to_pydatetime(), min(st + pd.Timedelta(hours=7), pd.Timestamp.now(tz=NY) - pd.Timedelta(minutes=16)).tz_convert("UTC").to_pydatetime())
         g = df1[(df1.index.tz_convert(NY).date == day)]
         hm = g.index.tz_convert(NY).hour * 100 + g.index.tz_convert(NY).minute
         g = g[(hm >= 930) & (hm < 1600)]
         if len(g) < 300:
-            print(f"{ds}: only {len(g)} SPY bars (holiday or half day?), skipped"); continue
+            print(f"{ds}: only {len(g)} {SYM} bars (holiday or half day?), skipped"); continue
         lo, hi = math.floor(g["low"].min()) - 2, math.ceil(g["high"].max()) + 2
         syms = [dots_occ(day, cp, k) for k in range(lo, hi + 1) for cp in ("C", "P")]
         opt = dots_fetch_options(oc, syms, day)
         out = {"day": ds, "feed": feed,
-               "spy": [[ix.tz_convert(NY).isoformat(), float(r.open), float(r.high), float(r.low), float(r.close), float(getattr(r, "volume", 0) or 0)] for ix, r in g.iterrows()],
+               "sym": SYM, "spy": [[ix.tz_convert(NY).isoformat(), float(r.open), float(r.high), float(r.low), float(r.close), float(getattr(r, "volume", 0) or 0)] for ix, r in g.iterrows()],
                "opt": {s: [[i, float(v["open"][i]), float(v["high"][i]), float(v["low"][i]), float(v["close"][i])] for i in range(390) if v["close"][i] > 0] for s, v in opt.items()}}
         with open(f"{OUT}/bars_{ds}.json", "w") as f:
             json.dump(out, f)
-        print(f"{ds}: SPY {len(out['spy'])} bars, {len(out['opt'])} contracts, strikes {lo}-{hi}", flush=True)
+        print(f"{ds}: {SYM} {len(out['spy'])} bars, {len(out['opt'])} contracts, strikes {lo}-{hi}", flush=True)
 
 
 if __name__ == "__main__":
