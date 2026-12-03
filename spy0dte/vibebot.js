@@ -30,6 +30,7 @@ const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
 const RATCHET_ARM_PCT = 10; // ratchet shadow (log-only): arms once the polled bid is this % over the fill
+const WEAK_SETUPS = new Set(["arrow_call_stall", "q_arrow_put_fg_dot", "dot_put_strong", "call_pane_trend"]); // the strongest setups: weakness exits logged (see shadowTick)
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
 const DISABLED = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
@@ -177,7 +178,7 @@ async function main() {
     p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
     log("order_tp", { sym: p.m.sym, qty: p.q, limit: p.tpPx });
-    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0 });
+    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0, extra: WEAK_SETUPS.has(p.s.id) ? { trail: { best: -1e9 }, red: {} } : null });
   }
 
   // RATCHET SHADOW (Dec 3, log-only, no orders): what "at +10% lock the stop at +10%, then raise it 5% for every 5% gained" would
@@ -185,20 +186,48 @@ async function main() {
   // stays un-armed, as it would live). Nov 3 - Dec 2 on 1-min bars: +10.5% per trade vs +6.6% selling at +10%, same losers,
   // but 49 of 120 winners only touched +10% briefly. One row per trade in ratchet_log.csv; the daily review grades it.
   const shadows = [];
-  const shadowsActive = () => shadows.some((x) => !x.done);
+  // WEAKNESS EXITS (Dec 3, user: "sell the instant you see weakness ... just on the strongest setups"), log-only, on WEAK_SETUPS:
+  //   trail: once the polled bid is +10%, sell at the bid when it falls 5 points under the best bid seen (never under +10%)
+  //   red:   once the polled bid is +10%, sell at the bid when a 1-min bar of the contract closes red (the first full bar after arming)
+  const allDone = (x) => x.done && (!x.extra || (x.extra.trail.done && x.extra.red.done));
+  const shadowsActive = () => shadows.some((x) => !allDone(x));
+  const lastBar = (sym) => { const b = optCache[sym] || []; return b.length ? b[b.length - 1] : null; };
+  const fin = (v, g, why, mins) => { v.done = true; v.pct = +g.toFixed(1); v.why = why; v.mins = Math.round(mins); };
   async function shadowTick(tod) {
     for (const x of shadows) {
-      if (x.done) continue;
+      if (allDone(x)) continue;
       try {
         const q = await quote(x.sym).catch(() => null);
         if (!q || !(q.bid > 0)) continue;
         const g = (q.bid / x.fill - 1) * 100;
-        x.best = Math.max(x.best, g);
-        if (!x.armed && g >= RATCHET_ARM_PCT) { x.armed = true; x.armedAt = Date.now(); }
-        if (x.armed) x.stop = Math.max(x.stop, x.fill * (1 + (5 * Math.floor(g / 5)) / 100));
-        const mins = (Date.now() - x.at) / 60000;
-        const why = q.bid <= x.stop ? (x.armed ? "ratchet stop" : "stop -25%") : mins >= 60 ? "60 min" : tod >= HARD_CLOSE ? "3:25 PM close" : null;
-        if (why) { x.done = true; x.pct = +g.toFixed(1); x.why = why; x.mins = Math.round(mins); log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, shadow_pct: x.pct, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why, mins: x.mins }); }
+        const mins = (Date.now() - x.at) / 60000, timeUp = mins >= 60 ? "60 min" : tod >= HARD_CLOSE ? "3:25 PM close" : null;
+        if (!x.done) {
+          x.best = Math.max(x.best, g);
+          if (!x.armed && g >= RATCHET_ARM_PCT) { x.armed = true; x.armedAt = Date.now(); }
+          if (x.armed) x.stop = Math.max(x.stop, x.fill * (1 + (5 * Math.floor(g / 5)) / 100));
+          const why = q.bid <= x.stop ? (x.armed ? "ratchet stop" : "stop -25%") : timeUp;
+          if (why) { x.done = true; x.pct = +g.toFixed(1); x.why = why; x.mins = Math.round(mins); log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, shadow_pct: x.pct, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why, mins: x.mins }); }
+        }
+        if (x.extra) {
+          const T = x.extra.trail, R = x.extra.red;
+          if (!T.done) {
+            T.best = Math.max(T.best, g);
+            if (!T.armed && g >= RATCHET_ARM_PCT) T.armed = true;
+            const st = T.armed ? Math.max(RATCHET_ARM_PCT, T.best - 5) : -25;
+            const why = g <= st ? (T.armed ? "trail 5 off the high" : "stop -25%") : timeUp;
+            if (why) fin(T, g, why, mins);
+          }
+          if (!R.done) {
+            const b = lastBar(x.sym);
+            if (!R.armed && g >= RATCHET_ARM_PCT) { R.armed = true; R.from = b ? b.timestamp : ""; }
+            let why = null;
+            if (!R.armed && g <= -25) why = "stop -25%";
+            else if (R.armed && b && b.timestamp !== R.from && +b.close < +b.open) why = "first red 1-min bar";
+            why = why || timeUp;
+            if (why) fin(R, g, why, mins);
+          }
+          if (T.done && R.done && !x.extra.logged) { x.extra.logged = true; log("weakness_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, trail_pct: T.pct, trail_why: T.why, red_pct: R.pct, red_why: R.why }); }
+        }
       } catch (e) { log("ratchet_shadow_err", { sym: x.sym, err: String(e.message || e).slice(0, 120) }); }
     }
   }
@@ -356,7 +385,7 @@ async function main() {
           if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching"))) {
             const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
-            const fr = await fetchFresh([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms()], B);
+            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym)])], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
@@ -387,6 +416,7 @@ async function main() {
     if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching")) break;
     await sleep(LIVE && (core.open.length || rest || shadowsActive()) ? 2000 : 5000);
   }
+  for (const x of shadows) if (x.extra) for (const v of [x.extra.trail, x.extra.red]) if (!v.done) { v.done = true; v.why = "bot stopped"; v.pct = ""; }
   for (const x of shadows) if (!x.done) { x.done = true; x.why = "bot stopped"; x.pct = ""; log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why: x.why }); }
   if (core.open.length || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
   saveState(st);
@@ -462,9 +492,13 @@ function writeMarksLog(rows) {
 }
 function writeRatchetLog(day, shadows, st) {
   if (!shadows.length) return;
-  const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes"];
+  const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes", "trail_pct", "trail_why", "red_pct", "red_why"];
+  if (fs.existsSync(F)) { // columns added at the end (weakness exits, Dec 3): extend the header; older rows leave them blank
+    const txt = fs.readFileSync(F, "utf8"), nl = txt.indexOf("\n"), h = nl < 0 ? txt : txt.slice(0, nl), want = H.join(",");
+    if (h !== want && want.startsWith(h + ",")) fs.writeFileSync(F, want + (nl < 0 ? "\n" : txt.slice(nl)));
+  }
   const real = (x) => { const t = st.trades.find((r) => r.day === day && r.t === x.t && r.setup === x.setup); return t ? t.ret : ""; };
-  fs.appendFileSync(F, (fs.existsSync(F) ? "" : H.join(",") + "\n") + shadows.map((x) => [day, x.t, x.setup, x.sym, x.fill, real(x), x.pct, x.armed ? 1 : 0, +x.best.toFixed(1), x.why, x.mins ?? ""].join(",")).join("\n") + "\n");
+  fs.appendFileSync(F, (fs.existsSync(F) ? "" : H.join(",") + "\n") + shadows.map((x) => [day, x.t, x.setup, x.sym, x.fill, real(x), x.pct, x.armed ? 1 : 0, +x.best.toFixed(1), x.why, x.mins ?? "", ...(x.extra ? [x.extra.trail.pct, x.extra.trail.why, x.extra.red.pct, x.extra.red.why] : ["", "", "", ""])].join(",")).join("\n") + "\n");
 }
 function writeTrades(st) {
   const H = ["day", "time", "setup", "sym", "qty", "limit", "fill", "exit", "result_pct", "minutes_held", "exit_reason", "pnl", "balance", "live", "spread_entry", "spread_exit"];
