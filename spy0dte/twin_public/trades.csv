@@ -4,3 +4,4 @@ day,mark_time,mark,side,contract,qty,entry,return_pct,pnl,balance,exits,dry_run
 2026-11-30,9:52,D,P,SPY261130P00731000,4,2.15,4.2,36,1079,"2@2.36 +10% half; 2@2.14 breakeven stop",yes
 2026-11-30,12:39,D,C,SPY261130C00733000,10,1.06,3.3,35,1114,"5@1.16 +10% half; 5@1.05 breakeven stop",yes
 2026-12-01,11:23,D,C,SPY261201C00739000,12,0.88,2.8,30,1144,"6@0.96 +10% half; 6@0.87 breakeven stop",yes
+2026-12-03,12:00,P:SPY,C,SPY261203C00740000,11,0.95,19.1,202,1346,"5@1.04 +10% half; 6@1.23 runner: minute 15",yes
