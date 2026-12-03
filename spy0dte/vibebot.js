@@ -25,6 +25,7 @@ const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
+const RATCHET_ARM_PCT = 10; // ratchet shadow (log-only): arms once the polled bid is this % over the fill
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
 const { DISABLED } = require("./vibe/settings"); // setups switched off (dot_put_stall), shared with the daily review
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
@@ -172,6 +173,30 @@ async function main() {
     p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
     log("order_tp", { sym: p.m.sym, qty: p.q, limit: p.tpPx });
+    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0 });
+  }
+
+  // RATCHET SHADOW (Dec 3, log-only, no orders): what "at +10% lock the stop at +10%, then raise it 5% for every 5% gained" would
+  // have done on each live trade, judged ONLY on the bid quotes this bot actually polls (so a brief +10% touch it doesn't see
+  // stays un-armed, as it would live). Nov 3 - Dec 2 on 1-min bars: +10.5% per trade vs +6.6% selling at +10%, same losers,
+  // but 49 of 120 winners only touched +10% briefly. One row per trade in ratchet_log.csv; the daily review grades it.
+  const shadows = [];
+  const shadowsActive = () => shadows.some((x) => !x.done);
+  async function shadowTick(tod) {
+    for (const x of shadows) {
+      if (x.done) continue;
+      try {
+        const q = await quote(x.sym).catch(() => null);
+        if (!q || !(q.bid > 0)) continue;
+        const g = (q.bid / x.fill - 1) * 100;
+        x.best = Math.max(x.best, g);
+        if (!x.armed && g >= RATCHET_ARM_PCT) { x.armed = true; x.armedAt = Date.now(); }
+        if (x.armed) x.stop = Math.max(x.stop, x.fill * (1 + (5 * Math.floor(g / 5)) / 100));
+        const mins = (Date.now() - x.at) / 60000;
+        const why = q.bid <= x.stop ? (x.armed ? "ratchet stop" : "stop -25%") : mins >= 60 ? "60 min" : tod >= HARD_CLOSE ? "3:25 PM close" : null;
+        if (why) { x.done = true; x.pct = +g.toFixed(1); x.why = why; x.mins = Math.round(mins); log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, shadow_pct: x.pct, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why, mins: x.mins }); }
+      } catch (e) { log("ratchet_shadow_err", { sym: x.sym, err: String(e.message || e).slice(0, 120) }); }
+    }
   }
 
   async function liveEnter(a) {
@@ -186,7 +211,7 @@ async function main() {
     // took 77 entries with 15 losers vs 66 with 6 at the rule's price, because it pays up for contracts that would have pulled back.
     // ask_vs_rule_pct is logged on every buy (where the market sat vs the rule's price when the order went in) to grade entries live.
     const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
-    // FALLING-PRICE SKIP (proposed Dec 2, live only once merged): a green-close / dip-then-green signal whose ask is already 10%+ under the rule's
+    // FALLING-PRICE SKIP (Dec 3, user approved): a green-close / dip-then-green signal whose ask is already 10%+ under the rule's
     // price when the order goes in is failing. Nov 3 - Dec 2 (price 1 min after the rule's close): those signals won 4 of 8, under
     // the ~71% a +10/-25 exit needs. Skipping them: 58 entries, 2 lost, +509% vs 66, 6 lost, +447% (early half even, late half better).
     if ((type === "first_green_close" || type === "dip_then_green") && q && q.ask > 0 && q.ask <= limit * (1 - FALLING_SKIP_PCT / 100)) {
@@ -345,6 +370,7 @@ async function main() {
           saveState(st);
         }
       } else if (LIVE && (core.open.length || rest)) { await checkRest(); await checkPos(t.min - 570); }
+      if (LIVE && shadowsActive()) await shadowTick(et().min - 570);
     } catch (e) {
       error = String((e && e.stack) || e);
       log("ERROR", { err: error.slice(0, 600) });
@@ -355,13 +381,15 @@ async function main() {
     }
     const tod = et().min - 570;
     if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching")) break;
-    await sleep(LIVE && (core.open.length || rest) ? 2000 : 5000);
+    await sleep(LIVE && (core.open.length || rest || shadowsActive()) ? 2000 : 5000);
   }
+  for (const x of shadows) if (!x.done) { x.done = true; x.why = "bot stopped"; x.pct = ""; log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why: x.why }); }
   if (core.open.length || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
   saveState(st);
   const dayRows = [...rows.values()];
   writeMarksLog(dayRows);
   writeTrades(st);
+  writeRatchetLog(day, shadows, st);
   writeSummary({ day, live: LIVE, st, events, rows: dayRows, error, sawToday });
 
   // after 3:00 PM: no new marks; finish the open trade / watches on their contracts' bars
@@ -427,6 +455,12 @@ function writeMarksLog(rows) {
   }
   const head = !fs.existsSync(F) ? MARK_COLS.join(",") + "\n" : "";
   fs.appendFileSync(F, head + rows.map((r) => { const o = flat(r); return MARK_COLS.map((k) => csvq(o[k])).join(","); }).join("\n") + (rows.length ? "\n" : ""));
+}
+function writeRatchetLog(day, shadows, st) {
+  if (!shadows.length) return;
+  const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes"];
+  const real = (x) => { const t = st.trades.find((r) => r.day === day && r.t === x.t && r.setup === x.setup); return t ? t.ret : ""; };
+  fs.appendFileSync(F, (fs.existsSync(F) ? "" : H.join(",") + "\n") + shadows.map((x) => [day, x.t, x.setup, x.sym, x.fill, real(x), x.pct, x.armed ? 1 : 0, +x.best.toFixed(1), x.why, x.mins ?? ""].join(",")).join("\n") + "\n");
 }
 function writeTrades(st) {
   const H = ["day", "time", "setup", "sym", "qty", "limit", "fill", "exit", "result_pct", "minutes_held", "exit_reason", "pnl", "balance", "live", "spread_entry", "spread_exit"];
