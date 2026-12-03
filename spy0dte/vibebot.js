@@ -25,7 +25,6 @@ const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
-const CHASE_MAX_PCT = 20; // green-close entries bid the live ask, at most this % over the rule's price (see liveEnter)
 const { DISABLED } = require("./vibe/settings"); // setups switched off (dot_put_stall), shared with the daily review
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
@@ -182,18 +181,14 @@ async function main() {
       if (f > 0) { core.entryFailed("the resting bid filled first", p); const rp = core.takeLive(was.w, +o.averagePrice, f, was.w.m.P.h.length); Object.assign(metaOf(rp), { limit: was.limit }); await placeTP(rp); return; }
     }
     const q = await quote(m.sym).catch(() => null);
-    const rulePx = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
-    // CHASE (Dec 2, user approved): a green-close entry is only known once that 1-min bar is in, ~1 min after it closed. By then the
-    // contract has often run: Dec 1-2 every arrow entry sat 13-18% under the ask and never filled (all 3 went on to +10%).
-    // So bid the live ask, up to CHASE_MAX_PCT over the rule's price. Nov 3-30 replay: live-as-it-was fills 65 of 80 such signals
-    // (the 15 misses were all winners); chasing to the ask capped +20% fills 77, 71 won. The +10% sell is set from the real fill.
-    const chase = type === "first_green_close" || type === "dip_then_green";
-    const cap = r2(rulePx * (1 + CHASE_MAX_PCT / 100));
-    const limit = chase && q && q.ask > rulePx ? r2(Math.min(q.ask, cap)) : rulePx;
+    // Limit stays at the rule's price (+$0.01). Chasing to the ask was tested and dropped (Dec 2): on Nov 3 - Dec 2 bidding the ask
+    // took 77 entries with 15 losers vs 66 with 6 at the rule's price, because it pays up for contracts that would have pulled back.
+    // ask_vs_rule_pct is logged on every buy (where the market sat vs the rule's price when the order went in) to grade entries live.
+    const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
     const { qty, bp } = await sizeFor(a.q, limit);
     if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
     const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
-    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, rule_px: rulePx, chased: limit > rulePx ? `+${(((limit / rulePx) - 1) * 100).toFixed(1)}%${limit === cap && q.ask > cap ? " (capped)" : ""}` : undefined, entry: type, quote: q });
+    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / limit) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
     const o = await waitFill(id, 40000, () => checkPos(et().min - 570, p)), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
     if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s", p); }
     core.confirmEntry(+o.averagePrice, f, p);
@@ -420,7 +415,7 @@ function writeMarksLog(rows) {
     const txt = fs.readFileSync(F, "utf8"), nl = txt.indexOf("\n"), h = nl < 0 ? txt : txt.slice(0, nl), want = MARK_COLS.join(",");
     if (h !== want && want.startsWith(h + ",")) fs.writeFileSync(F, want + (nl < 0 ? "\n" : txt.slice(nl)));
   }
-  const head =!fs.existsSync(F) ? MARK_COLS.join(",") + "\n" : "";
+  const head = !fs.existsSync(F) ? MARK_COLS.join(",") + "\n" : "";
   fs.appendFileSync(F, head + rows.map((r) => { const o = flat(r); return MARK_COLS.map((k) => csvq(o[k])).join(","); }).join("\n") + (rows.length ? "\n" : ""));
 }
 function writeTrades(st) {

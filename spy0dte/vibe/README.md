@@ -9,7 +9,7 @@ Replaces the Fade + Trend + Swing live bot (`spy0dte_fade.yml`, now dry run only
 - SPY 0DTE, 1 strike out of the money. Entries 9:45 AM – 1:00 PM New York.
 - One trade at a time. The first setup to fire wins; same minute → the rulebook's `priority` order.
 - 50% of the account per trade, whole contracts, never more than Robinhood's buying power, capped by `VIBE_MAX_CONTRACTS`.
-- Green-close entries (`first_green_close`, `dip_then_green`) bid the live ask, at most 20% over the rule's price (`CHASE_MAX_PCT` in `../vibebot.js`): the signal is only known ~1 min after its bar closes, and by then the contract has often run. On Nov 3-30 the old limit (rule price + $0.01) would have missed 15 of 80 such entries, all winners; the chase fills 77, 71 won.
+- Green-close entries (`first_green_close`, `dip_then_green`) bid the rule's price + $0.01 for 40 s and never chase. Bidding the ask instead was tested on Nov 3 - Dec 2: 77 entries with 15 losers vs 66 with 6, because it pays up for contracts that would have pulled back. Every buy logs `ask_vs_rule_pct`.
 - All out at +10% (resting limit sell placed right after the fill). Stop −25% (bar low, then a marketable sell). 60 min max. Nothing held past 3:25 (the 3:30 safety close stays on).
 - Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day (`lock_gains`).
 
