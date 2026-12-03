@@ -15,7 +15,7 @@ const OTHER = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe";
 const { DISABLED, SHADOW = [] } = OTHER ? { DISABLED: {}, SHADOW: [] } : require("./settings");
 const CVF = require("../cleanvf");
 const { osi } = require("../marks");
-const { geometryReport } = require("./geometry");
+const { geometryReport, makeMeasurer } = require("./geometry");
 const { exitReport } = require("./exits");
 const { accountReport } = require("./exit_accounts");
 
@@ -164,6 +164,7 @@ function main() {
   for (const l of live) if (!mk.has(key(l))) L.push(`- ${l.t} ${l.setup}: **live only** ${sgn(l.ret)}% @ ${l.fill} (${l.why}): the rules on the saved bars didn't take it`);
   L.push(...markTiming({ rows, marks: M.marks, day }));
   L.push(...trackedVariables({ M, rb, days, day, rows }));
+  try { L.push(...edgeResearch({ M, files: upto, day, dayTempo })); } catch (e) { L.push("", `_Edge research failed: ${String(e.message).slice(0, 120)}_`); }
   L.push(...compounding({ st, M, days, day }));
   L.push(...seasons({ setups, rec, days, day, marks, dayTempo, dayRet }));
   L.push("", "### Setups on their own (every signal, all saved days)");
@@ -442,6 +443,47 @@ function trackedVariables({ M, rb, days, day, rows }) {
   } else out.push("- Ratchet live shadow: no rows yet (logged from Dec 3).");
   out.push("_Cells: won/trades · sum of each trade's %. Slow = SPY's 1-min bars under 0.8x the 5 days before. Late marks and strike mismatches: Mark timing above._");
   return out;
+}
+
+// EDGE RESEARCH (Dec 3, user: "there's something to this, have to find the edge"), log-only. Every entry (one per minute and side,
+// 10:01 AM - 3:00 PM), scored as if bought at the signal: big winner = +75% before -50% within the hour, big loser = -50% first.
+//  1. Stable score: the 6 things that tilted toward big winners on SPY AND QQQ in BOTH halves of Nov 3 - Dec 2 (later in the day,
+//     a wick your way, a high Vix Fix peak your side, small candle bodies, pane arrows, puts). 1 point each, cutoffs = thirds of the
+//     days before today. Walk-forward on Nov: the top fifth roughly doubled the average trade going forward, not backward: a tilt, watch it.
+//  2. Early cut: the same trades with "sell if it's down 20% in the first 5 minutes" (63% of those ended as big losers).
+//  3. Day condition: tempo, range and trend vs how entries did, so setups can be judged by market condition.
+function edgeResearch({ M, files, day, dayTempo }) {
+  const feat = makeMeasurer(files), since = "2026-12-03";
+  const E = [], seen = new Set();
+  for (const m of M.marks) {
+    const k = m.d + m.t + m.s; if (seen.has(k) || !(m.e > 0) || m.tod < 31 || m.tod >= 330 || !m.P || m.P.h.length < 5) continue; seen.add(k);
+    let f = null; try { f = feat(m); } catch { f = null; } if (!f) continue;
+    const n = Math.min(60, m.P.h.length), H = m.P.h.slice(0, n).map((v) => v / 10), Lo = m.P.l.slice(0, n).map((v) => v / 10), C = m.P.c.slice(0, n).map((v) => v / 10);
+    let out = "none"; for (let j = 0; j < n; j++) { if (Lo[j] <= -50) { out = "BL"; break; } if (H[j] >= 75) { out = "BW"; break; } }
+    E.push({ d: m.d, f, pane: m.k === "P", put: m.s === "P", out, H, Lo, C });
+  }
+  if (!E.length) return [];
+  const prior = E.filter((e) => e.d < day), base = prior.length > 200 ? prior : E;
+  const third = (k) => { const v = base.map((e) => e.f[k]).filter((x) => x != null).sort((a, b) => a - b); return [v[Math.floor(v.length / 3)], v[Math.floor((2 * v.length) / 3)]]; };
+  const cut = { min_of_day: third("min_of_day"), spy_wick_your: third("spy_wick_your"), vf_peak: third("vf_peak"), spy_body_ratio: third("spy_body_ratio") };
+  for (const e of E) e.score = (e.f.min_of_day >= cut.min_of_day[1]) + (e.f.spy_wick_your >= cut.spy_wick_your[1]) + (e.f.vf_peak >= cut.vf_peak[1]) + (e.f.spy_body_ratio <= cut.spy_body_ratio[0]) + e.pane + e.put;
+  const run = (e, early) => { let best = -1e9, stop = -50; for (let j = 0; j < e.H.length; j++) { if (early && j < 5 && e.Lo[j] <= -20) return -20; if (e.Lo[j] <= stop) return stop; best = Math.max(best, e.H[j]); if (e.H[j] >= 150) return 150; if (best >= 50) stop = Math.max(stop, best - 20); } return Math.max(-50, e.C[e.C.length - 1] ?? 0); };
+  const pc = (g, o) => (g.length ? Math.round((g.filter((e) => e.out === o).length / g.length) * 100) : 0);
+  const cell = (g) => (g.length ? `${pc(g, "BW")}% / ${pc(g, "BL")}% (${g.length})` : "–");
+  const tr = (g, early) => { if (!g.length) return "–"; const r = g.map((e) => run(e, early)); return `won ${Math.round((r.filter((v) => v > 0).length / r.length) * 100)}% · ${sgn(r.reduce((a, b) => a + b, 0) / r.length)}%`; };
+  const sets = [["every entry", (e) => true], ["stable score 4+", (e) => e.score >= 4], ["stable score 0-1", (e) => e.score <= 1]];
+  const W = (g) => [g, g.filter((e) => e.d >= since), g.filter((e) => e.d === day)];
+  const L = ["", "### Edge research (log-only): big winners vs big losers", "Every entry 10:01-3:00 as if bought at the signal. Big winner = +75% before -50% within the hour; big loser = -50% first.", "", "| entries | all days: big win / big loss | since Dec 3 | today |", "|---|---|---|---|"];
+  for (const [n, f] of sets) L.push(`| ${n} | ${W(E.filter(f)).map(cell).join(" | ")} |`);
+  L.push("", "| traded: +150 / -50, trail 20 after +50 | all days | since Dec 3 | today |", "|---|---|---|---|");
+  for (const [n, f] of sets.slice(0, 2)) for (const early of [false, true]) L.push(`| ${n}${early ? " · cut if down 20% in the first 5 min" : ""} | ${W(E.filter(f)).map((g) => tr(g, early)).join(" | ")} |`);
+  // day condition
+  const dayRow = (d) => { const f = files.find((x) => x.day === d); if (!f) return null; const B = JSON.parse(fs.readFileSync(f.file, "utf8")), o = +B.spy[0][1], c = +B.spy[B.spy.length - 1][4]; let hi = -1e9, lo = 1e9; for (const r of B.spy) { hi = Math.max(hi, +r[2]); lo = Math.min(lo, +r[3]); } const rng = ((hi - lo) / o) * 100, trend = Math.abs(c - o) / (hi - lo); return { d, tempo: dayTempo[d], rng, kind: trend > 0.5 ? (c > o ? "trend up" : "trend down") : "chop", g: E.filter((e) => e.d === d), t: M.trades.filter((t) => t.day === d) }; };
+  const dd = [...new Set(E.map((e) => e.d))].sort().slice(-10).map(dayRow).filter(Boolean);
+  L.push("", "| day | tempo | range | day type | entries: big win / big loss | the rules (+10/-25) |", "|---|---|---|---|---|---|");
+  for (const r of dd) L.push(`| ${r.d.slice(5)} | ${r.tempo != null ? r.tempo.toFixed(2) + "x" : "–"} | ${r.rng.toFixed(2)}% | ${r.kind} | ${cell(r.g)} | ${r.t.length ? `${r.t.filter((t) => t.ret > 0).length}/${r.t.length}` : "–"} |`);
+  L.push("_Stable score: 1 point each for later in the day, a wick your way, a high Vix Fix peak your side, small candle bodies (each vs the top or bottom third of earlier days), a pane arrow, a put. Day type: trend if the open-to-close move is over half the day's range._");
+  return L;
 }
 
 function readCsv(f) {
