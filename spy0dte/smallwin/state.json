@@ -1,5 +1,5 @@
 {
- "balance": 1167,
+ "balance": 1248,
  "trades": [
   {
    "day": "2026-11-30",
@@ -250,6 +250,56 @@
     "optFearFalling": true
    },
    "confirm": "none"
+  },
+  {
+   "day": "2026-12-03",
+   "mark": {
+    "t": "11:11",
+    "k": "S",
+    "src": "swing",
+    "s": "P",
+    "tod": 101,
+    "tw": 0,
+    "ag": 1,
+    "px": 738.93
+   },
+   "sym": "SPY261203P00741000",
+   "qty": 2,
+   "entry": 2.88,
+   "ret": 14,
+   "pnl": 81,
+   "balance": 1248,
+   "exits": "1@3.10 +8% most; 1@3.49 runner ratchet",
+   "dry": true,
+   "setup": "swing",
+   "boosters": "none",
+   "read": {
+    "swing": 3.98,
+    "move20": -3.35,
+    "peak": 100,
+    "peakAgo": 5,
+    "sideNow": 87.2,
+    "oppNow": 20.4,
+    "stall": 5,
+    "panes": "call greed 100->77.1, put fear 100->94.1",
+    "trendLine": "against",
+    "col": 2,
+    "shading": "your way",
+    "ttm": 3.8,
+    "ttmTurning": true,
+    "spy": 738.93,
+    "ext": 739.56,
+    "waited": 0,
+    "vixGreed": 35.8,
+    "vixFear": 79.2
+   },
+   "optRead": {
+    "optFear": 94.1,
+    "optGreed": 18.9,
+    "optGreedRising": false,
+    "optFearFalling": true
+   },
+   "confirm": "none"
   }
  ],
  "last10": [
@@ -257,17 +307,18 @@
   0,
   0,
   0,
+  0,
   0
  ],
- "day": "2026-12-02",
+ "day": "2026-12-03",
  "halt": null,
  "reviewHold": null,
- "dayStart": 1115,
+ "dayStart": 1167,
  "dayBest": 0,
- "lastRunDay": "2026-12-02",
- "swDay": "2026-12-02",
- "dayLosses": 1,
- "dayTrades": 3,
- "lastClose": 740.64,
- "lastCloseDay": "2026-12-02"
+ "lastRunDay": "2026-12-03",
+ "swDay": "2026-12-03",
+ "dayLosses": 0,
+ "dayTrades": 1,
+ "lastClose": 738.37,
+ "lastCloseDay": "2026-12-03"
 }

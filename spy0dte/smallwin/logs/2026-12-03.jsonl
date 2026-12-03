@@ -1,0 +1,46 @@
+{"at":"10:54:44","event":"start","strategy":"swrev (small-win Vix Fix)","mode":"DRY RUN (no orders, ever)","prices":"public","balance":1167}
+{"at":"10:54:44","event":"expiry","dte":0,"exp":"2026-12-03","shadow_1dte":"2026-12-04"}
+{"at":"10:54:44","event":"prev_close","prevClose":740.64}
+{"at":"10:54:44","event":"watching","until":"3:10 PM (entries until 1:00)"}
+{"at":"10:54:50","event":"vix1d","ok":false,"note":"no VIX1D from Public; the vix1d_div booster is off today","err":"GET /userapigateway/historicdata/INDEX/VIX1D/DAY/ONE_MINUTE -> HTTP 400 {\"message\": \"Unsupported symbol\"}"}
+{"at":"10:54:50","event":"weak_open","weakOpen":false,"prevClose":740.64}
+{"at":"10:16","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"10:16","flag":"smart 3/4 (range+vwap+not expanding)","real_bot":"no","spy":[79.4,39.9],"call":[74.4,34.9],"put":[45.3,75.6],"vix":[25.5,93.2]}
+{"at":"10:18","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"10:18","flag":"strong trend, 1 ITM, white dot, both charts yes","real_bot":"no","spy":[50.3,63.3],"call":[55,57.3],"put":[68.3,47.1],"vix":[29.8,71.2]}
+{"at":"11:07","event":"shadow_fire","avenue":"Lined up + ran hard","side":"P","known_at":"11:07","flag":"not stalled","real_bot":"no","spy":[17.7,87.9],"call":[5.6,83.5],"put":[91.6,6.3],"vix":[93.7,10.5]}
+{"at":"11:07","event":"shadow_fire","avenue":"Lined up + stretched (Clean VF)","side":"P","known_at":"11:07","flag":"SPY Clean VF stretched (2.07x)","real_bot":"no","spy":[17.7,87.9],"call":[5.6,83.5],"put":[91.6,6.3],"vix":[93.7,10.5]}
+{"at":"11:12:09","event":"lead_shadow","bar":"11:11","side":"P","setup":"maxed","read":{"peak":100,"peakAgo":5,"hover":12,"oppAtPeak":7.5,"sideNow":87.2,"oppNow":20.4,"ran15":2.44,"swing":3.98,"stall":5,"panes":"put fear 94.9->94.1, call greed 85.6->77.1","trendLine":"against","col":2,"shading":"your way","ttm":3.8,"spy":738.93,"ext":739.56,"entry":"option panes led"}}
+{"at":"11:12:09","event":"setups","bar":"11:11","setups":["swing P [no booster]"]}
+{"at":"11:12:09","event":"strike_pick","mark":{"t":"11:11","s":"P"},"budget":584,"picked":"SPY261203P00741000","tried":["P00742000 $3.66","P00741000 $2.88"]}
+{"at":"11:12:09","event":"setup_read","mark":{"t":"11:11","s":"P"},"setup":"swing","boosters":[],"read":{"swing":3.98,"move20":-3.35,"peak":100,"peakAgo":5,"sideNow":87.2,"oppNow":20.4,"stall":5,"panes":"call greed 100->77.1, put fear 100->94.1","trendLine":"against","col":2,"shading":"your way","ttm":3.8,"ttmTurning":true,"spy":738.93,"ext":739.56,"waited":0,"vixGreed":35.8,"vixFear":79.2},"optRead":{"optFear":94.1,"optGreed":18.9,"optGreedRising":false,"optFearFalling":true}}
+{"at":"11:12:09","event":"order_buy_DRY","mark":{"t":"11:11","k":"S","src":"swing","s":"P","tod":101,"tw":0,"ag":1,"px":738.93},"sym":"SPY261203P00741000","qty":2,"limit":2.88,"ref":2.885,"bid":2.87,"ask":2.9,"budget":584,"trend":"swing half port (no booster)"}
+{"at":"11:13:12","event":"entry_fill_DRY","sym":"SPY261203P00741000","qty":2,"price":2.88,"stop":2.3}
+{"at":"11:13:12","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":2,"stop":2.3}
+{"at":"11:14:10","event":"exit_DRY","sym":"SPY261203P00741000","qty":1,"px":3.11,"why":"+8% most"}
+{"at":"11:14:10","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":1,"stop":2.88}
+{"at":"11:14:10","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":1,"stop":3.19}
+{"at":"11:15:08","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":1,"stop":3.24}
+{"at":"11:16:11","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":1,"stop":3.31}
+{"at":"11:19:10","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":1,"stop":3.33}
+{"at":"11:20:08","event":"order_stop_DRY","sym":"SPY261203P00741000","qty":1,"stop":3.69}
+{"at":"11:21:11","event":"exit_DRY","sym":"SPY261203P00741000","qty":1,"px":3.5,"why":"runner ratchet"}
+{"at":"11:21:11","event":"trade","day":"2026-12-03","mark":{"t":"11:11","k":"S","src":"swing","s":"P","tod":101,"tw":0,"ag":1,"px":738.93},"sym":"SPY261203P00741000","qty":2,"entry":2.88,"ret":14,"pnl":81,"balance":1248,"exits":"1@3.10 +8% most; 1@3.49 runner ratchet","dry":true}
+{"at":"11:22","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:22","flag":"strong trend, 1 ITM, call pane arrow, both charts yes","real_bot":"no","spy":[32.8,34.4],"call":[40.4,26.7],"put":[45.1,20.9],"vix":[27.9,40]}
+{"at":"11:34","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:34","flag":"weak trend, 3 ITM half port, call pane arrow, both charts no","real_bot":"no","spy":[28.6,32.1],"call":[36.5,21.8],"put":[46.4,29.5],"vix":[18.2,30.9]}
+{"at":"11:37","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:37","flag":"weak trend, 3 ITM half port, call pane arrow, both charts yes","real_bot":"no","spy":[18.9,34.6],"call":[27.4,23.3],"put":[48.3,13.4],"vix":[23.6,24.3]}
+{"at":"11:43","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:43","flag":"strong trend, 1 ITM, call pane arrow, both charts yes","real_bot":"no","spy":[10.3,20.7],"call":[11.1,14.4],"put":[26.9,12.8],"vix":[24.8,6.7]}
+{"at":"11:30","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:30","flag":"strong trend, 1 ITM, call pane arrow, both charts no","real_bot":"no","spy":[32.9,38.8],"call":[43.8,26.3],"put":[51.6,30.9],"vix":[26.8,30.9]}
+{"at":"11:50","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:50","flag":"strong trend, 1 ITM, call pane arrow, both charts no","real_bot":"no","spy":[7.6,27.2],"call":[15.4,17.2],"put":[41.4,6.8],"vix":[31.3,15.6]}
+{"at":"11:55","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"11:55","flag":"strong trend, 1 ITM, call pane arrow, both charts yes","real_bot":"no","spy":[18.4,20.4],"call":[27.2,11.8],"put":[37.2,15],"vix":[21.6,22.2]}
+{"at":"12:00","event":"shadow_fire","avenue":"Trend your way (Option 2)","side":"C","known_at":"12:00","flag":"strong trend, 1 ITM, SPY pane arrow, both charts yes","real_bot":"no","spy":[31.3,25.8],"call":[40.2,1.6],"put":[21.1,25.1],"vix":[20.2,15.6]}
+{"at":"12:40","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"12:40","flag":"smart 4/4 (range+vwap+not expanding+wick)","real_bot":"no","spy":[39.4,38.8],"call":[39.7,25.7],"put":[45.8,20.2],"vix":[62.4,12.7]}
+{"at":"13:00:11","event":"lead_shadow","bar":"12:59","side":"P","setup":"swing","read":{"peak":100,"peakAgo":9,"hover":2,"oppAtPeak":18.3,"sideNow":34.9,"oppNow":89.4,"ran15":-0.38,"swing":1.17,"stall":9,"panes":"put fear 73.2->59.1, call greed 33.3->22.2","trendLine":"against","col":1,"shading":"your way","ttm":0.3,"spy":739.63,"ext":740.74,"entry":"option panes led"}}
+{"at":"1:01","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"1:01","flag":"smart 4/4 (range+vwap+not expanding+wick)","real_bot":"no","spy":[82.6,30.2],"call":[75.1,23.2],"put":[37.7,64.6],"vix":[10.5,83.3]}
+{"at":"1:04","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"1:04","flag":"smart 4/4 (range+vwap+not expanding+wick)","real_bot":"no","spy":[65.3,45.7],"call":[74.4,34.6],"put":[55,51.2],"vix":[48.9,22.2]}
+{"at":"1:21","event":"shadow_fire","avenue":"Swing Break","side":"C","known_at":"1:21","flag":"ran $1.42, SPY 87.9/22.5","real_bot":"no","spy":[87.9,22.5],"call":[84.2,0],"put":[0,81.7],"vix":[34.1,91.4]}
+{"at":"13:27:10","event":"lead_shadow","bar":"13:26","side":"C","setup":"swing","read":{"peak":100,"peakAgo":6,"hover":8,"oppAtPeak":5.4,"sideNow":54.8,"oppNow":60.6,"ran15":0.75,"swing":2.04,"stall":6,"panes":"call fear 83.3->72.4, put greed 51.7->38.5","trendLine":"chop","col":0,"shading":"your way","ttm":-2.1,"spy":738.9,"ext":737.83,"entry":"option panes led"}}
+{"at":"13:27:10","event":"setups","bar":"13:26","setups":["maxed C [cross+vix_pane]"]}
+{"at":"13:27:10","event":"mark_skip","mark":{"t":"1:26","k":"S","src":"maxed","s":"C","tod":236,"tw":0,"ag":1,"px":738.9},"why":"after the entry cutoff"}
+{"at":"1:17","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"1:17","flag":"smart 4/4 (range+vwap+not expanding+wick)","real_bot":"no","spy":[83.4,17.8],"call":[67.8,12],"put":[24.8,56.5],"vix":[28.8,100]}
+{"at":"13:33:09","event":"lead_shadow","bar":"13:32","side":"C","setup":"swing","read":{"peak":87.9,"peakAgo":11,"hover":2,"oppAtPeak":22.5,"sideNow":49.4,"oppNow":34.9,"ran15":0.85,"swing":1.62,"stall":12,"panes":"call fear 73.8->71.2, put greed 35.6->33.2","trendLine":"chop","col":0,"shading":"none","ttm":-0.9,"spy":738.54,"ext":737.83,"entry":"option panes led"}}
+{"at":"1:38","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"1:38","flag":"smart 4/4 (range+vwap+not expanding+wick)","real_bot":"no","spy":[51.9,28],"call":[55,6.9],"put":[37.3,49.7],"vix":[16,78.5]}
+{"at":"2:32","event":"shadow_fire","avenue":"Smart dots","side":"C","known_at":"2:32","flag":"smart 3/4 (range+vwap+wick)","real_bot":"no","spy":[66.4,22.2],"call":[52.5,20.2],"put":[11.2,51.9],"vix":[0,51]}

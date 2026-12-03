@@ -4,3 +4,4 @@ date,mark_tod,side,start_tod,end_tod,acct_pct,ret_pct,cvf_spy_flow2,cvf_against,
 2026-12-02,67,C,67,80,2,4.1,yes,no,no
 2026-12-02,104,P,104,109,4,8.5,no,yes,yes
 2026-12-02,187,P,187,188,-1.4,-3.4,no,no,yes
+2026-12-03,101,P,101,109,6.9,14,no,no,yes
