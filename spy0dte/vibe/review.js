@@ -193,8 +193,12 @@ function main() {
     L.push("", "### Log-only setups (never traded)");
     L.push("Promote with your OK after 85%+ won on 15+ new trades.");
     for (const sh of SHADOW) {
-      const s = { trigger: sh.trigger, window: rb.account.entry_window, exit: setups[0].exit, entry: { type: sh.entry } };
-      const r = marks.filter((m) => triggerOk(m, sh.trigger) && sh.require.every((a) => yes(m, a))).map((m) => ({ m, o: standalone(m, s) })).filter((x) => x.o);
+      // a candidate may list several triggers (one signal per minute and side when a dot and a pane arrow print together) and its own exit
+      const trigs = sh.triggers || [sh.trigger], once = new Set();
+      const s = { window: rb.account.entry_window, exit: sh.exit || setups[0].exit, entry: { type: sh.entry } };
+      const r = marks.filter((m) => trigs.some((t) => triggerOk(m, t)) && sh.require.every((a) => yes(m, a)))
+        .filter((m) => { const k = `${m.d}|${m.t}|${m.s}`; if (once.has(k)) return false; once.add(k); return true; })
+        .map((m) => ({ m, o: standalone(m, s) })).filter((x) => x.o);
       const nw = r.filter((x) => x.m.d >= sh.since), td = r.filter((x) => x.m.d === day);
       const W = (a) => a.filter((x) => x.o.v > 0).length;
       L.push(`- ${sh.name}: **new ${W(nw)}/${nw.length}**${nw.length >= 15 && W(nw) / nw.length >= 0.85 ? " ✅ ready to propose" : ""} · today ${td.length ? `${W(td)}/${td.length} (${td.map((x) => `${x.m.t} ${x.o.v > 0 ? "won" : (x.o.v * 100).toFixed(0) + "%"}`).join(", ")})` : "–"} · before ${sh.since}: ${W(r) - W(nw)}/${r.length - nw.length}`);
