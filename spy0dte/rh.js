@@ -9,7 +9,7 @@ const { execSync } = require("child_process");
 
 const MCP_URL = "https://agent.robinhood.com/mcp/trading";
 const TOKEN_URL = "https://api.robinhood.com/oauth2/token/";
-const TOKEN_FILE = path.join(__dirname, "rh_tokens.enc");
+const TOKEN_FILE = path.join(__dirname, process.env.RH_TOKEN_FILE || "rh_tokens.enc"); // the degen bot's own login: RH_TOKEN_FILE=rh_tokens_degen.enc
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- token store ----------
