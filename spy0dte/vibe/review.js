@@ -10,14 +10,16 @@ const fs = require("fs");
 const path = require("path");
 const { loadRulebook, standalone, yes, triggerOk } = require("./core");
 const { dayFiles, runReplay } = require("./replay");
-const { DISABLED, SHADOW = [] } = require("./settings");
+// VIBE_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): review the QQQ Public bot from its own folder and rulebook (no disabled or log-only setups).
+const OTHER = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe";
+const { DISABLED, SHADOW = [] } = OTHER ? { DISABLED: {}, SHADOW: [] } : require("./settings");
 const CVF = require("../cleanvf");
 const { osi } = require("../marks");
 const { geometryReport } = require("./geometry");
 const { exitReport } = require("./exits");
 const { accountReport } = require("./exit_accounts");
 
-const DIR = __dirname;
+const DIR = OTHER ? path.join(__dirname, "..", process.env.VIBE_DIR) : __dirname;
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
 const sgn = (x, d = 1) => (x >= 0 ? "+" : "") + x.toFixed(d);
@@ -35,7 +37,7 @@ const ENTRIES = ["at_mark", "bid_under", "first_green_close", "dip_then_green"];
 const trigName = (t) => (t.chart ? `${t.chart} pane ` : t.mark === "white dot" ? "white dot " : "arrow ") + t.side + "s";
 
 function main() {
-  const rb = loadRulebook();
+  const rb = loadRulebook(OTHER ? path.join(DIR, "rulebook.json") : undefined);
   const files = dayFiles();
   if (!files.length) throw new Error("no saved bars");
   const day = process.argv[2] || files[files.length - 1].day;
