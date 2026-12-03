@@ -15,6 +15,7 @@ module.exports = { DISABLED };
 // put-chart pane puts WITH the trend and no chart running against on the user's Clean VF, first green 1-min close.
 // cvf_ok = no chart (SPY, the 1-OTM call, the 1-OTM put) has Clean VF running against the trade (the old live bot's filter).
 const TREND_TRIGGERS = [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }, { mark: "pane arrow", side: "call" }, { mark: "pane arrow", side: "put" }];
+const BOUNCE_TRIGGERS = [{ mark: "pane arrow", side: "call" }];
 const SHADOW = [
   { id: "put_pane_trend_cvf", since: "2026-12-02", name: "Put-chart pane puts · trend line your way + Clean VF not against · first green close",
     trigger: { mark: "pane arrow", chart: "put", side: "put" }, require: ["trend_your_way", "cvf_ok"], entry: "first_green_close" },
@@ -31,5 +32,14 @@ const SHADOW = [
     triggers: TREND_TRIGGERS, require: ["trend_your_way", "shade_ok"], entry: "bid_under", exit: { stop_pct: 50, trim: { at_pct: 10 } } },
   { id: "trend_dots_dip", since: "2026-12-03", name: "White dots · trend line your way + background not against · dip then green · +10/-25",
     triggers: [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }], require: ["trend_your_way", "shade_ok"], entry: "dip_then_green" },
+  // Dec 3 (user: "yes"): bounce calls - the Dec 2 10:24-10:41 SPY calls ran 105%+ with ran hard + stalled + fear/greed 80+ but no
+  // Vix Fix reversal reading, so no setup took them. Pane arrows (any chart), calls. Nov 3 - Dec 2, one signal per minute:
+  // 5% bid +10/-25 52/59 (88%, +5.8%); +10/-50 56/59 (95%, +7.5%), 97% / 93% in the two halves, 17 days.
+  { id: "bounce_calls", since: "2026-12-03", name: "Bounce calls · pane arrows, ran hard + stalled + fear/greed 80+ (no Vix Fix needed) · 5% bid · +10/-25",
+    triggers: BOUNCE_TRIGGERS, require: ["ran_hard", "stalled", "fg80"], entry: "bid_under" },
+  { id: "bounce_calls_50", since: "2026-12-03", name: "Bounce calls · same · 5% bid · +10/-50 (wider stop)",
+    triggers: BOUNCE_TRIGGERS, require: ["ran_hard", "stalled", "fg80"], entry: "bid_under", exit: { stop_pct: 50, trim: { at_pct: 10 } } },
+  { id: "bounce_calls_shade", since: "2026-12-03", name: "Bounce calls · + background OK · first green close · +10/-50",
+    triggers: BOUNCE_TRIGGERS, require: ["ran_hard", "stalled", "fg80", "shade_ok"], entry: "first_green_close", exit: { stop_pct: 50, trim: { at_pct: 10 } } },
 ];
 module.exports.SHADOW = SHADOW;
