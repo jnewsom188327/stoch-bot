@@ -25,6 +25,7 @@ const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
+const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
 const { DISABLED } = require("./vibe/settings"); // setups switched off (dot_put_stall), shared with the daily review
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
@@ -185,6 +186,15 @@ async function main() {
     // took 77 entries with 15 losers vs 66 with 6 at the rule's price, because it pays up for contracts that would have pulled back.
     // ask_vs_rule_pct is logged on every buy (where the market sat vs the rule's price when the order went in) to grade entries live.
     const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
+    // FALLING-PRICE SKIP (proposed Dec 2, live only once merged): a green-close / dip-then-green signal whose ask is already 10%+ under the rule's
+    // price when the order goes in is failing. Nov 3 - Dec 2 (price 1 min after the rule's close): those signals won 4 of 8, under
+    // the ~71% a +10/-25 exit needs. Skipping them: 58 entries, 2 lost, +509% vs 66, 6 lost, +447% (early half even, late half better).
+    if ((type === "first_green_close" || type === "dip_then_green") && q && q.ask > 0 && q.ask <= limit * (1 - FALLING_SKIP_PCT / 100)) {
+      const why = `price already ${(((1 - q.ask / limit)) * 100).toFixed(0)}% under the rule's $${limit} (ask $${q.ask})`;
+      log("entry_skip", { setup: w.s.id, mark: m.t, sym: m.sym, why, quote: q });
+      const row = rows.get(m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
+      return core.entryFailed(why, p);
+    }
     const { qty, bp } = await sizeFor(a.q, limit);
     if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
     const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
