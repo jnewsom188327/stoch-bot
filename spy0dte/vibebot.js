@@ -19,7 +19,11 @@ const { VibeCore, loadRulebook } = require("./vibe/core");
 const { LiveDay } = require("./vibe/live");
 const X = require("./vibe/extras");
 
-const DIR = path.join(__dirname, "vibe");
+// QQQ on Public (Dec 3): VIBE_SYM=QQQ VIBE_BROKER=public VIBE_DIR=vibe_qqq runs the same bot on QQQ with orders to Public,
+// its own rulebook (<VIBE_DIR>/rulebook.json), state, logs and summaries. Defaults = the SPY Robinhood bot, unchanged.
+const SYM = (process.env.VIBE_SYM || "SPY").toUpperCase();
+const BROKER = (process.env.VIBE_BROKER || "robinhood").toLowerCase();
+const DIR = path.join(__dirname, process.env.VIBE_DIR || "vibe");
 const STATE = path.join(DIR, "state.json");
 const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
@@ -27,7 +31,7 @@ const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) ||
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
 const RATCHET_ARM_PCT = 10; // ratchet shadow (log-only): arms once the polled bid is this % over the fill
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
-const { DISABLED } = require("./vibe/settings"); // setups switched off (dot_put_stall), shared with the daily review
+const DISABLED = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
 const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
@@ -59,27 +63,27 @@ async function main() {
   if (MODE === "run" && st.lastRunDay === day && process.env.RESTART !== "yes") { console.log(`Already ran today (${day}); exiting.`); return; }
   if (MODE === "run" && !process.env.FORCE && (T0.min < 9 * 60 || T0.min > 11 * 60)) { console.log(`Not the 9:20 ET start (it is ${T0.hms} ET); exiting.`); return; }
   const LIVE = LIVE_SWITCH;
-  const rb = loadRulebook();
+  const rb = loadRulebook(fs.existsSync(path.join(DIR, "rulebook.json")) ? path.join(DIR, "rulebook.json") : undefined);
 
   const api = new PublicAPI(process.env.PUBLIC_API_SECRET, { accountId: process.env.PUBLIC_ACCOUNT_ID || "" });
   await api.auth();
   let broker = null;
   if (LIVE || MODE === "check") {
-    const { RobinhoodBroker } = require("./rh");
-    broker = new RobinhoodBroker({ accountNumber: process.env.RH_ACCOUNT || "", log });
+    if (BROKER === "public") { const { PublicBroker } = require("./public_broker"); broker = new PublicBroker(api); }
+    else { const { RobinhoodBroker } = require("./rh"); broker = new RobinhoodBroker({ accountNumber: process.env.RH_ACCOUNT || "", log }); }
     const info = await broker.setup();
-    log("robinhood", { account: "…" + info.account.slice(-4), type: info.type, optionLevel: info.optionLevel });
+    log(BROKER, { account: "…" + String(info.account).slice(-4), type: info.type, optionLevel: info.optionLevel });
   }
-  log("start", { bot: "vibe trader", rulebook: rb.version, mode: LIVE ? "LIVE (Robinhood)" : "DRY RUN (no orders)", maxContracts: MAX_C, maxOpen: MAX_OPEN, setupsOff: DISABLED, balance: st.balance });
+  log("start", { bot: "vibe trader", rulebook: rb.version, sym: SYM, mode: LIVE ? `LIVE (${BROKER === "public" ? "Public" : "Robinhood"})` : "DRY RUN (no orders)", maxContracts: MAX_C, maxOpen: MAX_OPEN, setupsOff: DISABLED, balance: st.balance });
 
   if (MODE === "check") {
     const bp = await broker.optionsBuyingPower();
     const pos = await broker.openOptionPositions(), ord = await broker.openOptionOrders();
     log("check_robinhood", { buyingPower: bp, openPositions: pos.length, openOrders: ord.length });
-    const spy = await api.bars("SPY", "EQUITY");
+    const spy = await api.bars(SYM, "EQUITY");
     log("check_spy_bars", { count: spy.length, last: spy.length ? spy[spy.length - 1].timestamp : null });
     if (spy.length) {
-      const px = +spy[spy.length - 1].close, d0 = spy[spy.length - 1].timestamp.slice(0, 10), sym = osi(d0, "C", Math.floor(px) + 1);
+      const px = +spy[spy.length - 1].close, d0 = spy[spy.length - 1].timestamp.slice(0, 10), sym = osi(d0, "C", Math.floor(px) + 1, null, SYM);
       log("check_contract", { sym, q: (await api.quotes([sym], "OPTION"))[sym] || null, option_id: await broker.optionId(sym).catch((e) => "not found: " + String(e.message).slice(0, 80)) });
     }
     log("check_rulebook", { setups: rb.setups.map((s) => s.id), priority: rb.priority, size: rb.account.size_pct_of_account });
@@ -88,9 +92,9 @@ async function main() {
 
   if (LIVE) {
     const pos = await broker.openOptionPositions(), ord = await broker.openOptionOrders();
-    if (pos.length || ord.length) { log("start_refused", { openPositions: pos.length, openOrders: ord.length, note: "something is already open in the Robinhood account: close it first" }); writeSummary({ day, live: LIVE, st, events, rows: [], error: "something was already open in the Robinhood account" }); return; }
+    if (pos.length || ord.length) { log("start_refused", { openPositions: pos.length, openOrders: ord.length, note: `something is already open in the ${BROKER} account: close it first` }); writeSummary({ day, live: LIVE, st, events, rows: [], error: `something was already open in the ${BROKER} account` }); return; }
     st.balance = r2(await broker.optionsBuyingPower());
-    log("buying_power", { robinhood: st.balance });
+    log("buying_power", { [BROKER]: st.balance });
   }
   st.lastRunDay = day;
   const half = !!HALF_DAYS[day];
@@ -145,7 +149,7 @@ async function main() {
   const metaOf = (p) => { const k = mkey(p.m, p.s.id); if (!meta.has(k)) meta.set(k, { m: p.m }); return meta.get(k); };
 
   const ld = new LiveDay({
-    day, core, historyBeforeFirstBar: true,
+    day, core, historyBeforeFirstBar: true, root: SYM,
     markPrice: LIVE ? (vm) => (quoteCache[vm.sym] && quoteCache[vm.sym].ref) || null : null,
     onMark: (vm, r) => {
       const row = { day, time: vm.t, kind: { D: "white dot", A: "arrow", P: "pane arrow" }[vm.k], chart: vm.src, side: vm.s === "C" ? "call" : "put", contract: vm.sym,
@@ -342,7 +346,7 @@ async function main() {
     try {
       const nowReal = Math.floor(Date.now() / 1000), t = et();
       if (t.min >= 9 * 60 + 31 && t.sec >= 3 && Math.floor(nowReal / 60) * 60 - 60 > lastBarT) {
-        const spy = closedOnly(await api.bars("SPY", "EQUITY"), nowReal).filter((b) => b.timestamp.slice(0, 10) === day);
+        const spy = closedOnly(await api.bars(SYM, "EQUITY"), nowReal).filter((b) => b.timestamp.slice(0, 10) === day);
         if (!spy.length && t.min >= 9 * 60 + 45) { log("market_closed", { note: "no SPY bars for today" }); break; }
         const last = spy[spy.length - 1];
         if (last && Math.floor(Date.parse(last.timestamp) / 1000) > lastBarT) {
@@ -350,7 +354,7 @@ async function main() {
           const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
           gex.tick();
           if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching"))) {
-            const ps = [osi(day, "C", Math.floor(close) + 1), osi(day, "P", Math.ceil(close) - 1)];
+            const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
             const fr = await fetchFresh([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms()], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
@@ -470,7 +474,7 @@ function writeSummary({ day, live, st, events, rows, error, sawToday = true }) {
   const dir = path.join(DIR, "summaries");
   fs.mkdirSync(dir, { recursive: true });
   const T = st.trades.filter((t) => t.day === day), pnl = T.reduce((a, t) => a + t.pnl, 0), won = T.filter((t) => t.v > 0).length;
-  const L = [`## Vibe trader · ${day} · ${live ? "LIVE (Robinhood)" : "DRY RUN (no orders sent)"}`, ""];
+  const L = [`## Vibe trader${SYM !== "SPY" ? " " + SYM : ""} · ${day} · ${live ? `LIVE (${BROKER === "public" ? "Public" : "Robinhood"})` : "DRY RUN (no orders sent)"}`, ""];
   if (!sawToday) L.push("No SPY bars today (market closed?).");
   L.push(`**Day:** ${usd(st.dayStart || st.balance)} → ${usd(st.balance)} (${pnl >= 0 ? "+" : ""}${usd(pnl)}) · ${T.length} trade${T.length === 1 ? "" : "s"}, ${won} won · ${rows.length} marks logged`);
   for (const t of T) L.push(`- ${t.t} **${t.setup}** ${t.sym} x${t.q} @ ${t.fill} → **${t.ret >= 0 ? "+" : ""}${t.ret}%** (${t.pnl >= 0 ? "+" : ""}${usd(t.pnl)}) · ${t.why} · ${t.mins} min`);

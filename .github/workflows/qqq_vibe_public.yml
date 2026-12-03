@@ -1,0 +1,89 @@
+name: QQQ 0DTE vibe trader (Public)
+
+# The vibe trader on QQQ with orders to Public (Dec 3, 2026): spy0dte/vibebot.js with VIBE_SYM=QQQ, VIBE_BROKER=public, VIBE_DIR=vibe_qqq.
+# Rules: spy0dte/vibe_qqq/rulebook.json (6 setups on the 1-out-of-the-money QQQ 0DTE contract, entries 9:45 AM - 1:00 PM, full port,
+# all out at +10%, stop -25%, 60 min max, stop after 2 losses). Its own state, logs and summaries in spy0dte/vibe_qqq/.
+#
+# LIVE only when the repo variable QQQ_VIBE_LIVE is "yes". Anything else = DRY RUN (same decisions, no orders).
+# QQQ_VIBE_MAX_CONTRACTS caps each trade (3 if not set); QQQ_VIBE_MAX_OPEN = trades open at once (2 if not set).
+# The 3:22 PM safety close (spy0dte_safety.yml) closes anything left open in the Public account.
+on:
+  schedule:
+    - cron: "20 13 * * 1-5"   # 9:20 AM New York in summer (EDT)
+    - cron: "20 14 * * 1-5"   # 9:20 AM New York in winter (EST); the bot ignores whichever one isn't 9:20
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run = today's session, check = test the Public login + buying power + prices + rulebook (no orders)"
+        default: "check"
+      restart:
+        description: "yes = start again today after a stop (mode must be run; refuses if anything is open)"
+        default: "no"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: qqq-vibe-public
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the latest bot state
+        run: git pull --ff-only origin main || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5   # GEX levels for the mark log (gex_logger.py, log only)
+        with:
+          python-version: "3.11"
+      - name: Run the QQQ vibe trader
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          VIBE_SYM: QQQ
+          VIBE_BROKER: public
+          VIBE_DIR: vibe_qqq
+          VIBE_LIVE: ${{ vars.QQQ_VIBE_LIVE }}
+          VIBE_MAX_CONTRACTS: ${{ vars.QQQ_VIBE_MAX_CONTRACTS || '3' }}
+          VIBE_MAX_OPEN: ${{ vars.QQQ_VIBE_MAX_OPEN || '2' }}
+          MODE: ${{ github.event.inputs.mode || 'run' }}
+          RESTART: ${{ github.event.inputs.restart || 'no' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+        run: node spy0dte/vibebot.js
+      - name: If the bot crashed or was cancelled, close everything now
+        # The -25% stop lives inside the running bot (Public holds only the +10% sell), so if the job dies mid-trade
+        # nothing protects the position. This runs the safety close right away on the Public account: cancels open orders, sells at the bid.
+        if: (failure() || cancelled()) && (github.event.inputs.mode || 'run') == 'run'
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          FORCE: "yes"
+        run: node spy0dte/safety.js
+      - name: Save state + logs
+        if: always()
+        run: |
+          git config user.name "spy0dte-bot"
+          git config user.email "spy0dte-bot@users.noreply.github.com"
+          git add spy0dte/vibe_qqq 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "vibe qqq $(TZ=America/New_York date +%F)"
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
+          fi
+      - name: Send the summary (GitHub issue = phone notification)
+        if: always() && (github.event.inputs.mode || 'run') == 'run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D=$(TZ=America/New_York date +%F)
+          F="spy0dte/vibe_qqq/summaries/$D.md"
+          if [ -f "$F" ]; then
+            gh issue create --title "QQQ vibe trader (Public) · $D · $(cat "spy0dte/vibe_qqq/summaries/$D.title")" --body-file "$F" || true
+          fi
