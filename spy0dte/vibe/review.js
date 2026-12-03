@@ -160,6 +160,8 @@ function main() {
     else L.push(`- ${t.t} ${t.setup}: rules ${sgn(t.ret)}% · **not traded live** (${live.length || rows.length ? skipOf(t) : "no live run"})`);
   }
   for (const l of live) if (!mk.has(key(l))) L.push(`- ${l.t} ${l.setup}: **live only** ${sgn(l.ret)}% @ ${l.fill} (${l.why}): the rules on the saved bars didn't take it`);
+  L.push(...markTiming({ rows, marks: M.marks, day }));
+  L.push(...trackedVariables({ M, rb, days, day, rows }));
   L.push(...compounding({ st, M, days, day }));
   L.push(...seasons({ setups, rec, days, day, marks, dayTempo, dayRet }));
   L.push("", "### Setups on their own (every signal, all saved days)");
@@ -356,6 +358,84 @@ function seasons({ setups, rec, days, day, marks, dayTempo, dayRet }) {
   L.push(line ? `- ${line}` : "- No setup's last 5 days differ from its own past by more than chance (p < 0.10).",
     "- _How to read: \"won (95% range)\" is where the true win rate likely sits given the sample; P(edge > 0) is the chance the true win rate beats that setup's break-even. A season tag needs 3+ trades in the last 5 days AND p < 0.10 vs its own past (Fisher exact on wins, Welch on edge); otherwise it's steady. Pop-ups: Possible new setups, Afternoon and Log-only below._");
   return L;
+}
+
+// MARK TIMING (Dec 2, user approved): the replay sees every mark the minute it prints, on the strike the saved bars give.
+// Live, a mark can reach the bot minutes late (Dec 2: a 10:47 put pane arrow at 10:55, a 1:50 arrow at 2:02), and the bot only
+// fetches the pane strikes nearest SPY's last close, so it can land on another strike (Dec 2 10:47: live 737 put, replay 738 put).
+// Either one makes live and the rules trade different things. This lists every matched mark: minutes late (marks_log
+// seen_late_min, logged from Dec 3) and the live vs replay contract, so a week of it can show whether late marks should be skipped.
+function markTiming({ rows, marks, day }) {
+  const side = (s) => (s === "C" ? "call" : "put");
+  const rep = new Map(marks.filter((m) => m.d === day).map((m) => [[m.t, KIND[m.k], m.src || "", side(m.s)].join("|"), m]));
+  const T = rows.filter((r) => r.matched).map((r) => {
+    const m = rep.get([r.time, r.kind, r.chart || "", r.side].join("|"));
+    const late = r.seen_late_min == null || r.seen_late_min === "" ? null : +r.seen_late_min;
+    return { r, m, late, other: m ? m.sym !== r.contract : null };
+  });
+  if (!T.length) return [];
+  const short = (s) => (s ? s.replace(/^SPY\d{6}/, "").replace(/^([CP])0*(\d+)000$/, (_, cp, k) => `${k}${cp === "C" ? "c" : "p"}`) : "?");
+  const out = ["", "### Mark timing (live vs the saved bars)"];
+  const logged = T.filter((x) => x.late != null);
+  if (logged.length) out.push(`- ${logged.filter((x) => x.late >= 3).length} of ${logged.length} matched marks reached the bot 3+ min late · ${T.filter((x) => x.other).length} on a different strike than the replay${T.some((x) => !x.m) ? ` · ${T.filter((x) => !x.m).length} not in the replay at all` : ""}`);
+  else out.push(`- Minutes late not logged on this day (starts Dec 3) · ${T.filter((x) => x.other).length} of ${T.length} matched marks on a different strike than the replay${T.some((x) => !x.m) ? ` · ${T.filter((x) => !x.m).length} not in the replay at all` : ""}`);
+  for (const x of T) {
+    if (!(x.late >= 3 || x.other || !x.m)) continue;
+    out.push(`- ${x.r.time} ${x.r.kind}${x.r.chart ? " (" + x.r.chart + ")" : ""} ${x.r.side} · ${x.r.matched}${x.late >= 3 ? ` · ⏱ ${x.late} min late` : ""} · live ${short(x.r.contract)}${x.m ? (x.other ? ` vs replay ${short(x.m.sym)} ⚠️` : "") : " · replay: no such mark"}${x.r.taken ? " · traded" : ""}`);
+  }
+  return out;
+}
+
+// TRACKED VARIABLES (Dec 3, user: "keep tracking all variables"). Each line: all saved days · last 5 days · today.
+//  1. Falling-price skip (live from Dec 3): green-close / dip-then-green signals whose price 1 min after the rule's close is 10%+
+//     under the rule's price. The bot skips these live (ask 10%+ under); here every such signal is scored as if taken.
+//  2. Slow tape: the 5 setups that lost in slow markets (Nov 30 - Dec 2) vs every other setup, when SPY ran under 0.8x normal.
+//  3. Ratchet for winners (log-only): at +10% lock the stop at +10%, raise it 5% per 5% gained, 60 min. Replay on the rules'
+//     trades (1-min bars, 1-point slip on the stop) and the bot's live shadow (ratchet_log.csv, judged on its own polled bids).
+function trackedVariables({ M, rb, days, day, rows }) {
+  const last5 = new Set(days.slice(-5)), out = ["", "### Tracked variables (log-only unless marked live)", "| variable | all days | last 5 days | today |", "|---|---|---|---|"];
+  const cell = (a, f = (x) => x.v) => { if (!a.length) return "–"; const w = a.filter((x) => f(x) > 0).length, s = a.reduce((t, x) => t + f(x), 0); return `${w}/${a.length} · ${sgn(s, 0)}%`; };
+  const row = (name, a, f) => out.push(`| ${name} | ${cell(a, f)} | ${cell(a.filter((x) => last5.has(x.d)), f)} | ${cell(a.filter((x) => x.d === day), f)} |`);
+  const S5 = ["dot_put_runfg", "dot_call_curl", "put_pane_trend2", "spy_pane_put_strong", "dot_put_trend_fg"];
+  const sig = [];
+  for (const s of rb.setups) {
+    if (s.id === "dot_put_stall") continue;
+    for (const m of M.marks) {
+      if (!triggerOk(m, s.trigger) || !s.require.every((a) => yes(m, a))) continue;
+      const o = standalone(m, { ...s, window: rb.account.entry_window }); if (!o) continue;
+      let gap = null;
+      if (["first_green_close", "dip_then_green"].includes(s.entry.type) && o.i + 1 < m.P.c.length) gap = ((m.e * (1 + m.P.c[o.i + 1] / 1000)) / o.px - 1) * 100;
+      sig.push({ s: s.id, d: m.d, v: o.v * 100, gap, tempo: m.tempo });
+    }
+  }
+  const g = sig.filter((x) => x.gap != null);
+  row("1 · falling 10%+ after the signal (skipped live)", g.filter((x) => x.gap <= -10));
+  row("1 · same entries, not falling", g.filter((x) => x.gap > -10));
+  const skips = rows.filter((r) => /price already \d+% under/.test(r.skip || "")).length;
+  if (skips) out.push(`| 1 · live skips today | | | ${skips} |`);
+  const slow = sig.filter((x) => x.tempo != null && x.tempo < 0.8);
+  row("2 · slow tape: " + S5.join(", "), slow.filter((x) => S5.includes(x.s)));
+  row("2 · slow tape: every other setup", slow.filter((x) => !S5.includes(x.s)));
+  // 3. ratchet replay on the rules' trades
+  const byId = new Map(M.marks.map((m) => [m.id, m]));
+  const rat = (m, i, px) => {
+    const P = m.P, e = m.e, pc = (a, j) => ((e * (1 + a[j] / 1000)) / px - 1) * 100; let best = -1e9, armed = false;
+    const end = Math.min(P.h.length, i + 61);
+    for (let j = i + 1; j < end; j++) { const st = armed ? 5 * Math.floor(best / 5) : -25; if (pc(P.l, j) <= st) return armed ? st - 1 : st; best = Math.max(best, pc(P.h, j)); if (best >= 10) armed = true; }
+    return pc(P.c, end - 1);
+  };
+  const rt = M.trades.map((t) => { const m = byId.get(t.id); return m ? { d: t.day, v: t.ret, r: rat(m, t.start - m.tod, t.px) } : null; }).filter(Boolean);
+  row("3 · ratchet replay: sell at +10% (now)", rt);
+  row("3 · ratchet replay: lock +10%, then every 5%", rt, (x) => x.r);
+  let live = [];
+  try { live = readCsv(path.join(DIR, "ratchet_log.csv")).filter((r) => r.shadow_pct !== "" && r.shadow_pct != null).map((r) => ({ d: r.day, v: +r.real_pct || 0, r: +r.shadow_pct, armed: r.armed === "1" })); } catch {}
+  if (live.length) {
+    row("3 · live trades: real result", live);
+    row("3 · live shadow: ratchet on the bot's own quotes", live, (x) => x.r);
+    out.push(`- Ratchet shadow armed (bot saw the bid at +10%) on ${live.filter((x) => x.armed).length} of ${live.filter((x) => x.v > 0).length} live winners: a winner it didn't arm on is one a live ratchet could have turned into a loser.`);
+  } else out.push("- Ratchet live shadow: no rows yet (logged from Dec 3).");
+  out.push("_Cells: won/trades · sum of each trade's %. Slow = SPY's 1-min bars under 0.8x the 5 days before. Late marks and strike mismatches: Mark timing above._");
+  return out;
 }
 
 function readCsv(f) {

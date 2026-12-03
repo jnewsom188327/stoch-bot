@@ -25,6 +25,8 @@ const MODE = process.env.MODE || "run"; // run | check
 const LIVE_SWITCH = process.env.VIBE_LIVE === "yes";
 const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) || 1);
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
+const RATCHET_ARM_PCT = 10; // ratchet shadow (log-only): arms once the polled bid is this % over the fill
+const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
 const { DISABLED } = require("./vibe/settings"); // setups switched off (dot_put_stall), shared with the daily review
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
@@ -147,7 +149,7 @@ async function main() {
     markPrice: LIVE ? (vm) => (quoteCache[vm.sym] && quoteCache[vm.sym].ref) || null : null,
     onMark: (vm, r) => {
       const row = { day, time: vm.t, kind: { D: "white dot", A: "arrow", P: "pane arrow" }[vm.k], chart: vm.src, side: vm.s === "C" ? "call" : "put", contract: vm.sym,
-        mark_price: vm.e, seen_at_tod: vm.seenAt, matched: r.matched.join("+"), taken: "", skip: r.skip || "", readings: vm.readings, raw: vm.raw, extras: null };
+        mark_price: vm.e, seen_at_tod: vm.seenAt, seen_late_min: vm.seenAt != null && vm.tod != null ? Math.max(0, vm.seenAt - vm.tod) : "", matched: r.matched.join("+"), taken: "", skip: r.skip || "", readings: vm.readings, raw: vm.raw, extras: null };
       Object.defineProperty(row, "vm", { value: vm, enumerable: false }); // mark price is final once the first bar after the mark is in
       rows.set(vm.id, row);
       log("mark", { t: vm.t, k: vm.k, src: vm.src, s: vm.s, sym: vm.sym, matched: r.matched, skip: r.skip || undefined });
@@ -171,6 +173,30 @@ async function main() {
     p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
     log("order_tp", { sym: p.m.sym, qty: p.q, limit: p.tpPx });
+    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0 });
+  }
+
+  // RATCHET SHADOW (Dec 3, log-only, no orders): what "at +10% lock the stop at +10%, then raise it 5% for every 5% gained" would
+  // have done on each live trade, judged ONLY on the bid quotes this bot actually polls (so a brief +10% touch it doesn't see
+  // stays un-armed, as it would live). Nov 3 - Dec 2 on 1-min bars: +10.5% per trade vs +6.6% selling at +10%, same losers,
+  // but 49 of 120 winners only touched +10% briefly. One row per trade in ratchet_log.csv; the daily review grades it.
+  const shadows = [];
+  const shadowsActive = () => shadows.some((x) => !x.done);
+  async function shadowTick(tod) {
+    for (const x of shadows) {
+      if (x.done) continue;
+      try {
+        const q = await quote(x.sym).catch(() => null);
+        if (!q || !(q.bid > 0)) continue;
+        const g = (q.bid / x.fill - 1) * 100;
+        x.best = Math.max(x.best, g);
+        if (!x.armed && g >= RATCHET_ARM_PCT) { x.armed = true; x.armedAt = Date.now(); }
+        if (x.armed) x.stop = Math.max(x.stop, x.fill * (1 + (5 * Math.floor(g / 5)) / 100));
+        const mins = (Date.now() - x.at) / 60000;
+        const why = q.bid <= x.stop ? (x.armed ? "ratchet stop" : "stop -25%") : mins >= 60 ? "60 min" : tod >= HARD_CLOSE ? "3:25 PM close" : null;
+        if (why) { x.done = true; x.pct = +g.toFixed(1); x.why = why; x.mins = Math.round(mins); log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, shadow_pct: x.pct, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why, mins: x.mins }); }
+      } catch (e) { log("ratchet_shadow_err", { sym: x.sym, err: String(e.message || e).slice(0, 120) }); }
+    }
   }
 
   async function liveEnter(a) {
@@ -180,12 +206,24 @@ async function main() {
       const was = rest; rest = null;
       if (f > 0) { core.entryFailed("the resting bid filled first", p); const rp = core.takeLive(was.w, +o.averagePrice, f, was.w.m.P.h.length); Object.assign(metaOf(rp), { limit: was.limit }); await placeTP(rp); return; }
     }
+    const q = await quote(m.sym).catch(() => null);
+    // Limit stays at the rule's price (+$0.01). Chasing to the ask was tested and dropped (Dec 2): on Nov 3 - Dec 2 bidding the ask
+    // took 77 entries with 15 losers vs 66 with 6 at the rule's price, because it pays up for contracts that would have pulled back.
+    // ask_vs_rule_pct is logged on every buy (where the market sat vs the rule's price when the order went in) to grade entries live.
     const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
+    // FALLING-PRICE SKIP (Dec 3, user approved): a green-close / dip-then-green signal whose ask is already 10%+ under the rule's
+    // price when the order goes in is failing. Nov 3 - Dec 2 (price 1 min after the rule's close): those signals won 4 of 8, under
+    // the ~71% a +10/-25 exit needs. Skipping them: 58 entries, 2 lost, +509% vs 66, 6 lost, +447% (early half even, late half better).
+    if ((type === "first_green_close" || type === "dip_then_green") && q && q.ask > 0 && q.ask <= limit * (1 - FALLING_SKIP_PCT / 100)) {
+      const why = `price already ${(((1 - q.ask / limit)) * 100).toFixed(0)}% under the rule's $${limit} (ask $${q.ask})`;
+      log("entry_skip", { setup: w.s.id, mark: m.t, sym: m.sym, why, quote: q });
+      const row = rows.get(m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
+      return core.entryFailed(why, p);
+    }
     const { qty, bp } = await sizeFor(a.q, limit);
     if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
-    const q = await quote(m.sym).catch(() => null);
     const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
-    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, entry: type, quote: q });
+    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / limit) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
     const o = await waitFill(id, 40000, () => checkPos(et().min - 570, p)), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
     if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s", p); }
     core.confirmEntry(+o.averagePrice, f, p);
@@ -332,6 +370,7 @@ async function main() {
           saveState(st);
         }
       } else if (LIVE && (core.open.length || rest)) { await checkRest(); await checkPos(t.min - 570); }
+      if (LIVE && shadowsActive()) await shadowTick(et().min - 570);
     } catch (e) {
       error = String((e && e.stack) || e);
       log("ERROR", { err: error.slice(0, 600) });
@@ -342,13 +381,15 @@ async function main() {
     }
     const tod = et().min - 570;
     if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching")) break;
-    await sleep(LIVE && (core.open.length || rest) ? 2000 : 5000);
+    await sleep(LIVE && (core.open.length || rest || shadowsActive()) ? 2000 : 5000);
   }
+  for (const x of shadows) if (!x.done) { x.done = true; x.why = "bot stopped"; x.pct = ""; log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why: x.why }); }
   if (core.open.length || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
   saveState(st);
   const dayRows = [...rows.values()];
   writeMarksLog(dayRows);
   writeTrades(st);
+  writeRatchetLog(day, shadows, st);
   writeSummary({ day, live: LIVE, st, events, rows: dayRows, error, sawToday });
 
   // after 3:00 PM: no new marks; finish the open trade / watches on their contracts' bars
@@ -389,7 +430,7 @@ const EXTRA_COLS = ["spy_bg", "call_bg", "put_bg", "spy_trend", "spy_over_tl", "
   "spy_cvf_fear", "spy_cvf_greed", "call_cvf_fear", "call_cvf_greed", "put_cvf_fear", "put_cvf_greed", "ttm_squeeze", "ttm_mom",
   "gex_net", "gex_zero", "gex_call_wall", "gex_put_wall", "to_zero_gamma", "to_call_wall", "to_put_wall",
   "flow_call_vol5", "flow_put_vol5", "flow_call_vol15", "flow_put_vol15", "flow_call_prem5", "flow_put_prem5", "flow_call_prem15", "flow_put_prem15", "vix", "vix1d"];
-const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit"];
+const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit", "seen_late_min"];
 const csvq = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function flat(r) {
   const x = r.extras || {}, rv = (r.raw && r.raw.rv) || {}, c = (k) => x[k] || {}, f = x.flow || {}, g = x.gex || {};
@@ -408,8 +449,18 @@ function flat(r) {
 }
 function writeMarksLog(rows) {
   const F = path.join(DIR, "marks_log.csv");
+  if (fs.existsSync(F)) { // a column was added at the end (seen_late_min, Dec 2): extend the header; older rows just leave it blank
+    const txt = fs.readFileSync(F, "utf8"), nl = txt.indexOf("\n"), h = nl < 0 ? txt : txt.slice(0, nl), want = MARK_COLS.join(",");
+    if (h !== want && want.startsWith(h + ",")) fs.writeFileSync(F, want + (nl < 0 ? "\n" : txt.slice(nl)));
+  }
   const head = !fs.existsSync(F) ? MARK_COLS.join(",") + "\n" : "";
   fs.appendFileSync(F, head + rows.map((r) => { const o = flat(r); return MARK_COLS.map((k) => csvq(o[k])).join(","); }).join("\n") + (rows.length ? "\n" : ""));
+}
+function writeRatchetLog(day, shadows, st) {
+  if (!shadows.length) return;
+  const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes"];
+  const real = (x) => { const t = st.trades.find((r) => r.day === day && r.t === x.t && r.setup === x.setup); return t ? t.ret : ""; };
+  fs.appendFileSync(F, (fs.existsSync(F) ? "" : H.join(",") + "\n") + shadows.map((x) => [day, x.t, x.setup, x.sym, x.fill, real(x), x.pct, x.armed ? 1 : 0, +x.best.toFixed(1), x.why, x.mins ?? ""].join(",")).join("\n") + "\n");
 }
 function writeTrades(st) {
   const H = ["day", "time", "setup", "sym", "qty", "limit", "fill", "exit", "result_pct", "minutes_held", "exit_reason", "pnl", "balance", "live", "spread_entry", "spread_exit"];
