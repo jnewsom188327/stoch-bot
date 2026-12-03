@@ -8,7 +8,9 @@ const path = require("path");
 const { PublicAPI, sleep } = require("../public");
 const { coreT, osi } = require("../marks");
 
-const OUT = path.join(__dirname, "bars");
+// BARS_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): QQQ and its 0DTE contracts into spy0dte/vibe_qqq/bars (the QQQ bot's review)
+const SYM = (process.env.BARS_SYM || "SPY").toUpperCase();
+const OUT = SYM === "SPY" ? path.join(__dirname, "bars") : path.join(__dirname, "..", process.env.VIBE_DIR || "vibe_" + SYM.toLowerCase(), "bars");
 const todOf = (t) => (((t % 86400) + 86400) % 86400) / 60 - 570;
 
 function etDay(d = new Date()) {
@@ -17,7 +19,7 @@ function etDay(d = new Date()) {
 }
 
 async function pull(api, day) {
-  const spyRaw = (await api.bars("SPY", "EQUITY")).filter((b) => String(b.timestamp).slice(0, 10) === day);
+  const spyRaw = (await api.bars(SYM, "EQUITY")).filter((b) => String(b.timestamp).slice(0, 10) === day);
   const spy = spyRaw.filter((b) => { const i = todOf(coreT(b)); return i >= 0 && i < 390; })
     .map((b) => [String(b.timestamp), +b.open, +b.high, +b.low, +b.close, +b.volume || 0]);
   if (spy.length < 200) throw new Error(`only ${spy.length} SPY bars for ${day} (market closed, or run before the close?)`);
@@ -25,7 +27,7 @@ async function pull(api, day) {
   const opt = {};
   for (let K = Math.floor(lo) - 3; K <= Math.ceil(hi) + 3; K++) {
     for (const cp of ["C", "P"]) {
-      const sym = osi(day, cp, K);
+      const sym = osi(day, cp, K, null, SYM);
       let bars = [];
       for (let t = 0; t < 3; t++) { try { bars = await api.bars(sym, "OPTION"); break; } catch (e) { if (t === 2) throw e; await sleep(2000); } }
       const rows = bars.filter((b) => String(b.timestamp).slice(0, 10) === day && +b.volume > 0)

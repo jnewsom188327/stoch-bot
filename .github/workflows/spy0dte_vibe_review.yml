@@ -50,12 +50,31 @@ jobs:
           fi
           node spy0dte/vibe/review.js "$D"
           echo "day=$D" >> "$GITHUB_OUTPUT"
+      - name: QQQ bot (Public) - save today's QQQ bars and review it
+        # Dec 3: the QQQ vibe trader on Public gets the same review from its own folder (spy0dte/vibe_qqq). Never fails the SPY review.
+        continue-on-error: true
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          BARS_SYM: QQQ
+          VIBE_SYM: QQQ
+          VIBE_DIR: vibe_qqq
+          VIBE_MAX_OPEN: ${{ vars.QQQ_VIBE_MAX_OPEN || '2' }}
+        run: |
+          D="${{ github.event.inputs.day }}"
+          [ -z "$D" ] && { node spy0dte/vibe/pull_bars.js || true; D=$(TZ=America/New_York date +%F); }
+          if [ -f "spy0dte/vibe_qqq/bars/bars_$D.json" ] || [ -f "results/qqq/bars_$D.json" ]; then
+            node spy0dte/vibe/review.js "$D" > /dev/null
+            F="spy0dte/vibe_qqq/reviews/$D.md"
+            [ -f "$F" ] && GH_TOKEN="${{ github.token }}" gh issue create --title "QQQ vibe review (Public) · $D · $(cat "spy0dte/vibe_qqq/reviews/$D.title")" --body-file "$F" || true
+          else echo "No QQQ bars for $D."; fi
       - name: Save bars + review
         if: always()
         run: |
           git config user.name "spy0dte-bot"
           git config user.email "spy0dte-bot@users.noreply.github.com"
           git add spy0dte/vibe/bars spy0dte/vibe/reviews spy0dte/vibe/geometry_log.csv spy0dte/vibe/exits_log.csv 2>/dev/null || true
+          git add spy0dte/vibe_qqq/bars spy0dte/vibe_qqq/reviews spy0dte/vibe_qqq/geometry_log.csv spy0dte/vibe_qqq/exits_log.csv 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "vibe review $(TZ=America/New_York date +%F)"
             for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done

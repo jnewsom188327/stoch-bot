@@ -6,11 +6,13 @@ const { VibeCore, loadRulebook } = require("./core");
 const { LiveDay } = require("./live");
 
 const ROOT = path.join(__dirname, "..", "..");
-const SRC = [ // where a day's bars can be; the first one that has the day wins
+// VIBE_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): replay the QQQ bot from spy0dte/vibe_qqq/bars (Public, Dec 3 on) and results/qqq (Nov 3 - Dec 1).
+const SYM = (process.env.VIBE_SYM || "SPY").toUpperCase();
+const SRC = SYM === "SPY" ? [ // where a day's bars can be; the first one that has the day wins
   path.join(__dirname, "bars"),          // spy0dte/vibe/bars: Public's feed, saved by pull_bars.js after each close (Dec 1 on)
   path.join(ROOT, "results"),            // the repo's old Alpaca pulls (Nov 3-25)
   path.join(__dirname, "parity"),        // Nov 30 from Robinhood's feed (parity check)
-];
+] : [path.join(__dirname, "..", process.env.VIBE_DIR || "vibe_" + SYM.toLowerCase(), "bars"), path.join(ROOT, "results", SYM.toLowerCase())];
 
 function dayFiles({ from = null, to = null } = {}) {
   const seen = new Map();
@@ -37,8 +39,8 @@ function replayDay(B, core, { full = false, onAction = () => {}, LiveDayClass = 
   const day = B.day, spy = toPublicSpy(B), opt = {};
   for (const [sym, rows] of Object.entries(B.opt)) opt[sym] = toPublicOpt(B, rows);
   const marks = [];
-  const ld = new LiveDayClass({ day, core, onMark: (vm, row) => { vm.row = row; marks.push(vm); }, onAction });
-  const osi = (cp, K) => "SPY" + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
+  const ld = new LiveDayClass({ day, core, root: SYM, onMark: (vm, row) => { vm.row = row; marks.push(vm); }, onAction });
+  const osi = (cp, K) => SYM + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
   const last = spy.length - 1;
   for (let b = 10; b <= Math.min(330, last); b++) { // after bar b closed (the live loop reads marks 9:40-3:00)
     const spyNow = spy.slice(0, b + 1), close = +spyNow[b].close;
