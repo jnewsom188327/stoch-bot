@@ -14,10 +14,22 @@ module.exports = { DISABLED };
 // Dec 1: the only combo from the Nov 3-Dec 1 search that held on days it wasn't picked from (walk-forward both ways):
 // put-chart pane puts WITH the trend and no chart running against on the user's Clean VF, first green 1-min close.
 // cvf_ok = no chart (SPY, the 1-OTM call, the 1-OTM put) has Clean VF running against the trade (the old live bot's filter).
+const TREND_TRIGGERS = [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }, { mark: "pane arrow", side: "call" }, { mark: "pane arrow", side: "put" }];
 const SHADOW = [
   { id: "put_pane_trend_cvf", since: "2026-12-02", name: "Put-chart pane puts · trend line your way + Clean VF not against · first green close",
     trigger: { mark: "pane arrow", chart: "put", side: "put" }, require: ["trend_your_way", "cvf_ok"], entry: "first_green_close" },
   { id: "put_pane_strong_cvf", since: "2026-12-02", name: "Put-chart pane puts · strong trend + Clean VF not against · first green close",
     trigger: { mark: "pane arrow", chart: "put", side: "put" }, require: ["strong_trend", "cvf_ok"], entry: "first_green_close" },
+  // Dec 3 (user: "run that log only on a candidate for vibe trader"): the small-win bot's "Trend your way" shadow avenue (Option 2's
+  // signal: white dots + pane arrows on any chart, SPY trend line your way, background not against) on the vibe trader's 1-OTM contract.
+  // Nov 3 - Dec 2, one signal per minute and side: +10/-25 at a 5% bid 64/88 (73%, +0.3%/trade); +10/-50 81/88 (92%, +5.5%), both
+  // halves; the avenue's own 98% comes from its -75% stop and in-the-money strikes. White dots alone, dip then green: 22/23 (mostly
+  // trades the current setups already take).
+  { id: "trend_avenue", since: "2026-12-03", name: "Trend avenue · dots + pane arrows, trend line your way + background not against · 5% bid · +10/-25",
+    triggers: TREND_TRIGGERS, require: ["trend_your_way", "shade_ok"], entry: "bid_under" },
+  { id: "trend_avenue_50", since: "2026-12-03", name: "Trend avenue · same · 5% bid · +10/-50 (wider stop)",
+    triggers: TREND_TRIGGERS, require: ["trend_your_way", "shade_ok"], entry: "bid_under", exit: { stop_pct: 50, trim: { at_pct: 10 } } },
+  { id: "trend_dots_dip", since: "2026-12-03", name: "White dots · trend line your way + background not against · dip then green · +10/-25",
+    triggers: [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }], require: ["trend_your_way", "shade_ok"], entry: "dip_then_green" },
 ];
 module.exports.SHADOW = SHADOW;
