@@ -1,0 +1,6 @@
+{"at":"10:54:19","event":"start","strategy":"Fade MAIN + Trend your way + Swing Break","mode":"DRY RUN (no orders)","balance":1000.49}
+{"at":"10:54:19","event":"watching","window":"10:01 AM - 1:44 PM signals","until":"3:10 PM"}
+{"at":"12:01:07","event":"signal","setup":"trend","t":"12:00","s":"C","src":"SPY","px":739.72,"flag":"strong trend, 1 ITM, SPY pane arrow, both charts yes","cleanVF_against":"yes","spy":[31.3,25.8],"contract":"SPY261203C00738000"}
+{"at":"12:01:07","event":"mark_skip","mark":{"setup":"trend","t":"12:00","s":"C","src":"SPY","px":739.72,"flag":"strong trend, 1 ITM, SPY pane arrow, both charts yes","cleanVF_against":"yes","spy":[31.3,25.8]},"why":"Clean VF: a chart is running against it"}
+{"at":"13:22:09","event":"signal","setup":"swing","t":"1:21","s":"C","src":"swing","px":738.45,"flag":"ran $1.42, SPY 87.9/22.5","cleanVF_against":"yes","spy":[87.9,22.5],"contract":"SPY261203C00737000"}
+{"at":"13:22:09","event":"mark_skip","mark":{"setup":"swing","t":"1:21","s":"C","src":"swing","px":738.45,"flag":"ran $1.42, SPY 87.9/22.5","cleanVF_against":"yes","spy":[87.9,22.5]},"why":"Clean VF: a chart is running against it"}
