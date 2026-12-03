@@ -21,8 +21,8 @@ class LiveDay {
   // markPrice(vm): live only - the contract's quote when the mark is seen (the price to work orders from); null = first bar's open
   // historyBeforeFirstBar: the bot started (or restarted) mid-day: marks from before its first bar are read for the readings
   // (two_charts, pane_with, first_dots...) but never traded. Dec 1: a 11:32 restart caught up the morning and bought an old setup.
-  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null, historyBeforeFirstBar = false }) {
-    this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
+  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null, historyBeforeFirstBar = false, root = "SPY" }) {
+    this.root = root; this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
     this.historyBeforeFirstBar = historyBeforeFirstBar; this.tradeFrom = null;
     this.seen = new Map(); this.dayMarks = []; this.lastT = -2; this.A = null;
   }
@@ -44,7 +44,7 @@ class LiveDay {
   onBar(B, spyBars, paneOpt, optBars) {
     const A = (this.A = spyArrays(spyBars, coreT));
     if (this.tradeFrom == null) this.tradeFrom = this.historyBeforeFirstBar ? B : -Infinity;
-    const { marks, stalls } = computeMarks(this.day, spyBars, paneOpt);
+    const { marks, stalls } = computeMarks(this.day, spyBars, paneOpt, this.root);
     const fresh = [];
     for (const m of marks) {
       const k = keyOf(m);

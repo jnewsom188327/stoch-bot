@@ -1,0 +1,321 @@
+{
+  "name": "Vibe trader QQQ rulebook (Public)",
+  "version": "2026-12-03 v1 (QQQ, Nov 3-Dec 1)",
+  "built_from": "QQQ 1-OTM 0DTE, every white dot, pane arrow and arrow on Nov 3-Dec 1 (19 saved days), run through the vibe trader pipeline. The 5 with-trend setups were picked on SPY and held on QQQ in both halves (Nov 3-16 / Nov 17-Dec 1); the arrow-put setup was found on QQQ. Win = +10% before -25%.",
+  "mode": "see VIBE_LIVE",
+  "mode_note": "Set to live only when the user says so.",
+  "account": {
+    "size_pct_of_account": 1,
+    "size_note": "Full port (user, Dec 3: a couple hundred dollars; half port often cannot buy 1 QQQ contract). Whole contracts, never more than Public options buying power, capped by VIBE_MAX_CONTRACTS.",
+    "one_trade_at_a_time": true,
+    "strike": "1 OTM",
+    "expiry": "0DTE",
+    "entry_window": [
+      "09:45",
+      "13:00"
+    ],
+    "runner_max_minutes": 60,
+    "hard_close": "15:30"
+  },
+  "day_rules": {
+    "stop_after_losses": 2,
+    "stop_setup_after_its_first_loss": true,
+    "lock_gains": {
+      "after_day_gain_pct": 25,
+      "stop_if_gives_back_share": 0.333
+    },
+    "why": "Losses come in clusters: Nov 12 (big-move day, 4 losers across 3 setups) and Nov 25 after 11:58 (4 put pane losers in 50 min). Two strikes and done, and a setup that lost once sits out the rest of the day."
+  },
+  "readings": {
+    "price_action": [
+      "ran_hard (SPY moved $1.50+ against the trade in 15 min)",
+      "stalled (no new day high/low in 5 min)",
+      "shrinking (last 3 candle bodies under 0.8x the 10 before)",
+      "near_extreme",
+      "big_move_day",
+      "day_your_way",
+      "spy_30m_your_way"
+    ],
+    "trend": [
+      "trend_your_way (SPY trend line)",
+      "option_trend_your_way (option chart trend line)",
+      "strong_trend (SPY $0.30+ your way in 30 min and EMA13 $0.10+ past EMA34)",
+      "tl per minute: over/under the trend line, used for the runner"
+    ],
+    "background": [
+      "shade_ok (background not against you)",
+      "shade_your_way (background with you)"
+    ],
+    "vix_fix": [
+      "fg80 (fear/greed 80+ in the last 10 min)",
+      "vixfix_reversal",
+      "reversal",
+      "two_charts (call and put charts agree)",
+      "pane_with"
+    ],
+    "ttm": [
+      "ttm_deep_curl",
+      "ttm_fast",
+      "other_curling"
+    ],
+    "marks": [
+      "first_of_kind",
+      "first_dots",
+      "dot_before (a dot printed shortly before)",
+      "x_printed",
+      "busy",
+      "pegged",
+      "not_stretched",
+      "under_3 (contract under $3)"
+    ]
+  },
+  "setups": [
+    {
+      "id": "q_arrow_put_fg_dot",
+      "name": "Arrow puts · fear/greed 80+ with a white dot just before · at the mark",
+      "trigger": {
+        "mark": "arrow",
+        "side": "put"
+      },
+      "require": [
+        "fg80",
+        "dot_before"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "at_mark",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "QQQ Nov 3-Dec 1 on its own: 22/22 (15 days; 10/10 Nov 3-16, 12/12 Nov 17-Dec 1). Found on these same QQQ days, so partly fit to them.",
+      "added": "2026-12-03 (QQQ bot)"
+    },
+    {
+      "id": "call_pane_trend",
+      "name": "Call-chart pane calls · strong trend + background OK",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "call",
+        "side": "call"
+      },
+      "require": [
+        "shade_ok",
+        "strong_trend"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "Nov 3-Dec 1 on their own: SPY 26/28 (93%), QQQ 32/34 (94%). Account with the current setups: 13/14 SPY, 20/21 QQQ.",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "dot_put_strong",
+      "name": "White dot puts · strong trend",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 13/14 (93%), QQQ 16/16 (100%).",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "dot_put_trend_fg",
+      "name": "White dot puts · trend your way + fear/greed 80+",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "trend_your_way",
+        "fg80"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 16/17 (94%), QQQ 17/18 (94%). Account: 10/10 SPY, 7/7 QQQ.",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "put_pane_trend2",
+      "name": "Put-chart pane puts · trend your way + both charts agree",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "trend_your_way",
+        "two_charts"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 19/21 (90%), QQQ 28/32 (88%). Account: 10/12 SPY, 9/11 QQQ.",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "spy_pane_put_strong",
+      "name": "SPY pane puts · strong trend + both charts agree",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "SPY",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend",
+        "two_charts"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "On their own: SPY 13/15 (87%), QQQ 17/19 (89%).",
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    }
+  ],
+  "priority": [
+    "q_arrow_put_fg_dot",
+    "call_pane_trend",
+    "dot_put_strong",
+    "dot_put_trend_fg",
+    "put_pane_trend2",
+    "spy_pane_put_strong"
+  ],
+  "priority_note": "Puts first where they fire together; arrow puts at the mark buy at once.",
+  "log_every_mark": {
+    "why": "Every mark gets logged, taken or skipped, with everything below, so the nightly review can re-score and adjust.",
+    "fields": [
+      "every reading above, at the mark and each minute after",
+      "pane background color each minute (SPY, call and put charts)",
+      "over/under the trend line each minute (SPY and option chart)",
+      "Vix Fix value and ATR Vix Fix value (SPY, call and put charts)",
+      "TTM squeeze on/off and momentum value",
+      "GEX: net gamma sign, zero-gamma level, call wall, put wall, distance from each",
+      "flow: call vs put volume and premium in the last 5 and 15 min, at and near the money",
+      "VIX and VIX1D",
+      "contract bid, ask and spread at entry and exit",
+      "which setup it matched, or why it was skipped"
+    ]
+  },
+  "nightly_review": "After the close, re-score every mark of the day with these rules, list what each setup did, flag any setup under 80% on its last 10 trades (drop to half size, or log only under 70%), and propose new combos only once they reach 85%+ on 15+ trades across 5+ days. The user approves any rule change.",
+  "exit_note": "All out at +10% on every setup beat runners as a whole account: $1,000 -> $20,890, 94% won, worst drop 13% (runners: $12,363-$13,467, worst drop 13-28%). Runners make more per trade but tie the account up and miss the next setup.",
+  "backtest": {
+    "note": "QQQ Nov 3-Dec 1, these 6, 2 open at once, +10/-25: 50% size ,000 -> about 4k-32k, 94 trades, 88 won, worst drop 12-13%, 0 red days of 19; 100% size: worst drop 26%. Paper compounding: fills and size limit live results."
+  }
+}
