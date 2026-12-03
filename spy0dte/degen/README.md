@@ -40,7 +40,13 @@ At 25% per trade, a $1,000 account can't afford one in-the-money contract on mos
 
 ## Next steps (each needs your OK)
 
-1. **Dry-run bot:** the style above on SPY, its own folder and summary, plus a review line. It logs every bid, whether it filled, how far under the mark, and the scale-in add. Run it 1 week.
+1. **Dry run (built, PR #126):** `shadow.js` runs inside the SPY vibe bot. It's paper only and places no orders, and any error in it is logged and ignored, so it can't stop the bot. On every mark with the Vix Fix reversal (10:01 AM – 3:00 PM) it quotes the 1-ITM contract and bids 5% under the mid for 6 min. Then it runs the scale-in, x, runner and breakeven exits on the bids it polls.
+   - Each fill is logged two ways: "ask" (the ask reached the bid, a real fill) and "bar" (only a bar traded under it, which is the stress test's assumption).
+   - Files: `state.json`, `trades.csv` (includes the lowest ask on bids that didn't fill), `summaries/<day>.md`. The summary is also added to the SPY bot's daily summary.
+   - Differences from the stress test:
+     - Minutes are counted on the clock from the fill, not by bars.
+     - The add at −10% is blocked only by an x that has already printed. The test knows about an x up to 10 min ahead.
+   - Turn it off with the `DEGEN=no` env. Run it 1 week.
 2. **Go live only if the dry-run fills look like the test's** (most bids fill and the small wins hold after real spreads). Use a separate account: a second Robinhood agentic account if possible, else Alpaca.
 3. **Live rules:**
    - Fixed start stake.
