@@ -44,7 +44,8 @@ class LiveDay {
   onBar(B, spyBars, paneOpt, optBars) {
     const A = (this.A = spyArrays(spyBars, coreT));
     if (this.tradeFrom == null) this.tradeFrom = this.historyBeforeFirstBar ? B : -Infinity;
-    const { marks, stalls } = computeMarks(this.day, spyBars, paneOpt, this.root);
+    const { marks, stalls, kills } = computeMarks(this.day, spyBars, paneOpt, this.root);
+    this.kills = kills || []; // x prints so far (the degen dry run's "out on x")
     const fresh = [];
     for (const m of marks) {
       const k = keyOf(m);
