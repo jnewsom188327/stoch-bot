@@ -168,6 +168,9 @@ async function main() {
 
   // ---------- live orders ----------
   let rest = null; // a resting 5%-under bid: { w, id, qty, limit }
+  // TIMING (Dec 3, log-only): seconds after each minute's close that the bars came in, the bot decided and the order went in
+  let mt = null, apiSeen = null;
+  const secSince = (ms) => +((Date.now() - ms) / 1000).toFixed(1);
   const lastClose = (sym) => { const b = optCache[sym] || []; return b.length ? +b[b.length - 1].close : null; };
   const sizeFor = async (q, limit) => { const bp = await broker.optionsBuyingPower(); return { qty: Math.min(q, MAX_C, Math.floor(bp / (limit * 100))), bp }; };
 
@@ -260,13 +263,14 @@ async function main() {
     }
     const { qty, bp } = await sizeFor(a.q, limit);
     if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
+    const tPlace = Date.now();
     const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
-    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / limit) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
+    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, sec_after_close: mt ? secSince(mt.closeMs) : undefined, place_ms: Date.now() - tPlace, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / limit) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
     const o = await waitFill(id, 40000, () => checkPos(et().min - 570, p)), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
     if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s", p); }
     core.confirmEntry(+o.averagePrice, f, p, et().min - 570 - m.tod); // bar stop judged only on bars after the real fill (late marks)
     Object.assign(metaOf(p), { limit, spreadIn: q && q.spread });
-    log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice });
+    log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice, fill_s: secSince(tPlace) });
     await placeTP(p);
   }
 
@@ -385,6 +389,7 @@ async function main() {
         const last = spy[spy.length - 1];
         if (last && Math.floor(Date.parse(last.timestamp) / 1000) > lastBarT) {
           sawToday = true; lastBarT = Math.floor(Date.parse(last.timestamp) / 1000);
+          mt = { closeMs: (lastBarT + 60) * 1000 }; mt.spy_s = secSince(mt.closeMs);
           const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
           gex.tick();
           if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching"))) {
@@ -392,12 +397,20 @@ async function main() {
             const pane = {};
             const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : [])])], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
+            mt.opt_s = secSince(mt.closeMs);
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
             spyNow = spy; paneNow = pane;
             const { fresh, acts } = B <= MARKS_UNTIL ? ld.onBar(B, spy, pane, (s) => optCache[s] || null) : stepOnly(B);
+            mt.decide_s = secSince(mt.closeMs);
             // orders first (Dec 3): the logged-only extras below take ~12 API calls; they used to run before the buy went in
             for (const a of acts) await handle(a);
+            if (acts.length || fresh.length) { // one timing line per minute that had a new mark or an order (log-only)
+              const S = api.stats || {}, P = apiSeen || {}, d = (k) => (S[k] || 0) - (P[k] || 0);
+              log("timing", { minute: last.timestamp.slice(11, 16), spy_s: mt.spy_s, opt_s: mt.opt_s, decide_s: mt.decide_s, orders_done_s: secSince(mt.closeMs), opt_tries: fr.tries, acts: acts.map((a) => a.type).join(",") || undefined,
+                public_since_last: { calls: d("calls"), http429: d("http429"), http5xx: d("http5xx"), netErr: d("netErr"), waitMs: d("waitMs"), avgMs: d("calls") ? Math.round(d("ms") / d("calls")) : undefined } });
+              apiSeen = { ...S };
+            }
             if (LIVE) { await workRest(B - 1); await checkRest(); }
             // logged-only extras for the new marks
             if (fresh.length) {

@@ -33,18 +33,22 @@ class PublicAPI {
   // HTTP with retries for 429 / 5xx / network blips (3 tries); anything else throws
   async raw(method, path, body, withAuth = true) {
     let last;
+    // request counters (Dec 3, log-only): the vibe bots log them each minute to see if Public's limits slow them down
+    const S = (this.stats = this.stats || { calls: 0, http429: 0, http5xx: 0, netErr: 0, waitMs: 0, ms: 0 });
     for (let i = 0; i < 3; i++) {
+      const t0 = Date.now(); S.calls++;
       try {
         const headers = { "Content-Type": "application/json" };
         if (withAuth) headers.Authorization = `Bearer ${this.token}`;
         const res = await fetch(BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
         const text = await res.text();
-        if (res.status === 429 || res.status >= 500) { last = new Error(`${method} ${path} -> HTTP ${res.status} ${text.slice(0, 200)}`); await sleep(1500 * (i + 1)); continue; }
+        S.ms += Date.now() - t0;
+        if (res.status === 429 || res.status >= 500) { if (res.status === 429) S.http429++; else S.http5xx++; last = new Error(`${method} ${path} -> HTTP ${res.status} ${text.slice(0, 200)}`); S.waitMs += 1500 * (i + 1); await sleep(1500 * (i + 1)); continue; }
         if (!res.ok) { const e = new Error(`${method} ${path} -> HTTP ${res.status} ${text.slice(0, 300)}`); e.status = res.status; throw e; }
         return text ? JSON.parse(text) : {};
       } catch (e) {
         if (e.status) throw e; // a real 4xx: don't retry
-        last = e;
+        last = e; S.netErr++; S.waitMs += 1500 * (i + 1);
         await sleep(1500 * (i + 1));
       }
     }
