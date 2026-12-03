@@ -117,7 +117,7 @@ async function main() {
   async function fetchFresh(syms, B) {
     const t0 = Date.now(); let pending = [...new Set(syms)], tries = 0;
     for (;;) {
-      for (const s of pending) await fetchOpt(s, Math.floor(Date.now() / 1000));
+      await Promise.all(pending.map((s) => fetchOpt(s, Math.floor(Date.now() / 1000)))); // all at once (Dec 3: was one by one)
       pending = pending.filter((s) => lastTod(optCache[s]) < B); tries++;
       if (!pending.length || Date.now() - t0 > 20000) break;
       await sleep(2500);
@@ -264,7 +264,7 @@ async function main() {
     log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / limit) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
     const o = await waitFill(id, 40000, () => checkPos(et().min - 570, p)), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
     if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s", p); }
-    core.confirmEntry(+o.averagePrice, f, p);
+    core.confirmEntry(+o.averagePrice, f, p, et().min - 570 - m.tod); // bar stop judged only on bars after the real fill (late marks)
     Object.assign(metaOf(p), { limit, spreadIn: q && q.spread });
     log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice });
     await placeTP(p);
@@ -396,15 +396,16 @@ async function main() {
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
             spyNow = spy; paneNow = pane;
             const { fresh, acts } = B <= MARKS_UNTIL ? ld.onBar(B, spy, pane, (s) => optCache[s] || null) : stepOnly(B);
+            // orders first (Dec 3): the logged-only extras below take ~12 API calls; they used to run before the buy went in
+            for (const a of acts) await handle(a);
+            if (LIVE) { await workRest(B - 1); await checkRest(); }
             // logged-only extras for the new marks
             if (fresh.length) {
-              const mk = await X.marketExtras(api, day, close, B, closedOnly, nowReal, mcache).catch((e) => ({ err: String(e.message).slice(0, 80) }));
+              const mk = await X.marketExtras(api, day, close, B, closedOnly, nowReal, mcache, SYM).catch((e) => ({ err: String(e.message).slice(0, 80) }));
               const gx = gex.levels(close);
               for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
             }
             for (const vm of fresh) if (vm.tod >= ld.tradeFrom) await degenSafe(() => degen.onMark(vm));
-            for (const a of acts) await handle(a);
-            if (LIVE) { await workRest(B - 1); await checkRest(); }
           }
           saveState(st);
         }
