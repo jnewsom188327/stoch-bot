@@ -4,13 +4,19 @@ name: Robinhood login
 # It opens a GitHub issue with the sign-in link; paste the address you land on as a comment there.
 on:
   workflow_dispatch:
+    inputs:
+      bot:
+        description: "Which bot to sign in: spy (the live SPY vibe bot) or degen (its own, separate MCP account)"
+        type: choice
+        options: [spy, degen]
+        default: spy
 
 permissions:
   contents: write
   issues: write
 
 concurrency:
-  group: rh-login
+  group: rh-login-${{ inputs.bot }}
   cancel-in-progress: true
 
 jobs:
@@ -29,14 +35,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
           RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
+          RH_LOGIN_FOR: ${{ inputs.bot }}
+          RH_TOKEN_FILE: ${{ inputs.bot == 'degen' && 'rh_tokens_degen.enc' || 'rh_tokens.enc' }}
         run: node spy0dte/rh_login.js
       - name: Save the (encrypted) login
         if: always()
         run: |
           git config user.name "spy0dte-bot"
           git config user.email "spy0dte-bot@users.noreply.github.com"
-          git add spy0dte/rh_tokens.enc 2>/dev/null || true
+          git add spy0dte/${{ inputs.bot == 'degen' && 'rh_tokens_degen.enc' || 'rh_tokens.enc' }} 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "Robinhood login saved (encrypted)"
+            git commit -m "Robinhood login saved (encrypted, ${{ inputs.bot }})"
             for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 5; done
           fi

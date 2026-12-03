@@ -15,6 +15,9 @@ const b64u = (b) => b.toString("base64").replace(/\+/g, "-").replace(/\//g, "_")
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const gh = (args, input) => execSync(`gh ${args}`, { input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
 const fs = require("fs");
+// RH_LOGIN_FOR=degen: the degenerate bot's own login (its own MCP account), saved to rh_tokens_degen.enc. It must never be the SPY bot's account.
+const DEGEN = process.env.RH_LOGIN_FOR === "degen";
+const SPY_ACCOUNT_LAST4 = "7145"; // the SPY vibe bot's MCP account
 function closeWith(issue, text) {
   fs.writeFileSync("/tmp/rh_comment.md", text);
   try { gh(`issue comment ${issue} -R ${REPO} --body-file /tmp/rh_comment.md`); } catch {}
@@ -39,17 +42,17 @@ async function main() {
   const state = b64u(crypto.randomBytes(16));
   const url = `${AUTH_URL}?` + new URLSearchParams({ response_type: "code", client_id, redirect_uri: REDIRECT, scope: "internal", state, code_challenge: challenge, code_challenge_method: "S256", resource: MCP_URL });
   const body = [
-    "**Robinhood login for the SPY 0DTE bot.** You have 20 minutes.",
+    DEGEN ? "**Robinhood login for the DEGEN bot (its own, separate account).** You have 20 minutes." : "**Robinhood login for the SPY 0DTE bot.** You have 20 minutes.",
     "",
     "1. Open this link (on a computer browser if your iPad keeps jumping to the Robinhood app):",
     "",
     url,
     "",
-    "2. Sign in to Robinhood and approve. Pick your **MCP** agent account if asked.",
+    DEGEN ? "2. Sign in to Robinhood. When it asks, **open a NEW MCP account** for this agent and follow the on-screen steps. **Do NOT pick your existing MCP account (••" + SPY_ACCOUNT_LAST4 + ")**: that's the SPY bot's money. If it only offers that one, stop here and don't approve." : "2. Sign in to Robinhood and approve. Pick your **MCP** agent account if asked.",
     "3. You'll land on a page that won't load (`localhost`). That's expected. **Copy the whole address** from the address bar (it starts with `http://localhost:1455/callback?code=`).",
     "4. **Right away** (the code expires in about a minute), paste it as a **comment on this issue**. Tip: have this issue open in a second tab so you can paste fast. The bot picks it up within 2 seconds, saves the login, and deletes your comment.",
   ].join("\n");
-  const issueUrl = gh(`issue create -R ${REPO} --title "Robinhood login: tap the link inside (20 min)" --body-file -`, body).trim();
+  const issueUrl = gh(`issue create -R ${REPO} --title "${DEGEN ? "DEGEN " : ""}Robinhood login: tap the link inside (20 min)" --body-file -`, body).trim();
   const issue = issueUrl.split("/").pop();
   console.log("login issue:", issueUrl);
 
@@ -96,8 +99,13 @@ async function main() {
   const br = new RobinhoodBroker({ log: (e, d) => console.log(e, JSON.stringify(d)) });
   const tools = await br.mcp.tools();
   const info = await br.setup();
+  if (DEGEN && String(info.account).slice(-4) === SPY_ACCOUNT_LAST4) {
+    try { fs.unlinkSync(require("./rh").TOKEN_FILE); } catch {}
+    closeWith(issue, `Not saved: this login landed on the SPY bot's MCP account (••${SPY_ACCOUNT_LAST4}). The degen bot needs its own account. Nothing was changed for the SPY bot. Tell Claude: we'll try a second Robinhood MCP account another way or use Alpaca.`);
+    throw new Error("degen login landed on the SPY bot's account: not saved");
+  }
   const bp = await br.optionsBuyingPower();
-  const msg = `Robinhood login saved ✓\n\n- Tools available: ${tools.length}\n- Agent account: ••••${info.account.slice(-4)} (${info.type}, ${info.optionLevel})\n- Buying power: $${bp.toFixed(2)}\n- Access token lasts ${j.expires_in}s; refresh token: ${j.refresh_token ? "yes" : "NO"}`;
+  const msg = `${DEGEN ? "DEGEN " : ""}Robinhood login saved ✓\n\n- Tools available: ${tools.length}\n- Agent account: ••••${info.account.slice(-4)} (${info.type}, ${info.optionLevel})\n- Buying power: $${bp.toFixed(2)}\n- Access token lasts ${j.expires_in}s; refresh token: ${j.refresh_token ? "yes" : "NO"}`;
   console.log(msg);
   closeWith(issue, msg);
 }
