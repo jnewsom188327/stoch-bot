@@ -39,7 +39,8 @@ function chartAt(bars, ts, isOpt, d) {
 function chartExtras(day, m, spyBars, paneOpt, optBars) {
   const d = m.s === "C" ? 1 : -1;
   const close = (() => { const b = spyBars.filter((x) => coreT(x) <= m.ts).pop(); return b ? +b.close : m.px; })();
-  const osi = (cp, K) => "SPY" + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
+  const und = m.sym && m.sym.length > 15 ? m.sym.slice(0, -15) : "SPY"; // Dec 3: the QQQ bot's pane extras looked up SPY contracts
+  const osi = (cp, K) => und + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
   const cs = osi("C", Math.floor(close) + 1), ps = osi("P", Math.ceil(close) - 1);
   const get = (s) => (paneOpt && paneOpt[s]) || optBars(s);
   const spy = chartAt(spyBars, m.ts, false, d);
@@ -70,14 +71,16 @@ class Gex {
 }
 
 // ---------- flow near the money + VIX / VIX1D (Public), once per minute at most ----------
-async function marketExtras(api, day, spot, B, closedOnly, nowReal, cache) {
+async function marketExtras(api, day, spot, B, closedOnly, nowReal, cache, sym = "SPY") {
   if (cache.B === B) return cache.v;
-  const osi = (cp, K) => "SPY" + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
+  const osi = (cp, K) => sym + day.slice(2, 4) + day.slice(5, 7) + day.slice(8, 10) + cp + String(K * 1000).padStart(8, "0");
   const K0 = Math.round(spot), out = { flow: null, vix: null, vix1d: null };
   try {
     const tot = { call: { v5: 0, v15: 0, p5: 0, p15: 0 }, put: { v5: 0, v15: 0, p5: 0, p15: 0 } };
-    for (let K = K0 - 2; K <= K0 + 2; K++) for (const [cp, side] of [["C", "call"], ["P", "put"]]) {
-      const bars = closedOnly(await api.bars(osi(cp, K), "OPTION"), nowReal);
+    const legs = []; for (let K = K0 - 2; K <= K0 + 2; K++) for (const [cp, side] of [["C", "call"], ["P", "put"]]) legs.push([cp, side, K]);
+    const got = await Promise.all(legs.map(([cp, , K]) => api.bars(osi(cp, K), "OPTION"))); // all at once (Dec 3: was one by one)
+    for (let n = 0; n < legs.length; n++) {
+      const side = legs[n][1], bars = closedOnly(got[n], nowReal);
       for (const b of bars) {
         const age = B - todOf(coreT(b)), v = +b.volume || 0, prem = v * +b.close * 100;
         if (age >= 0 && age < 15) { tot[side].v15 += v; tot[side].p15 += prem; if (age < 5) { tot[side].v5 += v; tot[side].p5 += prem; } }

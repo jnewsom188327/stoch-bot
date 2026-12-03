@@ -17,6 +17,7 @@ fs.mkdirSync(path.join(TMP, "vibe"));
 for (const f of fs.readdirSync(path.join(SRC, "vibe"))) if (/\.(js|json)$/.test(f) && f !== "state.json") fs.copyFileSync(path.join(SRC, "vibe", f), path.join(TMP, "vibe", f));
 
 const BF = path.join(SRC, "..", "results", "qqq", `bars_${day}.json`);
+fs.mkdirSync(path.join(TMP, "degen"), { recursive: true }); fs.copyFileSync(path.join(SRC, "degen", "shadow.js"), path.join(TMP, "degen", "shadow.js")); // vibebot.js requires it (Dec 3)
 fs.mkdirSync(path.join(TMP, "vibe_qqq"));fs.copyFileSync(path.join(SRC, "vibe_qqq", "rulebook.json"), path.join(TMP, "vibe_qqq", "rulebook.json"));
 process.env.VIBE_SYM="QQQ";process.env.VIBE_BROKER="public";process.env.VIBE_DIR="vibe_qqq";
 const B = JSON.parse(fs.readFileSync(BF, "utf8"));

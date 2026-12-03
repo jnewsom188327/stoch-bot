@@ -11,6 +11,12 @@ on:
   schedule:
     - cron: "20 13 * * 1-5"   # 9:20 AM New York in summer (EDT)
     - cron: "20 14 * * 1-5"   # 9:20 AM New York in winter (EST); the bot ignores whichever one isn't 9:20
+    # Backup starts (Dec 3): GitHub ran the 9:20 start at 10:54 AM on Dec 3 (both bots were started by hand at 9:52, after the
+    # 9:45 entry window opened). Whichever start comes first runs the day; the others queue behind it and exit ("Already ran today").
+    - cron: "3 14 * * 1-5"    # 9:03 AM EST / 10:03 AM EDT
+    - cron: "11 14 * * 1-5"   # 9:11 AM EST / 10:11 AM EDT
+    - cron: "3 13 * * 1-5"    # 9:03 AM EDT (in winter 8:03 AM: the bot exits before 9:00)
+    - cron: "11 13 * * 1-5"   # 9:11 AM EDT
   workflow_dispatch:
     inputs:
       mode:

@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "7 21 * * 1-5"   # 4:07 PM New York in winter (EST)
     - cron: "7 20 * * 1-5"   # 4:07 PM New York in summer (EDT); the other one finds the market still open and does nothing
+    # Backups (Dec 3): GitHub ran the 4:07 PM runs late or early (3:30 / 3:58 PM on Dec 3, so no bars were saved). Each backup only
+    # does the bot whose review for today isn't saved yet, so a run that already worked is never repeated (no duplicate issues).
+    - cron: "41 21 * * 1-5"  # 4:41 PM EST / 5:41 PM EDT
+    - cron: "23 22 * * 1-5"  # 5:23 PM EST / 6:23 PM EDT
+    - cron: "52 23 * * 1-5"  # 6:52 PM EST / 7:52 PM EDT
   workflow_dispatch:
     inputs:
       day:
@@ -32,14 +37,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Already reviewed today? (scheduled backups skip what's done)
+        id: done
+        run: |
+          D=$(TZ=America/New_York date +%F)
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            [ -f "spy0dte/vibe/reviews/$D.md" ] && echo "spy=yes" >> "$GITHUB_OUTPUT" && echo "SPY review for $D already saved."
+            [ -f "spy0dte/vibe_qqq/reviews/$D.md" ] && echo "qqq=yes" >> "$GITHUB_OUTPUT" && echo "QQQ review for $D already saved."
+          fi
+          true
       - name: Save today's bars from Public
-        if: github.event.inputs.day == ''
+        if: github.event.inputs.day == '' && steps.done.outputs.spy != 'yes'
         env:
           PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
           PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
         run: node spy0dte/vibe/pull_bars.js
       - name: Review
         id: review
+        if: steps.done.outputs.spy != 'yes'
         env:
           VIBE_MAX_OPEN: ${{ vars.VIBE_MAX_OPEN || '1' }}
         run: |
@@ -53,6 +68,7 @@ jobs:
       - name: QQQ bot (Public) - save today's QQQ bars and review it
         # Dec 3: the QQQ vibe trader on Public gets the same review from its own folder (spy0dte/vibe_qqq). Never fails the SPY review.
         continue-on-error: true
+        if: steps.done.outputs.qqq != 'yes'
         env:
           PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
           PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}

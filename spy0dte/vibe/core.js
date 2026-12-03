@@ -168,14 +168,20 @@ class VibeCore {
 
   // live: the runner reports the real fill (or that the entry failed)
   // (p: which trade; default the pending one / the first open one, as with one trade at a time)
-  confirmEntry(fillPx, qty, p = this.open.find((o) => o.pending) || this.pos) { if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false; }
+  // fillI (Dec 3 fix): bar index of the minute the order really filled. A mark seen late (11:30 SPY arrow reached the bot 15 min
+  // late) fills well after the rule's entry bar; the bar stop must only look at bars after the real fill, not the bars before it
+  // (on Dec 3 it sold 6 s after the fill on an 11:33 bar low, at +7.1% instead of the +10% sell). The 60-bar limit counts from the fill too.
+  confirmEntry(fillPx, qty, p = this.open.find((o) => o.pending) || this.pos, fillI = null) {
+    if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false;
+    if (fillI != null && fillI > p.i) { p.iFill = fillI; p.j = Math.max(p.j ?? p.i, fillI); }
+  }
   entryFailed(why, p = this.open.find((o) => o.pending) || this.pos) { if (!p) return; this.open = this.open.filter((o) => o !== p); this.sync(); this.log("entry_failed", { setup: p.s.id, mark: p.m.t, why }); }
 
   // exits, exactly like ex() in the reference: from the bar after the entry, stop first, then the +10% take-profit; 60 bars max
   walkPos(T, out) {
     const p = this.pos; if (!p || p.pending || p.exiting) return;
     const x = p.s.exit, sl = x.stop_pct / 100, tp = x.trim.at_pct / 100, m = p.m, base = this.exact ? p.px : p.fillPx;
-    const P = view(m.P, T - m.tod), end = Math.min(P.done ? P.n : Infinity, p.i + 61);
+    const P = view(m.P, T - m.tod), end = Math.min(P.done ? P.n : Infinity, (p.iFill ?? p.i) + 61);
     const L = (j) => (m.e * (1 + P.l[j] / 1000)) / base - 1, H = (j) => (m.e * (1 + P.h[j] / 1000)) / base - 1, C = (j) => (m.e * (1 + P.c[j] / 1000)) / base - 1;
     for (let j = (p.j == null ? p.i : p.j) + 1; j < Math.min(end, P.n); j++) {
       p.j = j;
