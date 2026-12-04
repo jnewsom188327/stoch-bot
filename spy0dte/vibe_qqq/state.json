@@ -1,5 +1,5 @@
 {
- "balance": 368.26,
+ "balance": 231.12,
  "trades": [
   {
    "id": "2026-12-03|10:36|A||P",
@@ -132,15 +132,62 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 1.14
+  },
+  {
+   "id": "2026-12-04|10:45|P|put|P",
+   "day": "2026-12-04",
+   "t": "10:45",
+   "setup": "put_pane_trend2",
+   "sym": "QQQ261204P00655000",
+   "q": 1,
+   "px": 2.88,
+   "fill": 2.88,
+   "v": -0.2499999999999999,
+   "ret": -25,
+   "pnl": -72,
+   "eq": 288.12,
+   "why": "stop -25%",
+   "mins": 0,
+   "start": 75,
+   "stop": 80,
+   "live": true,
+   "spreadIn": 0.02,
+   "spreadOut": 0.01,
+   "limit": 2.88
+  },
+  {
+   "id": "2026-12-04|11:23|A||P",
+   "day": "2026-12-04",
+   "t": "11:23",
+   "setup": "q_arrow_put_fg_dot",
+   "sym": "QQQ261204P00657000",
+   "q": 1,
+   "px": 2.1,
+   "fill": 2.1,
+   "v": -0.27142857142857146,
+   "ret": -27.1,
+   "pnl": -57,
+   "eq": 231.12,
+   "why": "stop -25%",
+   "mins": 0,
+   "start": 113,
+   "stop": 116,
+   "live": true,
+   "spreadIn": 0.02,
+   "spreadOut": 0.02,
+   "limit": 2.14
   }
  ],
- "lastRunDay": "2026-12-03",
- "day": "2026-12-03",
- "dayStart": 237.26,
- "dayPeak": 0.5521368962319819,
- "losses": 0,
- "lost": [],
+ "lastRunDay": "2026-12-04",
+ "day": "2026-12-04",
+ "dayStart": 360.12,
+ "dayPeak": 0,
+ "losses": 2,
+ "lost": [
+  "put_pane_trend2",
+  "q_arrow_put_fg_dot"
+ ],
  "locked": false,
- "busy": 144,
+ "busy": 117,
  "halt": null
 }
