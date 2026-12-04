@@ -1,5 +1,5 @@
 {
- "balance": 1081.04,
+ "balance": 1080.84,
  "trades": [
   {
    "id": "2026-12-01|10:11|P|SPY|C",
@@ -288,13 +288,13 @@
    "limit": 0.87
   }
  ],
- "lastRunDay": "2026-12-03",
- "day": "2026-12-03",
- "dayStart": 1040.04,
- "dayPeak": 0.03942156070920344,
+ "lastRunDay": "2026-12-04",
+ "day": "2026-12-04",
+ "dayStart": 1080.84,
+ "dayPeak": 0,
  "losses": 0,
  "lost": [],
  "locked": false,
- "busy": 143,
+ "busy": -1,
  "halt": null
 }
