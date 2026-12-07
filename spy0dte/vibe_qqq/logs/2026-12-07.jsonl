@@ -1,0 +1,6 @@
+{"at":"08:08:02","event":"public","account":"…4008","type":"public","optionLevel":""}
+{"at":"08:08:02","event":"start","bot":"vibe trader","rulebook":"2026-12-03 v1 (QQQ, Nov 3-Dec 1)","sym":"QQQ","mode":"LIVE (Public)","maxContracts":3,"maxOpen":2,"setupsOff":{},"balance":231.12}
+{"at":"08:08:02","event":"check_robinhood","buyingPower":231.26,"openPositions":0,"openOrders":0}
+{"at":"08:08:03","event":"check_spy_bars","count":390,"last":"2026-12-04T15:59:00-05:00"}
+{"at":"08:08:03","event":"check_contract","sym":"QQQ261204C00655000","q":{"instrument":{"symbol":"QQQ261204C00655000","type":"OPTION"},"outcome":"UNKNOWN","last":null,"lastTimestamp":null,"bid":null,"bidSize":null,"bidTimestamp":null,"ask":null,"askSize":null,"askTimestamp":null,"volume":null,"openInterest":null,"previousClose":null,"oneDayChange":null,"optionDetails":null,"bondDetails":null},"option_id":"QQQ261204C00655000"}
+{"at":"08:08:03","event":"check_rulebook","setups":["q_arrow_put_fg_dot","call_pane_trend","dot_put_strong","dot_put_trend_fg","put_pane_trend2","spy_pane_put_strong"],"priority":["q_arrow_put_fg_dot","call_pane_trend","dot_put_strong","dot_put_trend_fg","put_pane_trend2","spy_pane_put_strong"],"size":1}
