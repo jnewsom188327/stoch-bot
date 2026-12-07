@@ -3,3 +3,6 @@ day,time,setup,sym,fill,real_pct,shadow_pct,armed,best_seen_pct,why,minutes,trai
 2026-12-03,11:22,call_pane_trend,SPY261203C00739000,1.35,10.4,-25.9,0,8.1,stop -25%,6,-25.9,stop -25%,-25.9,stop -25%
 2026-12-03,11:30,call_pane_trend,SPY261203C00740000,0.98,7.1,9.2,1,11.2,ratchet stop,0,9.2,trail 5 off the high,-16.3,first red 1-min bar
 2026-12-03,11:50,call_pane_trend,SPY261203C00740000,0.83,10.8,9.6,1,12,ratchet stop,1,9.6,trail 5 off the high,-1.2,first red 1-min bar
+2026-12-07,11:49,put_pane_trend2,SPY261207P00720000,0.94,-25.5,-26.6,0,4.3,stop -25%,4,,,,
+2026-12-07,11:51,put_pane_trend2,SPY261207P00721000,1.18,10.2,9.3,1,11.9,ratchet stop,8,,,,
+2026-12-07,12:18,call_pane_trend,SPY261207C00722000,0.84,-26.2,-27.4,0,0,stop -25%,6,-27.4,stop -25%,-27.4,stop -25%
