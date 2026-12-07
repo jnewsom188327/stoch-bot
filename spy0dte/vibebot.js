@@ -114,6 +114,8 @@ async function main() {
   // bar stop came a full minute late). Re-fetch until each contract has the bar of minute B, for up to 20 s (a contract that didn't
   // trade that minute never gets one).
   const lastTod = (bars) => { const b = bars && bars[bars.length - 1]; if (!b) return -1; const t = coreT(b); return (((t % 86400) + 86400) % 86400) / 60 - 570; };
+  // the option's close at a given minute (the rule's price for a mark at that minute)
+  const closeAt = (sym, tod) => { const b = (optCache[sym] || []).find((x) => { const t = coreT(x); return (((t % 86400) + 86400) % 86400) / 60 - 570 === tod; }); return b ? +b.close : null; };
   async function fetchFresh(syms, B) {
     const t0 = Date.now(); let pending = [...new Set(syms)], tries = 0;
     for (;;) {
@@ -279,7 +281,11 @@ async function main() {
     if (core.slotsFull() || rest) return;
     for (const w of core.activeRests().sort((a, b) => a.pr - b.pr)) {
       if (core.restSkip(w, T)) continue;
-      const limit = Math.floor(w.m.e * 0.95 * 100 + 1e-6) / 100;
+      // 5% under the mark's price. A mark that reached the bot late (Dec 4 QQQ: a pane mark seen 2 bars late, the put had run ~20%)
+      // would otherwise be priced off the live quote and chase the run: never bid above 5% under the option's close at the mark minute.
+      const ruleE = closeAt(w.m.sym, w.m.tod), base = ruleE > 0 && ruleE < w.m.e ? ruleE : w.m.e;
+      const limit = Math.floor(base * 0.95 * 100 + 1e-6) / 100;
+      if (base !== w.m.e) log("rest_late_mark", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, live_price: w.m.e, mark_close: ruleE, limit, note: "late mark: bid at the rule's price, not the run-up" });
       const size = w.s.size.base === "full" ? 1 : 0.5;
       const q0 = Math.floor((st.balance * rb.account.size_pct_of_account * size) / (limit * 100));
       const { qty } = await sizeFor(q0, limit);
