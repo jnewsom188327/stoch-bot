@@ -1,5 +1,5 @@
 {
- "balance": 231.12,
+ "balance": 231.26,
  "trades": [
   {
    "id": "2026-12-03|10:36|A||P",
@@ -178,16 +178,13 @@
    "limit": 2.14
   }
  ],
- "lastRunDay": "2026-12-04",
- "day": "2026-12-04",
- "dayStart": 360.12,
+ "lastRunDay": "2026-12-07",
+ "day": "2026-12-07",
+ "dayStart": 231.26,
  "dayPeak": 0,
- "losses": 2,
- "lost": [
-  "put_pane_trend2",
-  "q_arrow_put_fg_dot"
- ],
+ "losses": 0,
+ "lost": [],
  "locked": false,
- "busy": 117,
+ "busy": -1,
  "halt": null
 }
