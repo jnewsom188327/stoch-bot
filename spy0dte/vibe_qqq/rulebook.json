@@ -287,17 +287,53 @@
       },
       "evidence": "On their own: SPY 13/15 (87%), QQQ 17/19 (89%).",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+    },
+    {
+      "id": "dot_put_first",
+      "name": "White dot puts · first of its kind",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "first_of_kind"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "QQQ Nov 3-Dec 4 on its own: 20/21 (95%), all 21 days, avg +8.3%, last 10 9/10; adds 16 trades (15 won) the other setups don't take.",
+      "added": "2026-12-07 (user approved, live)"
     }
   ],
   "priority": [
+    "dot_put_strong",
+    "dot_put_first",
+    "dot_put_trend_fg",
     "q_arrow_put_fg_dot",
     "call_pane_trend",
-    "dot_put_strong",
-    "dot_put_trend_fg",
-    "put_pane_trend2",
-    "spy_pane_put_strong"
+    "spy_pane_put_strong",
+    "put_pane_trend2"
   ],
-  "priority_note": "Puts first where they fire together; arrow puts at the mark buy at once.",
+  "priority_note": "Strongest first (Dec 7, user: the strongest setup wins a shared mark): ordered by QQQ win rate Nov 3-Dec 4.",
   "log_every_mark": {
     "why": "Every mark gets logged, taken or skipped, with everything below, so the nightly review can re-score and adjust.",
     "fields": [
