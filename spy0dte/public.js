@@ -23,7 +23,9 @@ class PublicAPI {
       const a = await this.req("GET", "/userapigateway/trading/account");
       const accts = (a && a.accounts) || [];
       const brk = accts.filter((x) => String(x.accountType || "").toUpperCase() === "BROKERAGE");
-      const pick = brk.length === 1 ? brk[0] : accts.length === 1 ? accts[0] : null;
+      // several brokerage accounts (Dec 7: a new cash account with no options appeared): the bots trade options, so take the one account that can
+      const opt = brk.filter((x) => x.optionsLevel && String(x.optionsLevel).toUpperCase() !== "NONE");
+      const pick = brk.length === 1 ? brk[0] : opt.length === 1 ? opt[0] : accts.length === 1 ? accts[0] : null;
       if (!pick) throw new Error(`Public: found ${accts.length} accounts; set the PUBLIC_ACCOUNT_ID variable to pick one`);
       this.accountId = pick.accountId;
     }
