@@ -6,8 +6,14 @@
 const DISABLED = {
   dot_put_stall: "off for now (live first_dots also counts dots the backtest had no reading for)",
   spy_pane_put_strong: "log-only from Dec 3 (76% won, 5 of 8 since Nov 17)",
+  // Dec 8 (user approved): cold on both symbols: SPY 77% (58-89%), edge +1.8%, 1 of 5 in the last 5 days (p<0.01); QQQ 80%, 0 of 3.
+  put_pane_trend2: "log-only from Dec 8 (cold on SPY and QQQ: 1 of 5 / 0 of 3 last 5 days)",
 };
-module.exports = { DISABLED };
+// The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
+const DISABLED_QQQ = {
+  put_pane_trend2: "log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7)",
+};
+module.exports = { DISABLED, DISABLED_QQQ };
 
 // LOG-ONLY setups (never traded): scored every day by the daily review (vibe/review.js) from Dec 2, 2026 on.
 // Promote one only with the user's OK, after 85%+ won on 15+ NEW trades (days after "since").

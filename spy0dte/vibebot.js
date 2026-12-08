@@ -33,7 +33,7 @@ const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "
 const RATCHET_ARM_PCT = 10; // ratchet shadow (log-only): arms once the polled bid is this % over the fill
 const WEAK_SETUPS = new Set(["arrow_call_stall", "q_arrow_put_fg_dot", "dot_put_strong", "call_pane_trend"]); // the strongest setups: weakness exits logged (see shadowTick)
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
-const DISABLED = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
+const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings").DISABLED_QQQ : process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
 const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
