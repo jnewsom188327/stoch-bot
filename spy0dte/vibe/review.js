@@ -338,7 +338,7 @@ function seasons({ setups, rec, days, day, marks, dayTempo, dayRet }) {
     const r = rec[s.id].filter((x) => x.d <= day), l5 = r.filter((x) => last5.includes(x.d)), pre = r.filter((x) => !last5.includes(x.d));
     const A = stat(r), F = stat(l5);
     const pW = l5.length && pre.length ? ST.fisher(W(l5), l5.length - W(l5), W(pre), pre.length - W(pre)) : 1, pE = ST.welchP(l5.map((x) => x.v), pre.map((x) => x.v)), p = Math.min(pW, pE);
-    const down = F.m < ST.mean(pre.map((x) => x.v)), sig = l5.length >= 3 && p < 0.1;
+    const diff = F.m - ST.mean(pre.map((x) => x.v)), down = diff < 0, sig = l5.length >= 3 && p < 0.1 && Math.abs(diff) >= 0.005; // identical records (e.g. 5/5 at +10% vs 16/16) are not a change
     const season = l5.length < 3 ? "quiet (under 3 trades)" : F.m < 0 && sig ? "🔴 cold" : sig && down ? "🟡 cooling" : sig && !down ? "🔥 heating" : down ? "🟢 steady (dip not significant)" : "🟢 steady";
     if (/cold/.test(season)) tally.cold.push(s.id); else if (/cooling/.test(season)) tally.cooling.push(s.id); else if (/heating/.test(season)) tally.heating.push(s.id);
     L.push(`| ${s.id}${s.added ? " (trend)" : ""} | ${A.n} | ${P(A.wr)} (${P(A.ci[0])}–${P(A.ci[1])}) | ${ep(A.m)} (${isNaN(A.h) ? "–" : `${ep(A.m - A.h)} to ${ep(A.m + A.h)}`}) | ${P(A.be)} | ${P(A.pEdge)} | ${l5.length ? `${W(l5)}/${l5.length} · ${ep(F.m)}` : "–"} | ${l5.length && pre.length ? `p=${p.toFixed(2)}` : "–"} | ${season} |`);
