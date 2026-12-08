@@ -15,6 +15,7 @@ for (const f of fs.readdirSync(SRC)) if (f.endsWith(".js")) fs.copyFileSync(path
 fs.mkdirSync(path.join(TMP, "vibe"));
 for (const f of fs.readdirSync(path.join(SRC, "vibe"))) if (/\.(js|json)$/.test(f) && f !== "state.json") fs.copyFileSync(path.join(SRC, "vibe", f), path.join(TMP, "vibe", f));
 fs.mkdirSync(path.join(TMP, "degen"), { recursive: true }); fs.copyFileSync(path.join(SRC, "degen", "shadow.js"), path.join(TMP, "degen", "shadow.js")); // degen dry run (paper), writes into the temp copy
+fs.mkdirSync(path.join(TMP, "flow"), { recursive: true }); for (const f of ["engine.js", "shadow.js"]) fs.copyFileSync(path.join(SRC, "flow", f), path.join(TMP, "flow", f)); // flow scalper (paper)
 
 const BF = [path.join(SRC, "vibe", "bars", `bars_${day}.json`), path.join(SRC, "..", "results", `bars_${day}.json`), path.join(SRC, "vibe", "parity", `bars_${day}.json`)].find((f) => fs.existsSync(f));
 const B = JSON.parse(fs.readFileSync(BF, "utf8"));
