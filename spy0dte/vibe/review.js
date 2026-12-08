@@ -12,7 +12,7 @@ const { loadRulebook, standalone, yes, triggerOk } = require("./core");
 const { dayFiles, runReplay } = require("./replay");
 // VIBE_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): review the QQQ Public bot from its own folder and rulebook (no disabled or log-only setups).
 const OTHER = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe";
-const { DISABLED, SHADOW = [] } = OTHER ? { DISABLED: {}, SHADOW: [] } : require("./settings");
+const { DISABLED, SHADOW = [] } = OTHER ? { DISABLED: process.env.VIBE_DIR === "vibe_qqq" ? require("./settings").DISABLED_QQQ : {}, SHADOW: [] } : require("./settings");
 const CVF = require("../cleanvf");
 const { osi } = require("../marks");
 const { geometryReport, makeMeasurer } = require("./geometry");

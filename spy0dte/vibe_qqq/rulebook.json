@@ -322,11 +322,48 @@
       },
       "evidence": "QQQ Nov 3-Dec 4 on its own: 20/21 (95%), all 21 days, avg +8.3%, last 10 9/10; adds 16 trades (15 won) the other setups don't take.",
       "added": "2026-12-07 (user approved, live)"
+    },
+    {
+      "id": "dot_put_shrink_day",
+      "name": "White dot puts · candles shrinking + day going your way",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "shrinking",
+        "day_your_way"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "QQQ Nov 3-Dec 7 on its own: 20/21 (95%), 10 days, last 10 10/10; in the account 13/14. SPY: 26/28 (93%), last 10 10/10.",
+      "added": "2026-12-08 (user approved; held on SPY and QQQ)"
     }
   ],
   "priority": [
     "dot_put_strong",
     "dot_put_first",
+    "dot_put_shrink_day",
     "dot_put_trend_fg",
     "q_arrow_put_fg_dot",
     "call_pane_trend",
