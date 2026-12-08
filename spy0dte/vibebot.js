@@ -19,6 +19,7 @@ const { VibeCore, loadRulebook } = require("./vibe/core");
 const { LiveDay } = require("./vibe/live");
 const X = require("./vibe/extras");
 const { DegenShadow } = require("./degen/shadow");
+const { FlowShadow } = require("./flow/shadow");
 
 // QQQ on Public (Dec 3): VIBE_SYM=QQQ VIBE_BROKER=public VIBE_DIR=vibe_qqq runs the same bot on QQQ with orders to Public,
 // its own rulebook (<VIBE_DIR>/rulebook.json), state, logs and summaries. Defaults = the SPY Robinhood bot, unchanged.
@@ -154,6 +155,9 @@ async function main() {
 
   // DEGEN DRY RUN (Dec 3, paper only, SPY only, never orders): spy0dte/degen/shadow.js. Every call is fenced off so it can never stop the bot.
   const degen = SYM === "SPY" && process.env.DEGEN !== "no" ? new DegenShadow({ day, log, quote, bars: (s) => optCache[s] || null, hardClose: HARD_CLOSE }) : null;
+  // FLOW SCALPER PAPER RUN (Dec 8, paper only, SPY and QQQ, never orders): spy0dte/flow. Fenced off like degen; runs after the orders.
+  const flow = process.env.FLOW !== "no" ? new FlowShadow({ day, dir: DIR, log, bars: (s) => optCache[s] || null }) : null;
+  const flowSafe = (f) => { if (!flow) return; try { f(); } catch (e) { log("flow_err", { err: String((e && e.message) || e).slice(0, 160) }); } };
   const degenSafe = async (f) => { if (!degen) return; try { await f(); } catch (e) { log("degen_err", { err: String((e && e.message) || e).slice(0, 160) }); } };
 
   const ld = new LiveDay({
@@ -398,10 +402,10 @@ async function main() {
           mt = { closeMs: (lastBarT + 60) * 1000 }; mt.spy_s = secSince(mt.closeMs);
           const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
           gex.tick();
-          if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching"))) {
+          if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching") || (flow && flow.active()))) {
             const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
-            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : [])])], B);
+            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
             mt.opt_s = secSince(mt.closeMs);
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
@@ -425,6 +429,7 @@ async function main() {
               for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
             }
             for (const vm of fresh) if (vm.tod >= ld.tradeFrom) await degenSafe(() => degen.onMark(vm));
+            flowSafe(() => flow.onBar(B, B <= MARKS_UNTIL ? ps : null));
           }
           saveState(st);
         }
@@ -440,7 +445,7 @@ async function main() {
       break;
     }
     const tod = et().min - 570;
-    if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching") && !(degen && degen.active())) break;
+    if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching") && !(degen && degen.active()) && !(flow && flow.active())) break;
     await sleep((LIVE && (core.open.length || rest || shadowsActive())) || (degen && degen.active()) ? 2000 : 5000);
   }
   for (const x of shadows) if (x.extra) for (const v of [x.extra.trail, x.extra.red]) if (!v.done) { v.done = true; v.why = "bot stopped"; v.pct = ""; }
@@ -452,6 +457,7 @@ async function main() {
   writeTrades(st);
   writeRatchetLog(day, shadows, st);
   writeSummary({ day, live: LIVE, st, events, rows: dayRows, error, sawToday });
+  flowSafe(() => { const md = flow.finish(et().min - 570); fs.appendFileSync(path.join(DIR, "summaries", `${day}.md`), "\n" + md.replace(/^## /, "### ")); });
   await degenSafe(async () => { degen.finish(); const f = path.join(__dirname, "degen", "summaries", `${day}.md`); if (fs.existsSync(f)) fs.appendFileSync(path.join(DIR, "summaries", `${day}.md`), "\n" + fs.readFileSync(f, "utf8").replace(/^## /, "### ")); });
 
   // after 3:00 PM: no new marks; finish the open trade / watches on their contracts' bars
