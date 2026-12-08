@@ -1,5 +1,5 @@
 {
- "balance": 1046.84,
+ "balance": 1051.69,
  "trades": [
   {
    "id": "2026-12-01|10:11|P|SPY|C",
@@ -352,18 +352,37 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 0.84
+  },
+  {
+   "id": "2026-12-08|12:22|P|call|C",
+   "day": "2026-12-08",
+   "t": "12:22",
+   "setup": "call_pane_trend",
+   "sym": "SPY261208C00723000",
+   "q": 1,
+   "px": 0.48,
+   "fill": 0.48,
+   "v": 0.10416666666666674,
+   "ret": 10.4,
+   "pnl": 5,
+   "eq": 1051.69,
+   "why": "+10%",
+   "mins": 1,
+   "start": 178,
+   "stop": 179,
+   "live": true,
+   "spreadIn": 0.01,
+   "spreadOut": 0.01,
+   "limit": 0.48
   }
  ],
- "lastRunDay": "2026-12-07",
- "day": "2026-12-07",
- "dayStart": 1080.84,
- "dayPeak": 0,
- "losses": 2,
- "lost": [
-  "put_pane_trend2",
-  "call_pane_trend"
- ],
+ "lastRunDay": "2026-12-08",
+ "day": "2026-12-08",
+ "dayStart": 1046.69,
+ "dayPeak": 0.0047769635708758695,
+ "losses": 0,
+ "lost": [],
  "locked": false,
- "busy": 177,
+ "busy": 180,
  "halt": null
 }
