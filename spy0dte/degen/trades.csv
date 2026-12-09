@@ -1,2 +1,4 @@
 day,t,k,src,s,sym,mark,limit,fill,by,fill_after_min,added,add_sold,exit_bid,result_pct,best_pct,worst_pct,minutes,why,contracts,pnl,balance,ask_balance,lowest_ask
 ,11:58,A,,P,SPY261207P00723000,2.03,1.92,,none,,,,,,,,,,,,,,2.03
+2026-12-09,10:24,D,,C,SPY261209C00724000,3.49,3.31,3.31,ask,0.3,0,0,2.84,-7.1,2.1,-21.5,10,x printed (out at 10 min),3,-70.5,929.5,929.5,
+2026-12-09,2:41,P,SPY,P,SPY261209P00722000,3.42,3.24,3.24,bar,1,1,1,3.24,5.5,32.1,-14.2,8,breakeven,2,35.64,965.14,929.5,
