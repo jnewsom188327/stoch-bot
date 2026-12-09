@@ -8,6 +8,9 @@ const DISABLED = {
   spy_pane_put_strong: "log-only from Dec 3 (76% won, 5 of 8 since Nov 17)",
   // Dec 8 (user approved): cold on both symbols: SPY 77% (58-89%), edge +1.8%, 1 of 5 in the last 5 days (p<0.01); QQQ 80%, 0 of 3.
   put_pane_trend2: "log-only from Dec 8 (cold on SPY and QQQ: 1 of 5 / 0 of 3 last 5 days)",
+  // Dec 9 (user approved): cold on SPY: 4 of the last 10 on the bars, 4 of 9 last 5 days (p=0.01); live 4 of 6, -$39 (Dec 7 -$22, Dec 9 -$52).
+  // SPY only: on QQQ it is still 8 of 11 last 5 days and 4 of 5 live, so it keeps trading there.
+  call_pane_trend: "log-only from Dec 10 on SPY (cold: 4 of last 10, live 4 of 6 for -$39)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {
