@@ -12,7 +12,7 @@ const { loadRulebook, standalone, yes, triggerOk } = require("./core");
 const { dayFiles, runReplay } = require("./replay");
 // VIBE_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): review the QQQ Public bot from its own folder and rulebook (no disabled or log-only setups).
 const OTHER = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe";
-const { DISABLED, SHADOW = [] } = OTHER ? { DISABLED: process.env.VIBE_DIR === "vibe_qqq" ? require("./settings").DISABLED_QQQ : {}, SHADOW: [] } : require("./settings");
+const { DISABLED, SHADOW = [] } = OTHER ? (process.env.VIBE_DIR === "vibe_qqq" ? { DISABLED: require("./settings").DISABLED_QQQ, SHADOW: require("./settings").SHADOW_QQQ } : { DISABLED: {}, SHADOW: [] }) : require("./settings");
 const CVF = require("../cleanvf");
 const { osi } = require("../marks");
 const { geometryReport, makeMeasurer } = require("./geometry");
@@ -198,7 +198,7 @@ function main() {
     for (const sh of SHADOW) {
       // a candidate may list several triggers (one signal per minute and side when a dot and a pane arrow print together) and its own exit
       const trigs = sh.triggers || [sh.trigger], once = new Set();
-      const s = { window: rb.account.entry_window, exit: sh.exit || setups[0].exit, entry: { type: sh.entry } };
+      const s = { window: sh.window || rb.account.entry_window, exit: sh.exit || setups[0].exit, entry: { type: sh.entry } };
       const r = marks.filter((m) => trigs.some((t) => triggerOk(m, t)) && sh.require.every((a) => yes(m, a)))
         .filter((m) => { const k = `${m.d}|${m.t}|${m.s}`; if (once.has(k)) return false; once.add(k); return true; })
         .map((m) => ({ m, o: standalone(m, s) })).filter((x) => x.o);
