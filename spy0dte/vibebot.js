@@ -192,7 +192,7 @@ async function main() {
     p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
     log("order_tp", { sym: p.m.sym, qty: p.q, limit: p.tpPx });
-    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0, extra: WEAK_SETUPS.has(p.s.id) ? { trail: { best: -1e9 }, red: {} } : null });
+    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0, path: new Map(), extra: WEAK_SETUPS.has(p.s.id) ? { trail: { best: -1e9 }, red: {} } : null });
   }
 
   // RATCHET SHADOW (Dec 3, log-only, no orders): what "at +10% lock the stop at +10%, then raise it 5% for every 5% gained" would
@@ -214,6 +214,8 @@ async function main() {
         const q = await quote(x.sym).catch(() => null);
         if (!q || !(q.bid > 0)) continue;
         const g = (q.bid / x.fill - 1) * 100;
+        // BID PATH (Dec 10, log-only): per minute since the fill, the lowest/highest bid and highest ask this bot polled (every ~2 s) -> bidpath_log.csv
+        if (x.path) { const mk = Math.floor((Date.now() - x.at) / 60000); let c = x.path.get(mk); if (!c) { c = { bidLo: q.bid, bidHi: q.bid, askHi: q.ask, n: 0 }; x.path.set(mk, c); } c.bidLo = Math.min(c.bidLo, q.bid); c.bidHi = Math.max(c.bidHi, q.bid); c.askHi = Math.max(c.askHi, q.ask || 0); c.n++; }
         const mins = (Date.now() - x.at) / 60000, timeUp = mins >= 60 ? "60 min" : tod >= HARD_CLOSE ? "3:25 PM close" : null;
         if (!x.done) {
           x.best = Math.max(x.best, g);
@@ -526,6 +528,12 @@ function writeMarksLog(rows) {
 }
 function writeRatchetLog(day, shadows, st) {
   if (!shadows.length) return;
+  try { // one row per trade per minute: how the bid really moved, so exits (5%/10% splits, runners, early cuts) can be replayed on real bids
+    const BF = path.join(DIR, "bidpath_log.csv"), BH = ["day", "time", "setup", "sym", "fill", "minute", "bid_lo", "bid_hi", "ask_hi", "pct_lo", "pct_hi", "polls"];
+    const br = [];
+    for (const x of shadows) if (x.path) for (const [m, v] of [...x.path.entries()].sort((a, b) => a[0] - b[0])) br.push([day, x.t, x.setup, x.sym, x.fill, m, v.bidLo, v.bidHi, v.askHi, +((v.bidLo / x.fill - 1) * 100).toFixed(1), +((v.bidHi / x.fill - 1) * 100).toFixed(1), v.n].join(","));
+    if (br.length) fs.appendFileSync(BF, (fs.existsSync(BF) ? "" : BH.join(",") + "\n") + br.join("\n") + "\n");
+  } catch (e) { /* log-only: never let this touch the run */ }
   const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes", "trail_pct", "trail_why", "red_pct", "red_why"];
   if (fs.existsSync(F)) { // columns added at the end (weakness exits, Dec 3): extend the header; older rows leave them blank
     const txt = fs.readFileSync(F, "utf8"), nl = txt.indexOf("\n"), h = nl < 0 ? txt : txt.slice(0, nl), want = H.join(",");

@@ -80,7 +80,7 @@ jobs:
         run: |
           git config user.name "spy0dte-bot"
           git config user.email "spy0dte-bot@users.noreply.github.com"
-          git add spy0dte/vibe/state.json spy0dte/vibe/trades.csv spy0dte/vibe/marks_log.csv spy0dte/vibe/ratchet_log.csv spy0dte/vibe/summaries spy0dte/vibe/logs spy0dte/vibe/flow spy0dte/degen spy0dte/rh_tokens.enc 2>/dev/null || true
+          git add spy0dte/vibe/state.json spy0dte/vibe/trades.csv spy0dte/vibe/marks_log.csv spy0dte/vibe/ratchet_log.csv spy0dte/vibe/bidpath_log.csv spy0dte/vibe/summaries spy0dte/vibe/logs spy0dte/vibe/flow spy0dte/degen spy0dte/rh_tokens.enc 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "vibe $(TZ=America/New_York date +%F)"
             for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
