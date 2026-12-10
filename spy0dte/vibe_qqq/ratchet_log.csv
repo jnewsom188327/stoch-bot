@@ -15,3 +15,7 @@ day,time,setup,sym,fill,real_pct,shadow_pct,armed,best_seen_pct,why,minutes,trai
 2026-12-09,9:56,dot_put_first,QQQ261209P00653000,3.57,10.1,8.7,1,10.4,ratchet stop,26,,,,
 2026-12-09,11:04,call_pane_trend,QQQ261209C00655000,2.98,-22.8,-25.5,0,5.7,stop -25%,20,-25.5,stop -25%,-25.5,stop -25%
 2026-12-09,12:49,dot_put_trend_fg,QQQ261209P00650000,3.03,10.2,9.2,1,11.6,ratchet stop,6,,,,
+2026-12-10,11:16,dot_put_strong,QQQ261210P00642000,2.54,10.2,8.3,1,10.6,ratchet stop,0,8.3,trail 5 off the high,44.1,first red 1-min bar
+2026-12-10,11:57,spy_pane_put_strong,QQQ261210P00641000,2.43,10.3,9.5,1,10.7,ratchet stop,1,,,,
+2026-12-10,11:58,dot_put_strong,QQQ261210P00639000,1.75,10.3,9.1,1,12,ratchet stop,4,9.1,trail 5 off the high,31.4,first red 1-min bar
+2026-12-10,12:35,spy_pane_put_strong,QQQ261210P00639000,2.1,10,9,1,13.3,ratchet stop,1,,,,
