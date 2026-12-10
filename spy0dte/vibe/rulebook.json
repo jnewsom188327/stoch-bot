@@ -87,10 +87,10 @@
       ],
       "veto": [],
       "entry": {
-        "type": "bid_under",
+        "type": "first_green_close",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 10
       },
       "size": {
         "base": "full"
@@ -103,7 +103,8 @@
         },
         "cut_if_not_green_by_min": null
       },
-      "evidence": "17 trades over 10 days, Nov 3-30: won 88%, avg +12.5% Exit: all out at +10% (quick exits free the account for the next setup)."
+      "evidence": "17 trades over 10 days, Nov 3-30: won 88%, avg +12.5% Exit: all out at +10% (quick exits free the account for the next setup).",
+      "entry_note": "Dec 10 (user approved): wait for the first green 1-min close instead of a 5%-under bid. Replay 1 contract, 2 open, Dec 1-9: $920 -> $1,067, 10/16 -> 17/21 won; both call_pane_vf stops (Dec 1, Dec 8) become +10%."
     },
     {
       "id": "spy_pane_call_vf",
@@ -122,10 +123,10 @@
       ],
       "veto": [],
       "entry": {
-        "type": "bid_under",
+        "type": "first_green_close",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 10
       },
       "size": {
         "base": "full"
@@ -138,7 +139,8 @@
         },
         "cut_if_not_green_by_min": null
       },
-      "evidence": "15 trades over 9 days, Nov 3-30: won 93%, avg +14.9% Exit: all out at +10% (quick exits free the account for the next setup)."
+      "evidence": "15 trades over 9 days, Nov 3-30: won 93%, avg +14.9% Exit: all out at +10% (quick exits free the account for the next setup).",
+      "entry_note": "Dec 10 (user approved): wait for the first green 1-min close instead of a 5%-under bid. Replay 1 contract, 2 open, Dec 1-9: $920 -> $1,067, 10/16 -> 17/21 won; both call_pane_vf stops (Dec 1, Dec 8) become +10%."
     },
     {
       "id": "dot_put_runfg",
