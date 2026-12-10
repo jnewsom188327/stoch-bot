@@ -42,3 +42,20 @@ const SHADOW = [
     triggers: [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }], require: ["trend_your_way", "shade_ok"], entry: "dip_then_green" },
 ];
 module.exports.SHADOW = SHADOW;
+
+// QQQ LOG-ONLY setups (Dec 10, user approved): never traded, scored nightly by the QQQ review (VIBE_DIR=vibe_qqq) from Dec 10 on.
+// Picked on Nov 3-30 QQQ marks (85%+ on 15+ over 5+ days), then checked on Dec 1-9 (days they weren't picked from), 1 OTM, +10/-25.
+// Arrow puts are not traded on SPY (best combo 78% there) but held on QQQ's new days. Promote only with the user's OK (85%+ on 15+ new trades).
+const SHADOW_QQQ = [
+  { id: "q_arrow_put_first_dip", since: "2026-12-10", name: "QQQ arrow puts · first of its kind · dip then green",
+    trigger: { mark: "arrow", side: "put" }, require: ["first_of_kind"], entry: "dip_then_green" }, // Nov 16/18 (18 days), Dec 6/6
+  { id: "q_arrow_put_shrink", since: "2026-12-10", name: "QQQ arrow puts · shrinking · at the mark",
+    trigger: { mark: "arrow", side: "put" }, require: ["shrinking"], entry: "at_mark" }, // Nov 15/17, Dec 6/6
+  { id: "q_arrow_put_shrink_fg", since: "2026-12-10", name: "QQQ arrow puts · shrinking + fear/greed 80+ · at the mark",
+    trigger: { mark: "arrow", side: "put" }, require: ["shrinking", "fg80"], entry: "at_mark" }, // Nov 14/15, Dec 6/6
+  // after the 1:00 entry cutoff: any mark on the put side, background not against + both charts agree, 1:00-2:45 PM
+  { id: "q_pm_put_shade_two", since: "2026-12-10", name: "QQQ any mark puts · background OK + both charts · dip then green · 1:00-2:45 PM",
+    triggers: [{ mark: "white dot", side: "put" }, { mark: "arrow", side: "put" }, { mark: "pane arrow", side: "put" }],
+    require: ["shade_ok", "two_charts"], entry: "dip_then_green", window: ["13:00", "14:45"] }, // Nov 35/41, Dec 20/22
+];
+module.exports.SHADOW_QQQ = SHADOW_QQQ;
