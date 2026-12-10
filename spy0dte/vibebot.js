@@ -368,7 +368,13 @@ async function main() {
 
   async function handle(a) {
     const row = a.w && rows.get(a.w.m.id);
-    if (a.type === "skip") { if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${a.w.s.id}: ${a.why}`; return; }
+    if (a.type === "skip") {
+      if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${a.w.s.id}: ${a.why}`;
+      // Dec 10 (log-only): also in the day's log. marks_log.csv is only written when the run ends; on Dec 10 GitHub's 6-hour job
+      // limit cut the run off at 3:11 PM, so every reason a matched setup wasn't bought was lost. The .jsonl is committed even then.
+      log("rule_skip", { setup: a.w.s.id, mark: a.w.m.t, sym: a.w.m.sym, why: a.why });
+      return;
+    }
     if (a.type === "enter") {
       if (row) row.taken = a.w.s.id;
       meta.set(mkey(a.w.m, a.w.s.id), { m: a.w.m, limit: r2(a.px) });

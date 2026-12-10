@@ -66,7 +66,47 @@ function main() {
     rows = readCsv(path.join(DIR, "marks_log.csv")).filter((r) => r.day === day).reverse()
       .filter((r) => { const k = [r.time, r.kind, r.chart, r.side].join("|"); if (seen.has(k)) return false; seen.add(k); return true; }).reverse();
   } catch {}
-  const skipOf = (t) => { const r = rows.find((x) => x.time === t.t && (x.matched || "").includes(t.setup)); return r ? (r.skip || "").split(" · ").find((x) => x.startsWith(t.setup)) || r.skip : "no live log row"; };
+  // Dec 10: why a rules trade wasn't bought live. The bot writes marks_log.csv only when its run ends; on Dec 10 GitHub's 6-hour job
+  // limit cut the SPY run off at 3:11 PM, so every miss read "no live log row". The day's log (logs/<day>.jsonl) is committed even
+  // then, so fall back to it. Also: a live mark a minute or two off the rules' one (live saw the 10:51 dot at 10:50, a strike over),
+  // and a mark live saw but didn't match (QQQ 11:23: "missing two_charts" when live judged it).
+  const tmin = (s) => { const [h, m] = String(s).split(":").map(Number); return (h < 9 ? h + 12 : h) * 60 + m; };
+  let ev = [];
+  try { ev = fs.readFileSync(path.join(DIR, "logs", day + ".jsonl"), "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch {}
+  if (!rows.length) {
+    const seen = new Set();
+    for (const e of ev) {
+      if (e.event !== "mark") continue;
+      const k = [e.t, e.k, e.src, e.s].join("|"); if (seen.has(k)) continue; seen.add(k);
+      const late = e.at ? Math.max(0, tmin(e.at.slice(0, 5)) - 1 - tmin(e.t)) : ""; // bar closes at t+1; seen at "at"
+      rows.push({ time: e.t, side: e.s === "C" ? "call" : "put", contract: e.sym, matched: (e.matched || []).join("+"), skip: e.skip || "", seen_late_min: late });
+    }
+  }
+  const evWhy = new Map();
+  for (const e of ev) {
+    if (!e.setup || !e.mark) continue;
+    const why = e.event === "rule_skip" || e.event === "entry_skip" || e.event === "entry_cancel" || e.event === "entry_failed" ? e.why
+      : e.event === "entry_refused" ? `broker ${String(e.status || "").toLowerCase()} the bid` : null;
+    if (why && !evWhy.has(`${e.mark}|${e.setup}`)) evWhy.set(`${e.mark}|${e.setup}`, why);
+  }
+  const sideOf = (sym) => (/\d{6}C\d/.test(sym || "") ? "call" : "put");
+  const lateOf = (r) => (+r.seen_late_min >= 3 ? ` · the mark reached the bot ${r.seen_late_min} min late` : "");
+  const whyOf = (r, id) => { const s = (r.skip || "").split(" · ").find((x) => x.startsWith(id + ":")); const e = evWhy.get(`${r.time}|${id}`); const w = s || (e ? `${id}: ${e}` : null); return w && w + lateOf(r); };
+  const skipOf = (t) => {
+    let r = rows.find((x) => x.time === t.t && (x.matched || "").includes(t.setup));
+    if (r) return whyOf(r, t.setup) || r.skip || `${t.setup}: matched live, no reason saved`;
+    const side = sideOf(t.sym);
+    const near = rows.filter((x) => (x.matched || "").includes(t.setup) && Math.abs(tmin(x.time) - tmin(t.t)) <= 2 && (!x.side || x.side === side))
+      .sort((a, b) => Math.abs(tmin(a.time) - tmin(t.t)) - Math.abs(tmin(b.time) - tmin(t.t)));
+    if (near.length) {
+      r = near[0];
+      const strike = r.contract && t.sym && r.contract !== t.sym ? ` on ${r.contract.slice(-9)} (rules: ${t.sym.slice(-9)})` : "";
+      return `live saw it at ${r.time}${strike}: ${whyOf(r, t.setup) || "matched, no reason saved"}`;
+    }
+    const same = rows.filter((x) => x.time === t.t && (!x.side || x.side === side));
+    if (same.length) return `live didn't match it: ${same.map((x) => x.skip).filter(Boolean).join(" · ") || "no setup"}`;
+    return ev.length ? "live never saw this mark" : "no live log row";
+  };
 
   // 3) every setup on its own, on every signal
   const marks = M.marks, rec = {};
