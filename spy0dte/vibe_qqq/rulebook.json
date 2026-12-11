@@ -6,7 +6,7 @@
   "mode_note": "Set to live only when the user says so.",
   "account": {
     "size_pct_of_account": 1,
-    "size_note": "Full port (user, Dec 3: a couple hundred dollars; half port often cannot buy 1 QQQ contract). Whole contracts, never more than Public options buying power, capped by VIBE_MAX_CONTRACTS.",
+    "size_note": "Full port (user, Dec 3: a couple hundred dollars; half port often cannot buy 1 QQQ contract). Whole contracts, never more than Public options buying power, capped by VIBE_MAX_CONTRACTS. Dec 11 (user): half the account on every buy (VIBE_ACCOUNT_SHARE=0.5, the SPY Public bot uses the other half); if 1 OTM does not fit, 2 OTM, then 3 OTM (strike_steps).",
     "one_trade_at_a_time": true,
     "strike": "1 OTM",
     "expiry": "0DTE",
@@ -15,7 +15,12 @@
       "13:00"
     ],
     "runner_max_minutes": 60,
-    "hard_close": "15:30"
+    "hard_close": "15:30",
+    "strike_steps": [
+      0,
+      -1,
+      -2
+    ]
   },
   "day_rules": {
     "stop_after_losses": 2,

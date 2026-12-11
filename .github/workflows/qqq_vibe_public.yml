@@ -60,6 +60,7 @@ jobs:
           VIBE_LIVE: ${{ vars.QQQ_VIBE_LIVE }}
           VIBE_MAX_CONTRACTS: ${{ vars.QQQ_VIBE_MAX_CONTRACTS || '3' }}
           VIBE_MAX_OPEN: ${{ vars.QQQ_VIBE_MAX_OPEN || '2' }}
+          VIBE_ACCOUNT_SHARE: "0.5"   # Dec 11: half the Public account; the SPY Public bot (spy_vibe_public.yml) uses the other half
           MODE: ${{ github.event.inputs.mode || 'run' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
@@ -71,6 +72,7 @@ jobs:
         env:
           PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
           PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          SAFETY_PUBLIC_ROOT: QQQ   # only this bot's positions (the SPY Public bot shares the account)
           FORCE: "yes"
         run: node spy0dte/safety.js
       - name: Save state + logs

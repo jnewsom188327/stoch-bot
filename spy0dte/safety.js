@@ -25,7 +25,10 @@ async function main() {
   await api.auth();
   const p = await api.portfolio();
   const isOpt = (x) => x && x.instrument && String(x.instrument.type).toUpperCase() === "OPTION";
-  const positions = ((p && p.positions) || []).filter((x) => isOpt(x) && Math.round(+x.quantity) !== 0);
+  // SAFETY_PUBLIC_ROOT (Dec 11, two bots share the Public account): a bot's crash close only touches its own underlying
+  // ("SPY" or "QQQ"); "skip" leaves Public alone (the Robinhood bot's crash close). Unset (the 3:30 PM run) = every position.
+  const ROOT = (process.env.SAFETY_PUBLIC_ROOT || "").toUpperCase();
+  const positions = ROOT === "SKIP" ? [] : ((p && p.positions) || []).filter((x) => isOpt(x) && Math.round(+x.quantity) !== 0 && (!ROOT || String(x.instrument.symbol).toUpperCase().startsWith(ROOT)));
   log("safety_check", { account: "…" + String(api.accountId).slice(-4), optionPositions: positions.map((x) => `${x.instrument.symbol} x${x.quantity}`) });
 
   let problems = 0;

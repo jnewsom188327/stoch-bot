@@ -1,0 +1,96 @@
+name: SPY 0DTE vibe trader (Public, ratchet)
+
+# SPY on Public (Dec 11, user: "do SPY on the margin account, max growth"): spy0dte/vibebot.js with VIBE_SYM=SPY, VIBE_BROKER=public,
+# VIBE_DIR=vibe_spy_pub. Rules: spy0dte/vibe_spy_pub/rulebook.json (any mark after SPY ran hard + stalled, 5% bid, near the money or
+# the deepest strike half the account affords, ratchet exit, entries 9:45 AM - 3:00 PM). Half the Public account (the QQQ bot has the
+# other half). LIVE only when the repo variable SPY_PUB_LIVE is "yes"; anything else = DRY RUN (same decisions, no orders).
+on:
+  schedule:
+    - cron: "20 13 * * 1-5"   # 9:20 AM New York in summer (EDT)
+    - cron: "20 14 * * 1-5"   # 9:20 AM New York in winter (EST); the bot ignores whichever one isn't 9:20
+    # Backup starts (Dec 3): GitHub ran the 9:20 start at 10:54 AM on Dec 3 (both bots were started by hand at 9:52, after the
+    # 9:45 entry window opened). Whichever start comes first runs the day; the others queue behind it and exit ("Already ran today").
+    - cron: "3 14 * * 1-5"    # 9:03 AM EST / 10:03 AM EDT
+    - cron: "11 14 * * 1-5"   # 9:11 AM EST / 10:11 AM EDT
+    - cron: "3 13 * * 1-5"    # 9:03 AM EDT (in winter 8:03 AM: the bot exits before 9:00)
+    - cron: "11 13 * * 1-5"   # 9:11 AM EDT
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run = today's session, check = test the Public login + buying power + prices + rulebook (no orders)"
+        default: "check"
+      restart:
+        description: "yes = start again today after a stop (mode must be run; refuses if anything is open)"
+        default: "no"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: spy-vibe-public
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the latest bot state
+        run: git pull --ff-only origin main || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5   # GEX levels for the mark log (gex_logger.py, log only)
+        with:
+          python-version: "3.11"
+      - name: Run the SPY Public vibe trader
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          VIBE_SYM: SPY
+          VIBE_BROKER: public
+          VIBE_DIR: vibe_spy_pub
+          VIBE_LIVE: ${{ vars.SPY_PUB_LIVE }}
+          VIBE_MAX_CONTRACTS: ${{ vars.SPY_PUB_MAX_CONTRACTS || '50' }}
+          VIBE_MAX_OPEN: "1"
+          DEGEN: "no"   # the degen / flow paper runs belong to the Robinhood SPY bot
+          FLOW: "no"
+          VIBE_ACCOUNT_SHARE: "0.5"   # half the Public account; the QQQ bot uses the other half
+          MODE: ${{ github.event.inputs.mode || 'run' }}
+          RESTART: ${{ github.event.inputs.restart || 'no' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+        run: node spy0dte/vibebot.js
+      - name: If the bot crashed or was cancelled, close everything now
+        # The -25% stop lives inside the running bot (Public holds only the +10% sell), so if the job dies mid-trade
+        # nothing protects the position. This runs the safety close right away on the Public account: cancels open orders, sells at the bid.
+        if: (failure() || cancelled()) && (github.event.inputs.mode || 'run') == 'run'
+        env:
+          PUBLIC_API_SECRET: ${{ secrets.PUBLIC_API_SECRET }}
+          PUBLIC_ACCOUNT_ID: ${{ vars.PUBLIC_ACCOUNT_ID }}
+          SAFETY_PUBLIC_ROOT: SPY   # only this bot's positions (the QQQ bot shares the account)
+          FORCE: "yes"
+        run: node spy0dte/safety.js
+      - name: Save state + logs
+        if: always()
+        run: |
+          git config user.name "spy0dte-bot"
+          git config user.email "spy0dte-bot@users.noreply.github.com"
+          git add spy0dte/vibe_spy_pub 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "vibe spy public $(TZ=America/New_York date +%F)"
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
+          fi
+      - name: Send the summary (GitHub issue = phone notification)
+        if: always() && (github.event.inputs.mode || 'run') == 'run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D=$(TZ=America/New_York date +%F)
+          F="spy0dte/vibe_spy_pub/summaries/$D.md"
+          if [ -f "$F" ]; then
+            gh issue create --title "SPY vibe trader (Public) · $D · $(cat "spy0dte/vibe_spy_pub/summaries/$D.title")" --body-file "$F" || true
+          fi

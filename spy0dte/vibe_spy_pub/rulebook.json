@@ -1,0 +1,340 @@
+{
+ "name": "Vibe trader SPY rulebook (Public, ratchet)",
+ "version": "2026-12-11 v1 (SPY on Public: ran hard + stalled, ratchet)",
+ "built_from": "The trading-hub study, Dec 11: every white dot, arrow and pane arrow on SPY Nov 3-Dec 10 (27 saved days), every reading pair x entry x exit x strike, as a compounding account. The one signal that grew in both halves and in December on SPY and QQQ: SPY ran $1.50+ against the trade in 15 min and made no new low/high in the last 5 (ran_hard + stalled), with the ratchet exit.",
+ "mode": "see VIBE_LIVE",
+ "mode_note": "Set to live only when the user says so.",
+ "account": {
+  "size_pct_of_account": 0.5,
+  "size_note": "Half the Public account's total value on every buy (VIBE_ACCOUNT_SHARE=0.5; the QQQ bot uses the other half), never more than free buying power. Whole contracts, capped by VIBE_MAX_CONTRACTS.",
+  "one_trade_at_a_time": true,
+  "strike": "near the money (1 ITM from the 1-OTM pane strike), else the deepest strike the share can afford",
+  "strike_steps": [
+   1,
+   0,
+   -1,
+   -2
+  ],
+  "expiry": "0DTE",
+  "entry_window": [
+   "09:45",
+   "15:00"
+  ],
+  "runner_max_minutes": 120,
+  "hard_close": "15:25"
+ },
+ "day_rules": {
+  "stop_after_losses": 99,
+  "stop_setup_after_its_first_loss": false,
+  "lock_gains": null,
+  "why": "Max growth (user, Dec 11): no day stops; the study had none."
+ },
+ "readings": {
+  "price_action": [
+   "ran_hard (SPY moved $1.50+ against the trade in 15 min)",
+   "stalled (no new day high/low in 5 min)",
+   "shrinking (last 3 candle bodies under 0.8x the 10 before)",
+   "near_extreme",
+   "big_move_day",
+   "day_your_way",
+   "spy_30m_your_way"
+  ],
+  "trend": [
+   "trend_your_way (SPY trend line)",
+   "option_trend_your_way (option chart trend line)",
+   "strong_trend (SPY $0.30+ your way in 30 min and EMA13 $0.10+ past EMA34)",
+   "tl per minute: over/under the trend line, used for the runner"
+  ],
+  "background": [
+   "shade_ok (background not against you)",
+   "shade_your_way (background with you)"
+  ],
+  "vix_fix": [
+   "fg80 (fear/greed 80+ in the last 10 min)",
+   "vixfix_reversal",
+   "reversal",
+   "two_charts (call and put charts agree)",
+   "pane_with"
+  ],
+  "ttm": [
+   "ttm_deep_curl",
+   "ttm_fast",
+   "other_curling"
+  ],
+  "marks": [
+   "first_of_kind",
+   "first_dots",
+   "dot_before (a dot printed shortly before)",
+   "x_printed",
+   "busy",
+   "pegged",
+   "not_stretched",
+   "under_3 (contract under $3)"
+  ]
+ },
+ "priority": [
+  "rs_dot_call",
+  "rs_dot_put",
+  "rs_arrow_call",
+  "rs_arrow_put",
+  "rs_pane_call",
+  "rs_pane_put"
+ ],
+ "priority_note": "Same signal on every mark kind: the first mark in time wins.",
+ "nightly_review": "After the close, re-score every mark of the day with these rules, list what each setup did, flag any setup under 80% on its last 10 trades (drop to half size, or log only under 70%), and propose new combos only once they reach 85%+ on 15+ trades across 5+ days. The user approves any rule change.",
+ "exit_note": "Ratchet: -50% stop until the bid is +10%, then the stop locks at +5% and steps up 5 behind each new 5% high; out at 30 min if it never reaches +10%; 2 hours max; 3:25 PM close. On the saved bars it beat +10/-25 by far for compounding; on the live bots' own quotes the log-only ratchet did worse than +10% so far (SPY 12 trades, QQQ 20), so watch the first live weeks.",
+ "setups": [
+  {
+   "id": "rs_dot_call",
+   "name": "White dot calls · ran hard + stalled",
+   "trigger": {
+    "mark": "white dot",
+    "side": "call"
+   },
+   "require": [
+    "ran_hard",
+    "stalled"
+   ],
+   "window": [
+    "09:45",
+    "15:00"
+   ],
+   "veto": [],
+   "entry": {
+    "type": "bid_under",
+    "dip_pct": 5,
+    "under_pct": 5,
+    "wait_max_min": 5
+   },
+   "size": {
+    "base": "full"
+   },
+   "exit": {
+    "stop_pct": 50,
+    "trim": {
+     "at_pct": 10,
+     "share": 1
+    },
+    "ratchet": {
+     "arm_pct": 10,
+     "step_pct": 5,
+     "cut_min": 30
+    },
+    "hold_min": 120,
+    "cut_if_not_green_by_min": null
+   },
+   "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
+   "added": "2026-12-11 (user: SPY on Public, max growth)"
+  },
+  {
+   "id": "rs_dot_put",
+   "name": "White dot puts · ran hard + stalled",
+   "trigger": {
+    "mark": "white dot",
+    "side": "put"
+   },
+   "require": [
+    "ran_hard",
+    "stalled"
+   ],
+   "window": [
+    "09:45",
+    "15:00"
+   ],
+   "veto": [],
+   "entry": {
+    "type": "bid_under",
+    "dip_pct": 5,
+    "under_pct": 5,
+    "wait_max_min": 5
+   },
+   "size": {
+    "base": "full"
+   },
+   "exit": {
+    "stop_pct": 50,
+    "trim": {
+     "at_pct": 10,
+     "share": 1
+    },
+    "ratchet": {
+     "arm_pct": 10,
+     "step_pct": 5,
+     "cut_min": 30
+    },
+    "hold_min": 120,
+    "cut_if_not_green_by_min": null
+   },
+   "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
+   "added": "2026-12-11 (user: SPY on Public, max growth)"
+  },
+  {
+   "id": "rs_arrow_call",
+   "name": "Arrow calls · ran hard + stalled",
+   "trigger": {
+    "mark": "arrow",
+    "side": "call"
+   },
+   "require": [
+    "ran_hard",
+    "stalled"
+   ],
+   "window": [
+    "09:45",
+    "15:00"
+   ],
+   "veto": [],
+   "entry": {
+    "type": "bid_under",
+    "dip_pct": 5,
+    "under_pct": 5,
+    "wait_max_min": 5
+   },
+   "size": {
+    "base": "full"
+   },
+   "exit": {
+    "stop_pct": 50,
+    "trim": {
+     "at_pct": 10,
+     "share": 1
+    },
+    "ratchet": {
+     "arm_pct": 10,
+     "step_pct": 5,
+     "cut_min": 30
+    },
+    "hold_min": 120,
+    "cut_if_not_green_by_min": null
+   },
+   "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
+   "added": "2026-12-11 (user: SPY on Public, max growth)"
+  },
+  {
+   "id": "rs_arrow_put",
+   "name": "Arrow puts · ran hard + stalled",
+   "trigger": {
+    "mark": "arrow",
+    "side": "put"
+   },
+   "require": [
+    "ran_hard",
+    "stalled"
+   ],
+   "window": [
+    "09:45",
+    "15:00"
+   ],
+   "veto": [],
+   "entry": {
+    "type": "bid_under",
+    "dip_pct": 5,
+    "under_pct": 5,
+    "wait_max_min": 5
+   },
+   "size": {
+    "base": "full"
+   },
+   "exit": {
+    "stop_pct": 50,
+    "trim": {
+     "at_pct": 10,
+     "share": 1
+    },
+    "ratchet": {
+     "arm_pct": 10,
+     "step_pct": 5,
+     "cut_min": 30
+    },
+    "hold_min": 120,
+    "cut_if_not_green_by_min": null
+   },
+   "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
+   "added": "2026-12-11 (user: SPY on Public, max growth)"
+  },
+  {
+   "id": "rs_pane_call",
+   "name": "Pane arrow calls (any chart) · ran hard + stalled",
+   "trigger": {
+    "mark": "pane arrow",
+    "side": "call"
+   },
+   "require": [
+    "ran_hard",
+    "stalled"
+   ],
+   "window": [
+    "09:45",
+    "15:00"
+   ],
+   "veto": [],
+   "entry": {
+    "type": "bid_under",
+    "dip_pct": 5,
+    "under_pct": 5,
+    "wait_max_min": 5
+   },
+   "size": {
+    "base": "full"
+   },
+   "exit": {
+    "stop_pct": 50,
+    "trim": {
+     "at_pct": 10,
+     "share": 1
+    },
+    "ratchet": {
+     "arm_pct": 10,
+     "step_pct": 5,
+     "cut_min": 30
+    },
+    "hold_min": 120,
+    "cut_if_not_green_by_min": null
+   },
+   "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
+   "added": "2026-12-11 (user: SPY on Public, max growth)"
+  },
+  {
+   "id": "rs_pane_put",
+   "name": "Pane arrow puts (any chart) · ran hard + stalled",
+   "trigger": {
+    "mark": "pane arrow",
+    "side": "put"
+   },
+   "require": [
+    "ran_hard",
+    "stalled"
+   ],
+   "window": [
+    "09:45",
+    "15:00"
+   ],
+   "veto": [],
+   "entry": {
+    "type": "bid_under",
+    "dip_pct": 5,
+    "under_pct": 5,
+    "wait_max_min": 5
+   },
+   "size": {
+    "base": "full"
+   },
+   "exit": {
+    "stop_pct": 50,
+    "trim": {
+     "at_pct": 10,
+     "share": 1
+    },
+    "ratchet": {
+     "arm_pct": 10,
+     "step_pct": 5,
+     "cut_min": 30
+    },
+    "hold_min": 120,
+    "cut_if_not_green_by_min": null
+   },
+   "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
+   "added": "2026-12-11 (user: SPY on Public, max growth)"
+  }
+ ]
+}
