@@ -1,0 +1,3 @@
+{"at":"09:39:40","event":"public","account":"…4008","type":"public","optionLevel":""}
+{"at":"09:39:40","event":"start","bot":"vibe trader","rulebook":"2026-12-11 v1 (SPY on Public: ran hard + stalled, ratchet)","sym":"SPY","mode":"LIVE (Public)","maxContracts":50,"maxOpen":1,"setupsOff":{},"balance":270}
+{"at":"09:39:41","event":"buying_power","public":539.42}
