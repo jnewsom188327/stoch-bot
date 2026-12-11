@@ -38,6 +38,15 @@ const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings"
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
 const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
+// Dec 10 (user approved): the flow paper run (flow/engine.js holds paper trades to 3:50 PM) kept the bot running past 3:00 PM and the
+// job hit GitHub's 358-min limit at 3:11 PM before the trades/marks/ratchet logs and the summary were written. It now stops keeping
+// the bot alive at 2:50 PM: its open paper trades are closed at the bars when the bot finishes (flow.finish -> flatAll).
+const FLOW_UNTIL = 320;    // 2:50 PM
+// SPLIT EXIT (Dec 10, user approved, QQQ bot only): on the strongest setups, when 2+ contracts are bought, half (rounded up) sells at
+// +10% as now; the rest (the runner) sells at the bid on the first red 1-min bar after that, or if the bid falls back to the fill.
+// The 60-min clock, the 3:25 PM close and the bar stop still apply. Evidence: the log-only "first red 1-min bar" exit on QQQ's
+// strongest setups, 12 live trades Dec 3-10: +29.7% total vs +15.5% real (on SPY it did worst, so SPY is unchanged).
+const SPLIT_SETUPS = process.env.VIBE_DIR === "vibe_qqq" ? new Set(["q_arrow_put_fg_dot", "dot_put_strong", "call_pane_trend"]) : new Set();
 const r2 = (x) => Math.round(x * 100) / 100;
 const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
 
@@ -189,9 +198,11 @@ async function main() {
 
   async function placeTP(p) {
     p.tpPx = Math.ceil(p.fillPx * 1.1 * 100 - 1e-6) / 100;
-    p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.q, limit: p.tpPx, openClose: "CLOSE" });
+    p.split = SPLIT_SETUPS.has(p.s.id) && p.q >= 2;
+    p.tpQ = p.split ? Math.ceil(p.q / 2) : p.q;
+    p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
-    log("order_tp", { sym: p.m.sym, qty: p.q, limit: p.tpPx });
+    log("order_tp", { sym: p.m.sym, qty: p.tpQ, limit: p.tpPx, runner: p.split ? p.q - p.tpQ : undefined });
     if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0, path: new Map(), extra: WEAK_SETUPS.has(p.s.id) ? { trail: { best: -1e9 }, red: {} } : null });
   }
 
@@ -328,6 +339,7 @@ async function main() {
   async function liveExit(p, why, j) {
     if (!p || p.pending || !core.open.includes(p)) return;
     let left = p.q, got = 0, value = 0;
+    if (p.half) { got = p.half.qty; value = p.half.qty * p.half.px; left = p.q - p.half.qty; why = `+10% half, runner ${why}`; }
     if (p.tpId) {
       const o = await broker.cancel(p.tpId); p.tpId = null;
       const f = Math.round(+o.filledQuantity || 0);
@@ -356,7 +368,20 @@ async function main() {
   async function checkOne(p, tod) {
     if (p.tpId) {
       const o = await broker.order(p.tpId);
-      if (o.status === "FILLED") { p.tpId = null; const q = await quote(p.m.sym).catch(() => null); metaOf(p).spreadOut = q && q.spread; return booked(p, +o.averagePrice, "+10%", p.tpSeen ?? p.m.P.h.length - 1); }
+      if (o.status === "FILLED") {
+        p.tpId = null;
+        if (!p.split) { const q = await quote(p.m.sym).catch(() => null); metaOf(p).spreadOut = q && q.spread; return booked(p, +o.averagePrice, "+10%", p.tpSeen ?? p.m.P.h.length - 1); }
+        const b = lastBar(p.m.sym); p.half = { qty: p.tpQ, px: +o.averagePrice }; p.runFrom = b ? b.timestamp : "";
+        log("split_half_sold", { sym: p.m.sym, qty: p.tpQ, price: +o.averagePrice, runner: p.q - p.tpQ, note: "runner sells on the first red 1-min bar or back at the fill" });
+      }
+    }
+    if (p.half) { // the runner: first red 1-min bar after the half sold, or the bid back at the fill
+      const q = await quote(p.m.sym).catch(() => null), b = lastBar(p.m.sym);
+      if (q && q.bid > 0 && q.bid <= p.fillPx) { p.exiting = true; return liveExit(p, "back to the fill"); }
+      if (b && b.timestamp !== p.runFrom && +b.close < +b.open) { p.exiting = true; return liveExit(p, "first red 1-min bar"); }
+      if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) { p.exiting = true; return liveExit(p, "60 min (clock)"); }
+      if (tod >= HARD_CLOSE) { p.exiting = true; return liveExit(p, "3:25 PM close"); }
+      return;
     }
     // the -25% stop on the live bid, every few seconds (the bar check alone sold at -35% on Dec 1)
     const stopPx = p.fillPx * (1 - rb.setups.find((s) => s.id === p.s.id).exit.stop_pct / 100);
@@ -410,7 +435,7 @@ async function main() {
           mt = { closeMs: (lastBarT + 60) * 1000 }; mt.spy_s = secSince(mt.closeMs);
           const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
           gex.tick();
-          if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching") || (flow && flow.active()))) {
+          if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching") || (flow && B <= FLOW_UNTIL && flow.active()))) {
             const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
             const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
@@ -437,7 +462,7 @@ async function main() {
               for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
             }
             for (const vm of fresh) if (vm.tod >= ld.tradeFrom) await degenSafe(() => degen.onMark(vm));
-            flowSafe(() => flow.onBar(B, B <= MARKS_UNTIL ? ps : null));
+            if (B <= FLOW_UNTIL) flowSafe(() => flow.onBar(B, ps));
           }
           saveState(st);
         }
@@ -453,7 +478,7 @@ async function main() {
       break;
     }
     const tod = et().min - 570;
-    if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching") && !(degen && degen.active()) && !(flow && flow.active())) break;
+    if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching") && !(degen && degen.active()) && !(flow && tod <= FLOW_UNTIL && flow.active())) break;
     await sleep((LIVE && (core.open.length || rest || shadowsActive())) || (degen && degen.active()) ? 2000 : 5000);
   }
   for (const x of shadows) if (x.extra) for (const v of [x.extra.trail, x.extra.red]) if (!v.done) { v.done = true; v.why = "bot stopped"; v.pct = ""; }
@@ -465,7 +490,7 @@ async function main() {
   writeTrades(st);
   writeRatchetLog(day, shadows, st);
   writeSummary({ day, live: LIVE, st, events, rows: dayRows, error, sawToday });
-  flowSafe(() => { const md = flow.finish(et().min - 570); fs.appendFileSync(path.join(DIR, "summaries", `${day}.md`), "\n" + md.replace(/^## /, "### ")); });
+  flowSafe(() => { const md = flow.finish(Math.min(et().min - 570, FLOW_UNTIL)); fs.appendFileSync(path.join(DIR, "summaries", `${day}.md`), "\n" + md.replace(/^## /, "### ")); });
   await degenSafe(async () => { degen.finish(); const f = path.join(__dirname, "degen", "summaries", `${day}.md`); if (fs.existsSync(f)) fs.appendFileSync(path.join(DIR, "summaries", `${day}.md`), "\n" + fs.readFileSync(f, "utf8").replace(/^## /, "### ")); });
 
   // after 3:00 PM: no new marks; finish the open trade / watches on their contracts' bars

@@ -15,6 +15,9 @@ const DISABLED = {
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {
   put_pane_trend2: "log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7)",
+  // Dec 10 (user approved): cold on QQQ: 4 of 7 in the last 5 days (p=0.01), live 3 of 5 for -$122 (Dec 4 and Dec 8 stops).
+  // Found on the same QQQ days it was scored on. The daily review keeps scoring it (setups table, "off").
+  q_arrow_put_fg_dot: "log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122)",
 };
 module.exports = { DISABLED, DISABLED_QQQ };
 
