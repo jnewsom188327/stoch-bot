@@ -178,7 +178,7 @@ async function main() {
   const degenSafe = async (f) => { if (!degen) return; try { await f(); } catch (e) { log("degen_err", { err: String((e && e.message) || e).slice(0, 160) }); } };
 
   const ld = new LiveDay({
-    day, core, historyBeforeFirstBar: true, root: SYM, pickSym,
+    day, core, historyBeforeFirstBar: true, root: SYM, pickSym: (m) => (pickSym ? pickSym(m) : null), // pickSym is set further down (read when a mark arrives)
     markPrice: LIVE ? (vm) => (quoteCache[vm.sym] && quoteCache[vm.sym].ref) || null : null,
     onMark: (vm, r) => {
       const row = { day, time: vm.t, kind: { D: "white dot", A: "arrow", P: "pane arrow" }[vm.k], chart: vm.src, side: vm.s === "C" ? "call" : "put", contract: vm.sym,
