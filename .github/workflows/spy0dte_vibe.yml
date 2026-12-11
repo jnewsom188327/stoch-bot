@@ -73,6 +73,7 @@ jobs:
           RH_ACCOUNT: ${{ vars.RH_ACCOUNT }}
           RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
           SPY0DTE_BROKER: robinhood
+          SAFETY_PUBLIC_ROOT: skip   # Dec 11: the Public account runs its own bots (SPY + QQQ); a Robinhood crash leaves it alone
           FORCE: "yes"
         run: node spy0dte/safety.js
       - name: Save state + logs

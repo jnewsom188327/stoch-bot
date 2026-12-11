@@ -21,8 +21,10 @@ class LiveDay {
   // markPrice(vm): live only - the contract's quote when the mark is seen (the price to work orders from); null = first bar's open
   // historyBeforeFirstBar: the bot started (or restarted) mid-day: marks from before its first bar are read for the readings
   // (two_charts, pane_with, first_dots...) but never traded. Dec 1: a 11:32 restart caught up the morning and bought an old setup.
-  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null, historyBeforeFirstBar = false, root = "SPY" }) {
-    this.root = root; this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
+  // pickSym(m) (Dec 11, SPY Public bot): the contract to trade for a mark (e.g. near the money, or the deepest strike the account can
+  // afford); null/undefined = the mark's own 1-OTM contract. Paths, entries and stops all follow the picked contract.
+  constructor({ day, core, onMark = () => {}, onAction = () => {}, markPrice = null, historyBeforeFirstBar = false, root = "SPY", pickSym = null }) {
+    this.pickSym = pickSym; this.root = root; this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
     this.historyBeforeFirstBar = historyBeforeFirstBar; this.tradeFrom = null;
     this.seen = new Map(); this.dayMarks = []; this.lastT = -2; this.A = null;
   }
@@ -52,7 +54,7 @@ class LiveDay {
       if (this.seen.has(k)) continue;
       const vm = {
         id: `${this.day}|${m.t}|${m.k}|${m.src || ""}|${m.s}`, d: this.day, t: m.t, ts: m.ts, tod: m.tod, k: m.k, s: m.s, src: m.src || "",
-        tw: m.tw, ag: m.ag, kill: m.kill, busy: m.busy, px: m.px, sym: m.contract.sym, seenAt: B,
+        tw: m.tw, ag: m.ag, kill: m.kill, busy: m.busy, px: m.px, sym: (this.pickSym && this.pickSym(m)) || m.contract.sym, seenAt: B,
         P: { h: [], l: [], c: [], final: false }, e: null,
       };
       vm.otw = this.optTrend(optBars(vm.sym) || paneOpt[vm.sym], m.ts);

@@ -14,7 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const { PublicAPI, sleep } = require("./public");
-const { closedOnly, coreT, osi } = require("./marks");
+const { closedOnly, coreT, osi, shiftContract } = require("./marks");
 const { VibeCore, loadRulebook } = require("./vibe/core");
 const { LiveDay } = require("./vibe/live");
 const X = require("./vibe/extras");
@@ -47,6 +47,14 @@ const FLOW_UNTIL = 320;    // 2:50 PM
 // The 60-min clock, the 3:25 PM close and the bar stop still apply. Evidence: the log-only "first red 1-min bar" exit on QQQ's
 // strongest setups, 12 live trades Dec 3-10: +29.7% total vs +15.5% real (on SPY it did worst, so SPY is unchanged).
 const SPLIT_SETUPS = process.env.VIBE_DIR === "vibe_qqq" ? new Set(["q_arrow_put_fg_dot", "dot_put_strong", "call_pane_trend"]) : new Set();
+// ACCOUNT SHARE (Dec 11, user: "SPY and QQQ share the money, half and half no matter how big the account"): with VIBE_ACCOUNT_SHARE=0.5
+// each Public bot sizes every buy off half the account's total value (cash + open positions, read live), capped by free buying power.
+const SHARE = (() => { const v = parseFloat(process.env.VIBE_ACCOUNT_SHARE || ""); return v > 0 && v < 1 ? v : null; })();
+// Two bots share the Public account (SPY and QQQ): startup checks, the flatten-everything path and order cleanup only touch this
+// bot's own underlying (OSI symbols start with SYM; Robinhood rows carry chain_symbol).
+const ownSym = (s) => String(s || "").toUpperCase().startsWith(SYM);
+const ownPos = (x) => (BROKER === "public" ? ownSym(x.option_id || (x.instrument && x.instrument.symbol)) : !x.chain_symbol || x.chain_symbol === SYM);
+const ownOrd = (o) => (BROKER === "public" ? ownSym(o.instrument && o.instrument.symbol) : !o.chain_symbol || o.chain_symbol === SYM);
 const r2 = (x) => Math.round(x * 100) / 100;
 const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
 
@@ -90,7 +98,7 @@ async function main() {
 
   if (MODE === "check") {
     const bp = await broker.optionsBuyingPower();
-    const pos = await broker.openOptionPositions(), ord = await broker.openOptionOrders();
+    const pos = (await broker.openOptionPositions()).filter(ownPos), ord = (await broker.openOptionOrders()).filter(ownOrd);
     log("check_robinhood", { buyingPower: bp, openPositions: pos.length, openOrders: ord.length });
     const spy = await api.bars(SYM, "EQUITY");
     log("check_spy_bars", { count: spy.length, last: spy.length ? spy[spy.length - 1].timestamp : null });
@@ -103,7 +111,7 @@ async function main() {
   }
 
   if (LIVE) {
-    const pos = await broker.openOptionPositions(), ord = await broker.openOptionOrders();
+    const pos = (await broker.openOptionPositions()).filter(ownPos), ord = (await broker.openOptionOrders()).filter(ownOrd);
     if (pos.length || ord.length) { log("start_refused", { openPositions: pos.length, openOrders: ord.length, note: `something is already open in the ${BROKER} account: close it first` }); writeSummary({ day, live: LIVE, st, events, rows: [], error: `something was already open in the ${BROKER} account` }); return; }
     st.balance = r2(await broker.optionsBuyingPower());
     log("buying_power", { [BROKER]: st.balance });
@@ -170,7 +178,7 @@ async function main() {
   const degenSafe = async (f) => { if (!degen) return; try { await f(); } catch (e) { log("degen_err", { err: String((e && e.message) || e).slice(0, 160) }); } };
 
   const ld = new LiveDay({
-    day, core, historyBeforeFirstBar: true, root: SYM,
+    day, core, historyBeforeFirstBar: true, root: SYM, pickSym,
     markPrice: LIVE ? (vm) => (quoteCache[vm.sym] && quoteCache[vm.sym].ref) || null : null,
     onMark: (vm, r) => {
       const row = { day, time: vm.t, kind: { D: "white dot", A: "arrow", P: "pane arrow" }[vm.k], chart: vm.src, side: vm.s === "C" ? "call" : "put", contract: vm.sym,
@@ -187,7 +195,27 @@ async function main() {
   let mt = null, apiSeen = null;
   const secSince = (ms) => +((Date.now() - ms) / 1000).toFixed(1);
   const lastClose = (sym) => { const b = optCache[sym] || []; return b.length ? +b[b.length - 1].close : null; };
-  const sizeFor = async (q, limit) => { const bp = await broker.optionsBuyingPower(); return { qty: Math.min(q, MAX_C, Math.floor(bp / (limit * 100))), bp }; };
+  // the account's total value (cash + open positions) on Public, for the half-and-half share
+  const accountValue = async () => { const p = await api.portfolio(); const tv = +((p && p.totalAccountValue) ?? 0); return tv > 0 ? tv : ((p && p.equity) || []).reduce((a, e) => a + (+e.value || 0), 0); };
+  let budgetNow = null; // this bot's share of the account, refreshed every minute (and before every buy)
+  const refreshBudget = async () => { if (!SHARE) return null; budgetNow = LIVE ? (await accountValue()) * SHARE : st.balance * SHARE; return budgetNow; };
+  const sizeFor = async (q, limit) => {
+    const bp = await broker.optionsBuyingPower();
+    if (!SHARE) return { qty: Math.min(q, MAX_C, Math.floor(bp / (limit * 100))), bp };
+    const share = await refreshBudget(), cap = Math.min(bp, share); // half the account, never more than the cash that's free
+    return { qty: Math.min(MAX_C, Math.floor(cap / (limit * 100))), bp: cap };
+  };
+  // STRIKE PICK (Dec 11): rulebook account.strike_steps = strikes to try, from ITM to OTM, relative to the mark's 1-OTM contract
+  // (1 = one strike in the money = near the money, 0 = 1 OTM, -1 = 2 OTM ...). The first one whose price fits this bot's share wins.
+  const STEPS = Array.isArray(rb.account.strike_steps) ? rb.account.strike_steps : null;
+  const priceOf = (sym) => { const q = quoteCache[sym]; if (q && q.ask > 0) return q.ask; const b = optCache[sym]; return b && b.length ? +b[b.length - 1].close : null; };
+  const pickSym = STEPS ? (m) => {
+    const cands = STEPS.map((st0) => shiftContract(m.contract, st0).sym);
+    const budget = budgetNow == null ? Infinity : budgetNow;
+    for (const s of cands) { const px = priceOf(s); if (px > 0 && px * 0.95 * 100 <= budget) return s; }
+    return cands[0]; // nothing priced yet / nothing fits: the first choice (sizing will skip it if it can't be bought)
+  } : null;
+  const stepSyms = (close) => STEPS ? STEPS.flatMap((k) => [osi(day, "C", Math.floor(close) + 1 - k, null, SYM), osi(day, "P", Math.ceil(close) - 1 + k, null, SYM)]) : [];
 
   // tick: while waiting on a buy, keep watching the other open trade's +10% sell and stop
   async function waitFill(id, ms, tick = null) {
@@ -197,6 +225,15 @@ async function main() {
   }
 
   async function placeTP(p) {
+    // RATCHET EXIT (Dec 11, SPY Public bot): no resting +10% sell. checkOne watches the bid: -stop until +arm, then the stop locks at
+    // arm-5 and steps up 5 behind each new 5% high; out at cut_min if it never reaches +arm; hold_min max; 3:25 PM close.
+    const X = rb.setups.find((s) => s.id === p.s.id).exit;
+    if (X.ratchet) {
+      p.rat = { armed: false, best: -1e9, stopPx: p.fillPx * (1 - X.stop_pct / 100), lock: null };
+      p.openedAt = Date.now();
+      log("ratchet_on", { sym: p.m.sym, qty: p.q, fill: p.fillPx, stop: r2(p.rat.stopPx), arm_pct: X.ratchet.arm_pct });
+      return;
+    }
     p.tpPx = Math.ceil(p.fillPx * 1.1 * 100 - 1e-6) / 100;
     p.split = SPLIT_SETUPS.has(p.s.id) && p.q >= 2;
     p.tpQ = p.split ? Math.ceil(p.q / 2) : p.q;
@@ -304,7 +341,7 @@ async function main() {
       const limit = Math.floor(base * 0.95 * 100 + 1e-6) / 100;
       if (base !== w.m.e) log("rest_late_mark", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, live_price: w.m.e, mark_close: ruleE, limit, note: "late mark: bid at the rule's price, not the run-up" });
       const size = w.s.size.base === "full" ? 1 : 0.5;
-      const q0 = Math.floor((st.balance * rb.account.size_pct_of_account * size) / (limit * 100));
+      const q0 = SHARE ? MAX_C : Math.floor((st.balance * rb.account.size_pct_of_account * size) / (limit * 100));
       const { qty } = await sizeFor(q0, limit);
       if (qty < 1) continue;
       const id = await broker.place({ symbol: w.m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
@@ -366,6 +403,21 @@ async function main() {
     for (const p of core.open.slice()) if (p !== skip && !p.pending && !p.exiting) await checkOne(p, tod);
   }
   async function checkOne(p, tod) {
+    if (p.rat) {
+      const X = rb.setups.find((s) => s.id === p.s.id).exit, R = X.ratchet, A = p.rat, mins = (Date.now() - p.openedAt) / 60000;
+      const q = await quote(p.m.sym).catch(() => null);
+      if (q && q.bid > 0) {
+        const g = (q.bid / p.fillPx - 1) * 100;
+        A.best = Math.max(A.best, g);
+        if (!A.armed && g >= R.arm_pct) { A.armed = true; log("ratchet_armed", { sym: p.m.sym, bid: q.bid, gain_pct: r2(g) }); }
+        if (A.armed) { const lock = R.step_pct * Math.floor(A.best / R.step_pct) - R.step_pct; if (A.lock == null || lock > A.lock) { A.lock = lock; A.stopPx = Math.max(A.stopPx, p.fillPx * (1 + lock / 100)); log("ratchet_lock", { sym: p.m.sym, best_pct: r2(A.best), lock_pct: lock, stop: r2(A.stopPx) }); } }
+        if (q.bid <= A.stopPx) { p.exiting = true; return liveExit(p, A.armed ? `ratchet +${A.lock}%` : `stop -${X.stop_pct}%`); }
+      }
+      if (!A.armed && R.cut_min && mins >= R.cut_min) { p.exiting = true; return liveExit(p, `${R.cut_min} min, never +${R.arm_pct}%`); }
+      if (mins >= (X.hold_min || 60) + 2) { p.exiting = true; return liveExit(p, `${X.hold_min || 60} min (clock)`); }
+      if (tod >= HARD_CLOSE) { p.exiting = true; return liveExit(p, "3:25 PM close"); }
+      return;
+    }
     if (p.tpId) {
       const o = await broker.order(p.tpId);
       if (o.status === "FILLED") {
@@ -438,11 +490,16 @@ async function main() {
           if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching") || (flow && B <= FLOW_UNTIL && flow.active()))) {
             const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
-            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
+            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...(STEPS && B <= MARKS_UNTIL ? stepSyms(close).slice(0, 2) : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
             mt.opt_s = secSince(mt.closeMs);
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
+            if (STEPS && B <= MARKS_UNTIL) { // prices of every strike the pick may choose, both sides, and this bot's share of the account
+              const cs = stepSyms(close).filter((s) => !ps.includes(s));
+              try { const Q = await api.quotes(cs, "OPTION"); for (const s of cs) { const q = Q[s]; if (q && q.outcome === "SUCCESS") { const bid = +q.bid || 0, ask = +q.ask || 0; quoteCache[s] = { bid, ask, ref: bid > 0 && ask > 0 ? (bid + ask) / 2 : +q.last || 0, spread: r2(ask - bid) }; } } } catch (e) { log("strike_quotes_err", { err: String(e.message || e).slice(0, 120) }); }
+              await refreshBudget().catch(() => null);
+            }
             spyNow = spy; paneNow = pane;
             const { fresh, acts } = B <= MARKS_UNTIL ? ld.onBar(B, spy, pane, (s) => optCache[s] || null) : stepOnly(B);
             mt.decide_s = secSince(mt.closeMs);
@@ -507,9 +564,11 @@ async function main() {
     if (!LIVE) { for (const p of core.open.slice()) { const c = lastClose(p.m.sym) || p.fillPx; core.pos = p; core.exit([], p.j ?? p.i, c / p.fillPx - 1, why); } core.sync(); return; }
     if (rest) { await broker.cancel(rest.id).catch(() => null); rest = null; }
     for (const p of core.open.slice()) if (!p.pending) { p.exiting = true; await liveExit(p, why).catch((e) => log("sell_failed", { err: String(e.message).slice(0, 200) })); }
-    const n = await broker.cancelAllOpen().catch(() => 0);
+    let n = 0;
+    if (BROKER === "public") { for (const o of (await broker.openOptionOrders().catch(() => [])).filter(ownOrd)) { await broker.cancel(o.orderId || o.id).catch(() => null); n++; } } // only this bot's underlying (two bots share the account)
+    else n = await broker.cancelAllOpen().catch(() => 0);
     if (n) log("cancelled_open_orders", { count: n });
-    for (const p of await broker.openOptionPositions()) { // anything Robinhood still shows: sell at the bid
+    for (const p of (await broker.openOptionPositions()).filter(ownPos)) { // anything Robinhood still shows: sell at the bid
       const q = Math.round(+p.quantity);
       const b = await broker.optionBid(p.option_id).catch(() => null);
       const id = await broker.placeById({ option_id: p.option_id, side: "sell", qty: q, limit: Math.max(0.01, (b && b.bid) || 0.01) });
