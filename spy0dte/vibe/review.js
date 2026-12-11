@@ -10,6 +10,8 @@ const fs = require("fs");
 const path = require("path");
 const { loadRulebook, standalone, yes, triggerOk } = require("./core");
 const { dayFiles, runReplay } = require("./replay");
+const { swingReport } = require("./swing"); // swing breaks, log-only (Dec 11)
+const { SWING = [] } = require("./settings");
 // VIBE_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): review the QQQ Public bot from its own folder and rulebook (no disabled or log-only setups).
 const OTHER = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe";
 const { DISABLED, SHADOW = [] } = OTHER ? (process.env.VIBE_DIR === "vibe_qqq" ? { DISABLED: require("./settings").DISABLED_QQQ, SHADOW: require("./settings").SHADOW_QQQ } : { DISABLED: {}, SHADOW: [] }) : require("./settings");
@@ -247,6 +249,7 @@ function main() {
       L.push(`- ${sh.name}: **new ${W(nw)}/${nw.length}**${nw.length >= 15 && W(nw) / nw.length >= 0.85 ? " ✅ ready to propose" : ""} · today ${td.length ? `${W(td)}/${td.length} (${td.map((x) => `${x.m.t} ${x.o.v > 0 ? "won" : (x.o.v * 100).toFixed(0) + "%"}`).join(", ")})` : "–"} · before ${sh.since}: ${W(r) - W(nw)}/${r.length - nw.length}`);
     }
   }
+  try { L.push(...swingReport({ files: upto, day, sym: (process.env.VIBE_SYM || "SPY").toUpperCase(), versions: SWING })); } catch (e) { L.push("", `_Swing breaks failed: ${String(e.message).slice(0, 120)}_`); }
   L.push(...afternoon({ marks, rb, setups, day }));
   L.push("", "### Possible new setups (need your OK)");
   L.push("85%+ won on 15+ trades across 5+ days, scored on their own, adding 3+ trades the current setups don't take.");
