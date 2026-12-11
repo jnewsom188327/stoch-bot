@@ -62,3 +62,26 @@ const SHADOW_QQQ = [
     require: ["shade_ok", "two_charts"], entry: "dip_then_green", window: ["13:00", "14:45"] }, // Nov 35/41, Dec 20/22
 ];
 module.exports.SHADOW_QQQ = SHADOW_QQQ;
+
+// SWING BREAKS, log-only (Dec 11, user: "the full Nov 3 till yesterday run on anything that makes swing break amazing"), scored nightly
+// by vibe/swing.js on both bots (SPY and QQQ), never traded. Study, Nov 3 - Dec 10 (SPY 27 days / QQQ 25 days), 1 contract, % on it:
+//   every swing break, 1 ITM, next open, ratchet:        SPY 279/350 80% +3.7%   QQQ 292/373 78% +2.8%
+//   the old rule (12-3, ran $1-3.50 against), same exit: SPY  74/88  84% +7.3%   QQQ  91/112 81% +5.1%  (Dec: 67% / 75%, fading)
+//   Vix Fix reversal reading, same exit:                 SPY  31/35  89% +6.7%   QQQ  48/56  86% +8.0%
+//   strong trend your way, 1 ITM, 5% bid, +10/-50:       SPY  28/29  97% +7.9%   QQQ  34/36  94% +6.6%  (both halves, Dec 8/9 and 12/12)
+//   strong trend + day your way, same entry, +150/-50 2h: SPY 12/20 +45.6%/trade   QQQ 13/29 +21.7%/trade (lumpy: big wins, -50 stops)
+// Strong trend was the one reading that helped every exit on both symbols; a tiny flush (SPY ran under $0.50 against), the day's
+// extreme and the background already your way hurt. About 60% of the strong-trend signals are trades the vibe rules don't take.
+const SWING = [
+  { id: "sw_all", since: "2026-12-11", name: "Every swing break · 1 ITM · next open · ratchet (−50, 30-min cut)",
+    strike: "i1", entry: "next_open", exit: { type: "ratchet", arm: 10, stop: 50, cut: 30, hold: 120 } },
+  { id: "sw_old_rule", since: "2026-12-11", name: "Old rule: 12-3 PM, ran $1-3.50 against · same", after: 150, run15: [1, 3.5],
+    strike: "i1", entry: "next_open", exit: { type: "ratchet", arm: 10, stop: 50, cut: 30, hold: 120 } },
+  { id: "sw_vf_reversal", since: "2026-12-11", name: "Vix Fix reversal · same", require: ["vixfix_reversal"],
+    strike: "i1", entry: "next_open", exit: { type: "ratchet", arm: 10, stop: 50, cut: 30, hold: 120 } },
+  { id: "sw_strong", since: "2026-12-11", name: "**Strong trend your way · 1 ITM · 5% bid · +10/−50**", require: ["strong_trend"],
+    strike: "i1", entry: "bid_5_under", exit: { type: "fixed", target: 10, stop: 50, hold: 60 } },
+  { id: "sw_strong_big", since: "2026-12-11", name: "Big winner: strong trend + day your way · 1 ITM · 5% bid · +150/−50, 2 hrs", require: ["strong_trend", "day_your_way"],
+    strike: "i1", entry: "bid_5_under", exit: { type: "fixed", target: 150, stop: 50, hold: 120 } },
+];
+module.exports.SWING = SWING;
