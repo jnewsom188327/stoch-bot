@@ -1,5 +1,5 @@
 {
- "balance": 538.98,
+ "balance": 565.42,
  "trades": [
   {
    "id": "2026-12-03|10:36|A||P",
@@ -440,15 +440,37 @@
    "spreadIn": 0.01,
    "spreadOut": 0.02,
    "limit": 2.1
+  },
+  {
+   "id": "2026-12-11|10:45|P|call|C",
+   "day": "2026-12-11",
+   "t": "10:45",
+   "setup": "call_pane_trend",
+   "sym": "QQQ261211C00639000",
+   "q": 1,
+   "px": 2.55,
+   "fill": 2.55,
+   "v": 0.10196078431372557,
+   "ret": 10.2,
+   "pnl": 26,
+   "eq": 565.42,
+   "why": "+10%",
+   "mins": 2,
+   "start": 76,
+   "stop": 78,
+   "live": true,
+   "spreadIn": 0.02,
+   "spreadOut": 0.01,
+   "limit": 2.7
   }
  ],
- "lastRunDay": "2026-12-10",
- "day": "2026-12-10",
- "dayStart": 409.98,
- "dayPeak": 0.31464949509732176,
+ "lastRunDay": "2026-12-11",
+ "day": "2026-12-11",
+ "dayStart": 539.42,
+ "dayPeak": 0.04819991843090721,
  "losses": 0,
  "lost": [],
  "locked": false,
- "busy": 186,
+ "busy": 79,
  "halt": null
 }
