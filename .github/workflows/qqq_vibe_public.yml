@@ -60,6 +60,7 @@ jobs:
           VIBE_LIVE: ${{ vars.QQQ_VIBE_LIVE }}
           VIBE_MAX_CONTRACTS: ${{ vars.QQQ_VIBE_MAX_CONTRACTS || '3' }}
           VIBE_MAX_OPEN: ${{ vars.QQQ_VIBE_MAX_OPEN || '2' }}
+          VIBE_CHASE_MAX_PCT: "10"    # Dec 12: green-close / dip-then-green buys pay up to the ask when it is at most 10% over the rule price, else skip
           VIBE_ACCOUNT_SHARE: "0.5"   # Dec 11: half the Public account; the SPY Public bot (spy_vibe_public.yml) uses the other half
           MODE: ${{ github.event.inputs.mode || 'run' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}

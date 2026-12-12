@@ -33,6 +33,10 @@ const MAX_C = Math.max(1, parseInt(process.env.VIBE_MAX_CONTRACTS || "1", 10) ||
 const MAX_OPEN = Math.min(2, Math.max(1, parseInt(process.env.VIBE_MAX_OPEN || "1", 10) || 1)); // trades open at once (1 or 2)
 const RATCHET_ARM_PCT = 10; // ratchet shadow (log-only): arms once the polled bid is this % over the fill
 const WEAK_SETUPS = new Set(["arrow_call_stall", "q_arrow_put_fg_dot", "dot_put_strong", "call_pane_trend"]); // the strongest setups: weakness exits logged (see shadowTick)
+// CAPPED CHASE (Dec 12, user: "if it works it works"): green-close / dip-then-green buys pay up to the ask when it is at most this %
+// over the rule's price; further over, skip (the move is mostly done). QQQ Nov 3-Dec 11, every signal bought a minute late: 0-10% over
+// won 35 of 37 (same as the rules), 10%+ over won 14 of 19 (+0.8%/trade). Set per bot (VIBE_CHASE_MAX_PCT); unset = off (rule price).
+const CHASE_MAX_PCT = (() => { const v = parseFloat(process.env.VIBE_CHASE_MAX_PCT || ""); return v > 0 ? v : null; })();
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
 const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings").DISABLED_QQQ : process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
@@ -208,10 +212,20 @@ async function main() {
   // STRIKE PICK (Dec 11): rulebook account.strike_steps = strikes to try, from ITM to OTM, relative to the mark's 1-OTM contract
   // (1 = one strike in the money = near the money, 0 = 1 OTM, -1 = 2 OTM ...). The first one whose price fits this bot's share wins.
   const STEPS = Array.isArray(rb.account.strike_steps) ? rb.account.strike_steps : null;
+  const BAND = STEPS && rb.account.price_band && rb.account.price_band.max > 0 ? rb.account.price_band : null; // { max, min } (SPY Public bot)
   const priceOf = (sym) => { const q = quoteCache[sym]; if (q && q.ask > 0) return q.ask; const b = optCache[sym]; return b && b.length ? +b[b.length - 1].close : null; };
   const pickSym = STEPS ? (m) => {
     const cands = STEPS.map((st0) => shiftContract(m.contract, st0).sym);
     const budget = budgetNow == null ? Infinity : budgetNow;
+    if (BAND) { // Dec 12: first strike out from near the money priced <= band.max; if that one is under band.min, the strike before it
+      let prev = null;
+      for (const s of cands) {
+        const px = priceOf(s); if (!(px > 0)) continue;
+        if (px * 0.95 <= BAND.max) return px * 0.95 >= BAND.min || !prev ? s : prev; // never under the floor when a dearer strike exists
+        prev = s;
+      }
+      return cands[0]; // nothing priced yet
+    }
     for (const s of cands) { const px = priceOf(s); if (px > 0 && px * 0.95 * 100 <= budget) return s; }
     return cands[0]; // nothing priced yet / nothing fits: the first choice (sizing will skip it if it can't be bought)
   } : null;
@@ -307,7 +321,7 @@ async function main() {
     // Limit stays at the rule's price (+$0.01). Chasing to the ask was tested and dropped (Dec 2): on Nov 3 - Dec 2 bidding the ask
     // took 77 entries with 15 losers vs 66 with 6 at the rule's price, because it pays up for contracts that would have pulled back.
     // ask_vs_rule_pct is logged on every buy (where the market sat vs the rule's price when the order went in) to grade entries live.
-    const limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
+    let limit = r2(type === "at_mark" ? m.e + 0.01 : (lastClose(m.sym) ?? a.px - 0.01) + 0.01);
     // FALLING-PRICE SKIP (Dec 3, user approved): a green-close / dip-then-green signal whose ask is already 10%+ under the rule's
     // price when the order goes in is failing. Nov 3 - Dec 2 (price 1 min after the rule's close): those signals won 4 of 8, under
     // the ~71% a +10/-25 exit needs. Skipping them: 58 entries, 2 lost, +509% vs 66, 6 lost, +447% (early half even, late half better).
@@ -316,6 +330,17 @@ async function main() {
       log("entry_skip", { setup: w.s.id, mark: m.t, sym: m.sym, why, quote: q });
       const row = rows.get(m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
       return core.entryFailed(why, p);
+    }
+    if (CHASE_MAX_PCT && (type === "first_green_close" || type === "dip_then_green") && q && q.ask > limit) {
+      const over = (q.ask / limit - 1) * 100;
+      if (over > CHASE_MAX_PCT) {
+        const why = `price already ${over.toFixed(0)}% over the rule's $${limit} (ask $${q.ask}), cap ${CHASE_MAX_PCT}%`;
+        log("entry_skip", { setup: w.s.id, mark: m.t, sym: m.sym, why, quote: q });
+        const row = rows.get(m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
+        return core.entryFailed(why, p);
+      }
+      log("entry_chase", { setup: w.s.id, mark: m.t, sym: m.sym, rule: limit, ask: q.ask, over_pct: +over.toFixed(1) });
+      limit = r2(q.ask);
     }
     const { qty, bp } = await sizeFor(a.q, limit);
     if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
