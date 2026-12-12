@@ -363,6 +363,7 @@ async function main() {
       Object.assign(metaOf(rp), { limit: r.limit, spreadIn: r.q && r.q.spread });
       log("entry_fill", { setup: w.s.id, sym: w.m.sym, qty: f, price: +o.averagePrice, from: "resting bid" });
       const row = rows.get(w.m.id); if (row) row.taken = w.s.id;
+      for (const o of w.twins || []) { const why = `same signal as the ${w.m.t} ${w.m.src || "dot"} mark, already bought`; log("rule_skip", { setup: o.s.id, mark: o.m.t, sym: o.m.sym, why }); const r2w = rows.get(o.m.id); if (r2w) r2w.skip = (r2w.skip ? r2w.skip + " · " : "") + `${o.s.id}: ${why}`; }
       await placeTP(rp);
     } else if (["CANCELLED", "REJECTED"].includes(o.status)) {
       // Robinhood refused or cancelled the bid itself (Dec 1: it did both, with no reason): skip THIS entry, keep watching the day
@@ -492,6 +493,10 @@ async function main() {
             const pane = {};
             const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...(STEPS && B <= MARKS_UNTIL ? stepSyms(close).slice(0, 2) : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
+            // PANE BARS (Dec 11, log-only): the last bar of each pane contract as the bot saw it when it read the marks. QQQ's 10:51
+            // call pane mark is in the saved bars but never printed live (next minute the pane moved a strike up); this shows whether
+            // Public's just-closed bar was still partial. Compare with the saved bars after the close.
+            if (B <= MARKS_UNTIL) log("pane_bars", Object.fromEntries(ps.map((s) => { const b = (optCache[s] || []).slice(-1)[0]; return [s.slice(-9), b ? [b.timestamp.slice(11, 16), +b.open, +b.high, +b.low, +b.close, +b.volume] : null]; })));
             mt.opt_s = secSince(mt.closeMs);
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
