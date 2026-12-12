@@ -150,6 +150,11 @@ class VibeCore {
   // live: a resting bid filled at bar index i of its mark's path
   takeLive(w, fillPx, qty, i) {
     w.state = "done";
+    // TWINS (Dec 11): one signal often prints on two charts in the same minute (SPY pane + call pane, same contract), which makes
+    // two watches for a setup with no chart filter. The sim takes one ("same contract already open"); live, the twin's resting bid
+    // went in again after the first trade closed (SPY Public 11:47 -> re-bid at 11:54). Close the twins when one fills.
+    w.twins = this.watches.filter((o) => o !== w && o.state === "watching" && o.s.id === w.s.id && o.m.sym === w.m.sym && o.m.tod === w.m.tod);
+    for (const o of w.twins) o.state = "done";
     const p = { w, m: w.m, s: w.s, i, start: w.m.tod + i, q: qty, px: fillPx, fillPx, pending: false };
     this.open.push(p); this.sync();
     return p;
