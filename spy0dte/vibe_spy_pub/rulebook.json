@@ -87,7 +87,8 @@
     "rs_arrow_call",
     "rs_arrow_put",
     "rs_pane_call",
-    "rs_pane_put"
+    "rs_pane_put",
+    "put_pane_strong_dot"
   ],
   "priority_note": "Same signal on every mark kind: the first mark in time wins.",
   "nightly_review": "After the close, re-score every mark of the day with these rules, list what each setup did, flag any setup under 80% on its last 10 trades (drop to half size, or log only under 70%), and propose new combos only once they reach 85%+ on 15+ trades across 5+ days. The user approves any rule change.",
@@ -344,6 +345,48 @@
       },
       "evidence": "Hub study Dec 11 (SPY Nov 3-Dec 10, any mark, ran hard + stalled, 5% bid, near the money or the deepest strike half the account affords, ratchet): $270 at half the pot -> $128,487, 130/144 won, worst drop -61%; Nov 3-19 $270 -> $13,016, Nov 20-Dec 10 $270 -> $1,704, Dec $270 -> $655. On the saved minute bars (fills at the bar), not live.",
       "added": "2026-12-11 (user: SPY on Public, max growth)"
+    },
+    {
+      "id": "put_pane_strong_dot",
+      "name": "Pane arrow puts (either chart) · strong trend + a dot before",
+      "trigger": {
+        "mark": "pane arrow",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend",
+        "dot_before"
+      ],
+      "window": [
+        "09:45",
+        "15:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120,
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "Nov 3-Dec 11, SPY Public rules (5% bid, ratchet, one at a time): 14 trades, 14 won, +14.6%/trade; account +$204 net at 1 contract ($2,249 -> $2,441), pushes out 4 (3 won); both halves better. Found on SPY (16/16) and QQQ (15/16) at +10/-25.",
+      "added": "2026-12-12 (user: 'add it')"
     }
   ]
 }

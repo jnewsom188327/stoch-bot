@@ -363,6 +363,41 @@
       },
       "evidence": "QQQ Nov 3-Dec 7 on its own: 20/21 (95%), 10 days, last 10 10/10; in the account 13/14. SPY: 26/28 (93%), last 10 10/10.",
       "added": "2026-12-08 (user approved; held on SPY and QQQ)"
+    },
+    {
+      "id": "q_arrow_put_first",
+      "name": "Arrow puts · first of its kind",
+      "trigger": {
+        "mark": "arrow",
+        "side": "put"
+      },
+      "require": [
+        "first_of_kind"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "size": {
+        "base": "full"
+      },
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null
+      },
+      "evidence": "Nov 3-Dec 11 on its own: 24/26 (92%), 26 days. In the QQQ bot's account (current setups, 2 open, day rules): adds 22 trades, 20 won, +$474 at 1 contract ($1,949 -> $2,358), pushes out 2; Nov 3-21 91%, Nov 23-Dec 11 92%; red days 4 -> 3.",
+      "added": "2026-12-12 (user: 'add it')"
     }
   ],
   "priority": [
@@ -373,7 +408,8 @@
     "q_arrow_put_fg_dot",
     "call_pane_trend",
     "spy_pane_put_strong",
-    "put_pane_trend2"
+    "put_pane_trend2",
+    "q_arrow_put_first"
   ],
   "priority_note": "Strongest first (Dec 7, user: the strongest setup wins a shared mark): ordered by QQQ win rate Nov 3-Dec 4.",
   "log_every_mark": {
