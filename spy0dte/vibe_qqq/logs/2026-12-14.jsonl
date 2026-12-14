@@ -4,3 +4,671 @@
 {"at":"08:46:40","event":"check_spy_bars","count":390,"last":"2026-12-11T15:59:00-05:00"}
 {"at":"08:46:40","event":"check_contract","sym":"QQQ261211C00641000","q":{"instrument":{"symbol":"QQQ261211C00641000","type":"OPTION"},"outcome":"UNKNOWN","last":null,"lastTimestamp":null,"bid":null,"bidSize":null,"bidTimestamp":null,"ask":null,"askSize":null,"askTimestamp":null,"volume":null,"openInterest":null,"previousClose":null,"oneDayChange":null,"optionDetails":null,"bondDetails":null},"option_id":"QQQ261211C00641000"}
 {"at":"08:46:40","event":"check_rulebook","setups":["q_arrow_put_fg_dot","call_pane_trend","dot_put_strong","dot_put_trend_fg","put_pane_trend2","spy_pane_put_strong","dot_put_first","dot_put_shrink_day","q_arrow_put_first"],"priority":["dot_put_strong","dot_put_first","dot_put_shrink_day","dot_put_trend_fg","q_arrow_put_fg_dot","call_pane_trend","spy_pane_put_strong","put_pane_trend2","q_arrow_put_first"],"size":1}
+{"at":"09:13:44","event":"public","account":"…4008","type":"public","optionLevel":""}
+{"at":"09:13:44","event":"start","bot":"vibe trader","rulebook":"2026-12-03 v1 (QQQ, Nov 3-Dec 1)","sym":"QQQ","mode":"LIVE (Public)","maxContracts":3,"maxOpen":2,"setupsOff":{"put_pane_trend2":"log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7)","q_arrow_put_fg_dot":"log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122)"},"balance":565.42}
+{"at":"09:13:44","event":"buying_power","public":623.63}
+{"at":"09:25:00","event":"watching","entries":"9:45 AM - 1:00 PM","marks_logged_until":"3:00 PM"}
+{"at":"09:41:07","event":"pane_bars","C00648000":["09:40",3.15,3.15,3.15,3.15,0],"P00647000":["09:40",2.25,2.25,2.25,2.25,0]}
+{"at":"09:42:09","event":"pane_bars","C00649000":["09:41",2.14,2.14,2.14,2.14,0],"P00648000":["09:41",3.16,3.16,3.16,3.16,0]}
+{"at":"09:43:07","event":"pane_bars","C00650000":["09:42",2.06,2.06,2.06,2.06,0],"P00649000":["09:42",3.05,3.05,3.05,3.05,0]}
+{"at":"09:44:09","event":"pane_bars","C00648000":["09:43",3.32,3.32,3.32,3.32,0],"P00647000":["09:43",1.95,1.95,1.95,1.95,0]}
+{"at":"09:45:06","event":"pane_bars","C00649000":["09:44",2.23,2.23,2.23,2.23,0],"P00648000":["09:44",2.81,2.81,2.81,2.81,0]}
+{"at":"09:46:09","event":"pane_bars","C00650000":["09:45",1.99,1.99,1.99,1.99,0],"P00649000":["09:45",2.99,2.99,2.99,2.99,0]}
+{"at":"09:47:06","event":"pane_bars","C00650000":["09:46",2.5,2.5,2.5,2.5,0],"P00649000":["09:46",2.5,2.5,2.5,2.5,0]}
+{"at":"09:48:08","event":"pane_bars","C00650000":["09:47",2.42,2.42,2.42,2.42,0],"P00649000":["09:47",2.45,2.45,2.45,2.45,0]}
+{"at":"09:49:06","event":"pane_bars","C00650000":["09:48",2.43,2.43,2.43,2.43,0],"P00649000":["09:48",2.39,2.39,2.39,2.39,0]}
+{"at":"09:50:08","event":"pane_bars","C00650000":["09:49",2.49,2.49,2.49,2.49,0],"P00649000":["09:49",2.26,2.26,2.26,2.26,0]}
+{"at":"09:50:09","event":"mark","t":"9:47","k":"D","src":"","s":"P","sym":"QQQ261214P00649000","matched":["dot_put_first"]}
+{"at":"09:50:09","event":"timing","minute":"09:49","spy_s":7.6,"opt_s":8.4,"decide_s":9.1,"orders_done_s":9.1,"opt_tries":1,"public_since_last":{"calls":86,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":485}}
+{"at":"09:51:08","event":"pane_bars","C00650000":["09:50",2.3,2.3,2.3,2.3,0],"P00649000":["09:50",2.41,2.41,2.41,2.41,0]}
+{"at":"09:51:09","event":"order_buy","setup":"dot_put_first","mark":"9:47","sym":"QQQ261214P00649000","qty":1,"limit":2.42,"sec_after_close":9.2,"place_ms":280,"ask_vs_rule_pct":-2.5,"entry":"first_green_close","quote":{"bid":2.35,"ask":2.36,"ref":2.355,"spread":0.01,"spreadPct":0.42}}
+{"at":"09:51:11","event":"entry_fill","setup":"dot_put_first","sym":"QQQ261214P00649000","qty":1,"price":2.32,"fill_s":3}
+{"at":"09:51:12","event":"order_tp","sym":"QQQ261214P00649000","qty":1,"limit":2.56}
+{"at":"09:51:12","event":"timing","minute":"09:50","spy_s":7.1,"opt_s":8.1,"decide_s":8.6,"orders_done_s":12.1,"opt_tries":1,"acts":"enter","public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":510}}
+{"at":"09:52:05","event":"pane_bars","C00650000":["09:51",2.33,2.33,2.33,2.33,0],"P00649000":["09:51",2.27,2.27,2.27,2.27,0]}
+{"at":"09:52:32","event":"trade","id":"2026-12-14|9:47|D||P","day":"2026-12-14","t":"9:47","setup":"dot_put_first","sym":"QQQ261214P00649000","q":1,"px":2.32,"fill":2.32,"v":0.10344827586206917,"ret":10.3,"pnl":24,"eq":647.63,"why":"+10%","mins":1,"start":18,"stop":19,"live":true,"spreadIn":0.01,"spreadOut":0.02,"limit":2.42}
+{"at":"09:52:43","event":"ratchet_shadow","setup":"dot_put_first","t":"9:47","sym":"QQQ261214P00649000","fill":2.32,"shadow_pct":8.2,"armed":true,"best_seen_pct":11.6,"why":"ratchet stop","mins":2}
+{"at":"09:53:04","event":"pane_bars","C00649000":["09:52",2.77,2.77,2.77,2.77,0],"P00648000":["09:52",1.9,1.9,1.9,1.9,0]}
+{"at":"09:53:05","event":"mark","t":"9:52","k":"A","src":"","s":"P","sym":"QQQ261214P00648000","matched":["q_arrow_put_first"]}
+{"at":"09:53:05","event":"timing","minute":"09:52","spy_s":3.9,"opt_s":4.8,"decide_s":5.4,"orders_done_s":5.4,"opt_tries":1,"public_since_last":{"calls":117,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":161}}
+{"at":"09:54:09","event":"pane_bars","C00649000":["09:53",2.32,2.32,2.32,2.32,0],"P00648000":["09:53",2.21,2.21,2.21,2.21,0]}
+{"at":"09:55:08","event":"pane_bars","C00649000":["09:54",2.18,2.18,2.18,2.18,0],"P00648000":["09:54",2.31,2.31,2.31,2.31,0]}
+{"at":"09:56:05","event":"pane_bars","C00649000":["09:55",2.16,2.16,2.16,2.16,0],"P00648000":["09:55",2.25,2.25,2.25,2.25,0]}
+{"at":"09:57:07","event":"pane_bars","C00648000":["09:56",2.74,2.74,2.74,2.74,0],"P00647000":["09:56",1.8,1.8,1.8,1.8,0]}
+{"at":"09:58:05","event":"pane_bars","C00648000":["09:57",2.24,2.24,2.24,2.24,0],"P00647000":["09:57",2.17,2.17,2.17,2.17,0]}
+{"at":"09:58:06","event":"entry_skip","setup":"q_arrow_put_first","mark":"9:52","sym":"QQQ261214P00648000","why":"price already 12% over the rule's $2.64 (ask $2.95), cap 10%","quote":{"bid":2.93,"ask":2.95,"ref":2.9400000000000004,"spread":0.02,"spreadPct":0.68}}
+{"at":"09:58:06","event":"entry_failed","setup":"q_arrow_put_first","mark":"9:52","why":"price already 12% over the rule's $2.64 (ask $2.95), cap 10%"}
+{"at":"09:58:06","event":"timing","minute":"09:57","spy_s":4.5,"opt_s":5.4,"decide_s":6,"orders_done_s":6.1,"opt_tries":1,"acts":"enter","public_since_last":{"calls":50,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":565}}
+{"at":"09:59:07","event":"pane_bars","C00647000":["09:58",2.63,2.63,2.63,2.63,0],"P00646000":["09:58",1.9,1.9,1.9,1.9,0]}
+{"at":"10:00:05","event":"pane_bars","C00648000":["09:59",1.78,1.78,1.78,1.78,0],"P00647000":["09:59",2.79,2.79,2.79,2.79,0]}
+{"at":"10:00:06","event":"mark","t":"9:59","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:00:06","event":"timing","minute":"09:59","spy_s":4.4,"opt_s":5.4,"decide_s":6,"orders_done_s":6,"opt_tries":1,"public_since_last":{"calls":14,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":462}}
+{"at":"10:01:05","event":"pane_bars","C00648000":["10:00",1.92,2.08,1.87,2,1331],"P00647000":["10:00",2.47,2.58,2.28,2.39,1690]}
+{"at":"10:01:06","event":"mark","t":"10:00","k":"D","src":"","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:01:06","event":"timing","minute":"10:00","spy_s":4.7,"opt_s":5.6,"decide_s":6.1,"orders_done_s":6.1,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":686}}
+{"at":"10:02:05","event":"pane_bars","C00648000":["10:01",2,2,2,2,0],"P00647000":["10:01",2.39,2.39,2.39,2.39,0]}
+{"at":"10:02:11","event":"mark","t":"10:01","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:02:11","event":"timing","minute":"10:01","spy_s":4.1,"opt_s":5.1,"decide_s":11,"orders_done_s":11,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":921}}
+{"at":"10:03:09","event":"pane_bars","C00649000":["10:02",1.82,1.82,1.82,1.82,0],"P00648000":["10:02",2.5,2.5,2.5,2.5,0]}
+{"at":"10:04:10","event":"pane_bars","C00649000":["10:03",2.09,2.09,2.09,2.09,0],"P00648000":["10:03",2.2,2.2,2.2,2.2,0]}
+{"at":"10:04:12","event":"mark","t":"10:03","k":"D","src":"","s":"C","sym":"QQQ261214C00649000","matched":[],"skip":"no setup"}
+{"at":"10:04:12","event":"timing","minute":"10:03","spy_s":8.2,"opt_s":10.8,"decide_s":12.9,"orders_done_s":12.9,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":1693}}
+{"at":"10:05:07","event":"pane_bars","C00649000":["10:04",2.12,2.35,2.09,2.16,1606],"P00648000":["10:04",2.03,2.06,1.84,1.91,1076]}
+{"at":"10:06:04","event":"pane_bars","C00649000":["10:05",2.16,2.16,2.16,2.16,0],"P00648000":["10:05",1.91,1.91,1.91,1.91,0]}
+{"at":"10:07:08","event":"pane_bars","C00649000":["10:06",2.21,2.21,2.21,2.21,0],"P00648000":["10:06",1.84,1.84,1.84,1.84,0]}
+{"at":"10:07:08","event":"mark","t":"10:05","k":"P","src":"put","s":"P","sym":"QQQ261214P00648000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"10:07:08","event":"timing","minute":"10:06","spy_s":7.3,"opt_s":8.1,"decide_s":8.7,"orders_done_s":8.7,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":685}}
+{"at":"10:08:07","event":"pane_bars","C00648000":["10:07",2.45,2.45,2.45,2.45,0],"P00647000":["10:07",1.74,1.74,1.74,1.74,0]}
+{"at":"10:08:08","event":"mark","t":"10:01","k":"P","src":"call","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok)"}
+{"at":"10:08:08","event":"timing","minute":"10:07","spy_s":6.6,"opt_s":7.5,"decide_s":8.3,"orders_done_s":8.3,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":617}}
+{"at":"10:09:07","event":"pane_bars","C00649000":["10:08",1.57,1.81,1.57,1.81,899],"P00648000":["10:08",2.54,2.54,2.18,2.19,909]}
+{"at":"10:10:04","event":"pane_bars","C00648000":["10:09",2.35,2.35,2.35,2.35,0],"P00647000":["10:09",1.77,1.77,1.77,1.77,0]}
+{"at":"10:11:07","event":"pane_bars","C00649000":["10:10",1.67,1.67,1.67,1.67,0],"P00648000":["10:10",2.38,2.38,2.38,2.38,0]}
+{"at":"10:12:05","event":"pane_bars","C00648000":["10:11",2.43,2.43,2.43,2.43,0],"P00647000":["10:11",1.68,1.68,1.68,1.68,0]}
+{"at":"10:12:06","event":"mark","t":"10:09","k":"P","src":"call","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:12:06","event":"timing","minute":"10:11","spy_s":4.1,"opt_s":5.1,"decide_s":6,"orders_done_s":6,"opt_tries":1,"public_since_last":{"calls":42,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":576}}
+{"at":"10:13:04","event":"pane_bars","C00648000":["10:12",2.18,2.18,2.18,2.18,0],"P00647000":["10:12",1.85,1.85,1.85,1.85,0]}
+{"at":"10:14:07","event":"pane_bars","C00648000":["10:13",1.93,1.93,1.93,1.93,0],"P00647000":["10:13",2.03,2.03,2.03,2.03,0]}
+{"at":"10:15:05","event":"pane_bars","C00648000":["10:14",1.79,1.79,1.79,1.79,0],"P00647000":["10:14",2.23,2.23,2.23,2.23,0]}
+{"at":"10:16:08","event":"pane_bars","C00648000":["10:15",1.8,1.8,1.8,1.8,0],"P00647000":["10:15",2.23,2.23,2.23,2.23,0]}
+{"at":"10:16:09","event":"mark","t":"10:15","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:16:09","event":"timing","minute":"10:15","spy_s":7.7,"opt_s":8.7,"decide_s":9.2,"orders_done_s":9.2,"opt_tries":1,"public_since_last":{"calls":44,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":596}}
+{"at":"10:17:08","event":"pane_bars","C00649000":["10:16",1.55,1.55,1.55,1.55,0],"P00648000":["10:16",2.42,2.42,2.42,2.42,0]}
+{"at":"10:17:08","event":"mark","t":"10:16","k":"D","src":"","s":"C","sym":"QQQ261214C00649000","matched":[],"skip":"no setup"}
+{"at":"10:17:08","event":"timing","minute":"10:16","spy_s":7.3,"opt_s":8.2,"decide_s":8.8,"orders_done_s":8.8,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":603}}
+{"at":"10:18:07","event":"pane_bars","C00649000":["10:17",1.75,1.75,1.75,1.75,0],"P00647000":["10:17",1.73,1.73,1.73,1.73,0]}
+{"at":"10:19:04","event":"pane_bars","C00648000":["10:18",2.15,2.15,2.15,2.15,0],"P00647000":["10:18",1.73,1.73,1.73,1.73,0]}
+{"at":"10:19:05","event":"mark","t":"10:15","k":"P","src":"call","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"10:19:05","event":"timing","minute":"10:18","spy_s":4.1,"opt_s":5,"decide_s":5.7,"orders_done_s":5.7,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":586}}
+{"at":"10:19:07","event":"flow_paper","v":"green k1.5 f40 ride","side":"C","sym":"QQQ261214C00649000","t0":38,"t1":48,"qty":1,"avg":1.82,"px":1.66,"ret":-8.8,"pnl":-16,"why":"10 min","drop":42}
+{"at":"10:19:07","event":"flow_paper","v":"green k2 f60 ride","side":"C","sym":"QQQ261214C00649000","t0":38,"t1":48,"qty":1,"avg":1.82,"px":1.66,"ret":-8.8,"pnl":-16,"why":"10 min","drop":42}
+{"at":"10:20:09","event":"pane_bars","C00649000":["10:19",1.54,1.54,1.54,1.54,0],"P00648000":["10:19",2.34,2.34,2.34,2.34,0]}
+{"at":"10:21:07","event":"pane_bars","C00649000":["10:20",1.66,1.8,1.54,1.7,679],"P00648000":["10:20",2.14,2.33,1.98,2.01,1003]}
+{"at":"10:21:08","event":"mark","t":"10:19","k":"P","src":"call","s":"C","sym":"QQQ261214C00649000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:21:08","event":"timing","minute":"10:20","spy_s":6.7,"opt_s":7.6,"decide_s":8.8,"orders_done_s":8.8,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":600}}
+{"at":"10:22:07","event":"pane_bars","C00649000":["10:21",1.7,1.7,1.7,1.7,0],"P00648000":["10:21",2.01,2.01,2.01,2.01,0]}
+{"at":"10:23:05","event":"pane_bars","C00649000":["10:22",1.85,1.85,1.85,1.85,0],"P00647000":["10:22",1.52,1.52,1.52,1.52,0]}
+{"at":"10:23:05","event":"mark","t":"10:21","k":"P","src":"call","s":"C","sym":"QQQ261214C00649000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:23:05","event":"timing","minute":"10:22","spy_s":4.2,"opt_s":5.1,"decide_s":5.9,"orders_done_s":5.9,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":623}}
+{"at":"10:24:04","event":"pane_bars","C00649000":["10:23",1.64,1.64,1.64,1.64,0],"P00648000":["10:23",2.09,2.09,2.09,2.09,0]}
+{"at":"10:25:07","event":"pane_bars","C00649000":["10:24",1.73,1.73,1.73,1.73,0],"P00648000":["10:24",1.9,1.9,1.9,1.9,0]}
+{"at":"10:26:05","event":"pane_bars","C00649000":["10:25",1.72,1.72,1.72,1.72,0],"P00648000":["10:25",1.9,1.9,1.9,1.9,0]}
+{"at":"10:26:06","event":"mark","t":"10:24","k":"P","src":"call","s":"C","sym":"QQQ261214C00649000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:26:06","event":"timing","minute":"10:25","spy_s":4.5,"opt_s":5.4,"decide_s":6.3,"orders_done_s":6.3,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":557}}
+{"at":"10:27:05","event":"pane_bars","C00648000":["10:26",2.2,2.2,2.2,2.2,0],"P00647000":["10:26",1.48,1.48,1.48,1.48,0]}
+{"at":"10:27:06","event":"mark","t":"10:22","k":"P","src":"put","s":"P","sym":"QQQ261214P00647000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"10:27:06","event":"timing","minute":"10:26","spy_s":4.3,"opt_s":5.2,"decide_s":6.2,"orders_done_s":6.2,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":669}}
+{"at":"10:28:05","event":"pane_bars","C00648000":["10:27",1.89,1.89,1.89,1.89,0],"P00647000":["10:27",1.72,1.72,1.72,1.72,0]}
+{"at":"10:28:06","event":"mark","t":"10:26","k":"P","src":"put","s":"P","sym":"QQQ261214P00647000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"10:28:06","event":"timing","minute":"10:27","spy_s":4.7,"opt_s":5.6,"decide_s":6.1,"orders_done_s":6.1,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":612}}
+{"at":"10:29:05","event":"pane_bars","C00649000":["10:28",1.45,1.45,1.45,1.45,0],"P00648000":["10:28",2.11,2.11,2.11,2.11,0]}
+{"at":"10:29:05","event":"mark","t":"10:27","k":"D","src":"","s":"P","sym":"QQQ261214P00647000","matched":[],"skip":"no setup (dot_put_strong: missing strong_trend; dot_put_trend_fg: missing trend_your_way+fg80; dot_put_first: missing first_of_kind; dot_put_shrink_day: missing day_your_way)"}
+{"at":"10:29:05","event":"mark","t":"10:28","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00649000","matched":[],"skip":"no setup"}
+{"at":"10:29:05","event":"timing","minute":"10:28","spy_s":4.2,"opt_s":5.1,"decide_s":5.6,"orders_done_s":5.6,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":552}}
+{"at":"10:30:08","event":"pane_bars","C00648000":["10:29",2.08,2.08,2.08,2.08,0],"P00647000":["10:29",1.5,1.5,1.5,1.5,0]}
+{"at":"10:31:06","event":"pane_bars","C00649000":["10:30",1.43,1.43,1.43,1.43,0],"P00648000":["10:30",2.05,2.05,2.05,2.05,0]}
+{"at":"10:31:06","event":"mark","t":"10:28","k":"P","src":"call","s":"C","sym":"QQQ261214C00649000","matched":["call_pane_trend"]}
+{"at":"10:31:06","event":"timing","minute":"10:30","spy_s":5.3,"opt_s":6.2,"decide_s":6.8,"orders_done_s":6.8,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":546}}
+{"at":"10:31:08","event":"flow_paper","v":"dip k1.5 f40 ride","side":"P","sym":"QQQ261214P00648000","t0":50,"t1":60,"qty":1,"avg":2.02,"px":2.04,"ret":1,"pnl":2,"why":"10 min","drop":34.2}
+{"at":"10:31:08","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"P","sym":"QQQ261214P00648000","t0":50,"t1":60,"qty":1,"avg":2.02,"px":2.04,"ret":1,"pnl":2,"why":"10 min","drop":34.2}
+{"at":"10:32:05","event":"pane_bars","C00648000":["10:31",2.07,2.07,2.07,2.07,0],"P00647000":["10:31",1.5,1.5,1.5,1.5,0]}
+{"at":"10:32:06","event":"order_buy","setup":"call_pane_trend","mark":"10:28","sym":"QQQ261214C00649000","qty":2,"limit":1.54,"sec_after_close":7,"place_ms":173,"ask_vs_rule_pct":-7.8,"entry":"first_green_close","quote":{"bid":1.41,"ask":1.42,"ref":1.415,"spread":0.01,"spreadPct":0.71}}
+{"at":"10:32:09","event":"entry_fill","setup":"call_pane_trend","sym":"QQQ261214C00649000","qty":2,"price":1.44,"fill_s":2.9}
+{"at":"10:32:09","event":"order_tp","sym":"QQQ261214C00649000","qty":1,"limit":1.59,"runner":1}
+{"at":"10:32:09","event":"timing","minute":"10:31","spy_s":4.9,"opt_s":5.8,"decide_s":6.4,"orders_done_s":9.8,"opt_tries":1,"acts":"enter","public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":511}}
+{"at":"10:33:05","event":"pane_bars","C00648000":["10:32",1.81,1.81,1.81,1.81,0],"P00647000":["10:32",1.74,1.74,1.74,1.74,0]}
+{"at":"10:33:06","event":"mark","t":"10:31","k":"P","src":"call","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:33:06","event":"mark","t":"10:31","k":"P","src":"put","s":"P","sym":"QQQ261214P00647000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"10:33:06","event":"timing","minute":"10:32","spy_s":4.7,"opt_s":5.6,"decide_s":6.1,"orders_done_s":6.1,"opt_tries":1,"public_since_last":{"calls":75,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":159}}
+{"at":"10:33:53","event":"stop_hit","sym":"QQQ261214C00649000","bid":1.06,"stop":1.08,"note":"bid at/under the stop"}
+{"at":"10:33:53","event":"order_sell","sym":"QQQ261214C00649000","qty":2,"limit":1.06,"why":"stop -25%"}
+{"at":"10:33:56","event":"trade","id":"2026-12-14|10:28|P|call|C","day":"2026-12-14","t":"10:28","setup":"call_pane_trend","sym":"QQQ261214C00649000","q":2,"px":1.44,"fill":1.44,"v":-0.26388888888888884,"ret":-26.4,"pnl":-76,"eq":571.63,"why":"stop -25%","mins":0,"start":59,"stop":62,"live":true,"spreadIn":0.01,"spreadOut":0.02,"limit":1.54}
+{"at":"10:33:56","event":"ratchet_shadow","setup":"call_pane_trend","t":"10:28","sym":"QQQ261214C00649000","fill":1.44,"shadow_pct":-25,"armed":false,"best_seen_pct":2.8,"why":"stop -25%","mins":2}
+{"at":"10:34:06","event":"pane_bars","C00647000":["10:33",2.41,2.41,2.41,2.41,0],"P00646000":["10:33",1.31,1.31,1.31,1.31,0]}
+{"at":"10:34:07","event":"mark","t":"9:58","k":"P","src":"call","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"10:34:07","event":"timing","minute":"10:33","spy_s":5.8,"opt_s":6.8,"decide_s":7.4,"orders_done_s":7.4,"opt_tries":1,"public_since_last":{"calls":88,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":226}}
+{"at":"10:35:06","event":"pane_bars","C00648000":["10:34",1.52,1.67,1.5,1.6,1020],"P00647000":["10:34",2.08,2.09,1.84,1.92,1264]}
+{"at":"10:36:05","event":"pane_bars","C00648000":["10:35",1.6,1.6,1.6,1.6,0],"P00647000":["10:35",1.92,1.92,1.92,1.92,0]}
+{"at":"10:36:05","event":"mark","t":"10:35","k":"D","src":"","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:36:05","event":"mark","t":"10:35","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:36:05","event":"timing","minute":"10:35","spy_s":4.3,"opt_s":5.2,"decide_s":5.7,"orders_done_s":5.7,"opt_tries":1,"public_since_last":{"calls":80,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":296}}
+{"at":"10:37:05","event":"pane_bars","C00648000":["10:36",1.72,1.72,1.72,1.72,0],"P00647000":["10:36",1.77,1.77,1.77,1.77,0]}
+{"at":"10:37:06","event":"mark","t":"10:35","k":"P","src":"call","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"10:37:06","event":"timing","minute":"10:36","spy_s":4.4,"opt_s":5.5,"decide_s":6.1,"orders_done_s":6.1,"opt_tries":1,"public_since_last":{"calls":46,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":372}}
+{"at":"10:37:21","event":"weakness_shadow","setup":"call_pane_trend","t":"10:28","sym":"QQQ261214C00649000","fill":1.44,"trail_pct":-27.1,"trail_why":"stop -25%","red_pct":-27.1,"red_why":"stop -25%"}
+{"at":"10:38:07","event":"pane_bars","C00647000":["10:37",2.25,2.25,2.25,2.25,0],"P00646000":["10:37",1.36,1.36,1.36,1.36,0]}
+{"at":"10:38:08","event":"mark","t":"10:33","k":"P","src":"call","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"10:38:08","event":"timing","minute":"10:37","spy_s":7,"opt_s":7.9,"decide_s":8.8,"orders_done_s":8.8,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":493}}
+{"at":"10:39:08","event":"pane_bars","C00647000":["10:38",1.96,1.96,1.96,1.96,0],"P00646000":["10:38",1.6,1.6,1.6,1.6,0]}
+{"at":"10:40:05","event":"pane_bars","C00647000":["10:39",1.85,1.85,1.85,1.85,0],"P00646000":["10:39",1.69,1.69,1.69,1.69,0]}
+{"at":"10:41:08","event":"pane_bars","C00647000":["10:40",1.93,1.93,1.93,1.93,0],"P00646000":["10:40",1.59,1.59,1.59,1.59,0]}
+{"at":"10:41:09","event":"mark","t":"10:40","k":"D","src":"","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup"}
+{"at":"10:41:09","event":"mark","t":"10:40","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup"}
+{"at":"10:41:09","event":"timing","minute":"10:40","spy_s":7.5,"opt_s":8.9,"decide_s":9.5,"orders_done_s":9.5,"opt_tries":1,"public_since_last":{"calls":36,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":641}}
+{"at":"10:42:08","event":"pane_bars","C00647000":["10:41",1.8,1.8,1.8,1.8,0],"P00646000":["10:41",1.71,1.71,1.71,1.71,0]}
+{"at":"10:42:09","event":"mark","t":"10:40","k":"P","src":"call","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"10:42:09","event":"timing","minute":"10:41","spy_s":7.7,"opt_s":8.7,"decide_s":9.3,"orders_done_s":9.3,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":614}}
+{"at":"10:43:08","event":"pane_bars","C00647000":["10:42",1.92,1.92,1.92,1.92,0],"P00646000":["10:42",1.57,1.57,1.57,1.57,0]}
+{"at":"10:43:09","event":"mark","t":"10:42","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup"}
+{"at":"10:43:09","event":"timing","minute":"10:42","spy_s":7.5,"opt_s":8.5,"decide_s":9.4,"orders_done_s":9.4,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":672}}
+{"at":"10:44:08","event":"pane_bars","C00648000":["10:43",1.27,1.27,1.27,1.27,0],"P00647000":["10:43",2.19,2.19,2.19,2.19,0]}
+{"at":"10:44:09","event":"mark","t":"10:43","k":"A","src":"","s":"C","sym":"QQQ261214C00648000","matched":[],"skip":"no setup"}
+{"at":"10:44:09","event":"timing","minute":"10:43","spy_s":7.6,"opt_s":8.6,"decide_s":9.2,"orders_done_s":9.2,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":633}}
+{"at":"10:45:08","event":"pane_bars","C00648000":["10:44",1.51,1.63,1.45,1.49,1494],"P00647000":["10:44",1.84,1.91,1.73,1.87,657]}
+{"at":"10:45:08","event":"flow_paper","v":"green k1.5 f40 ride","side":"C","sym":"QQQ261214C00648000","t0":64,"t1":74,"qty":1,"avg":1.61,"px":1.48,"ret":-8.1,"pnl":-13,"why":"10 min","drop":35.4}
+{"at":"10:45:08","event":"flow_paper","v":"green k2 f60 ride","side":"C","sym":"QQQ261214C00648000","t0":64,"t1":74,"qty":1,"avg":1.61,"px":1.48,"ret":-8.1,"pnl":-13,"why":"10 min","drop":35.4}
+{"at":"10:46:05","event":"pane_bars","C00647000":["10:45",2,2,2,2,0],"P00646000":["10:45",1.46,1.46,1.46,1.46,0]}
+{"at":"10:46:06","event":"mark","t":"10:42","k":"P","src":"call","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:46:06","event":"timing","minute":"10:45","spy_s":4.9,"opt_s":5.8,"decide_s":6.5,"orders_done_s":6.5,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":614}}
+{"at":"10:47:05","event":"pane_bars","C00647000":["10:46",1.84,1.84,1.84,1.84,0],"P00646000":["10:46",1.57,1.57,1.57,1.57,0]}
+{"at":"10:48:08","event":"pane_bars","C00647000":["10:47",1.8,1.8,1.8,1.8,0],"P00646000":["10:47",1.54,1.54,1.54,1.54,0]}
+{"at":"10:48:08","event":"mark","t":"10:47","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup"}
+{"at":"10:48:08","event":"timing","minute":"10:47","spy_s":7.4,"opt_s":8.4,"decide_s":8.9,"orders_done_s":8.9,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":622}}
+{"at":"10:49:08","event":"pane_bars","C00647000":["10:48",1.85,1.85,1.85,1.85,0],"P00646000":["10:48",1.47,1.47,1.47,1.47,0]}
+{"at":"10:50:05","event":"pane_bars","C00646000":["10:49",2.1,2.21,1.9,1.92,483],"P00645000":["10:49",1.37,1.55,1.26,1.54,1159]}
+{"at":"10:51:08","event":"pane_bars","C00646000":["10:50",1.92,1.92,1.92,1.92,0],"P00645000":["10:50",1.54,1.54,1.54,1.54,0]}
+{"at":"10:52:06","event":"pane_bars","C00646000":["10:51",1.93,1.93,1.93,1.93,0],"P00645000":["10:51",1.56,1.56,1.56,1.56,0]}
+{"at":"10:52:06","event":"mark","t":"10:51","k":"D","src":"","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"10:52:06","event":"mark","t":"10:51","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"10:52:06","event":"timing","minute":"10:51","spy_s":5.1,"opt_s":6.1,"decide_s":6.8,"orders_done_s":6.8,"opt_tries":1,"public_since_last":{"calls":40,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":613}}
+{"at":"10:53:05","event":"pane_bars","C00646000":["10:52",1.8,1.8,1.8,1.8,0],"P00645000":["10:52",1.67,1.67,1.67,1.67,0]}
+{"at":"10:54:08","event":"pane_bars","C00646000":["10:53",1.67,1.67,1.67,1.67,0],"P00645000":["10:53",1.81,1.81,1.81,1.81,0]}
+{"at":"10:55:06","event":"pane_bars","C00646000":["10:54",1.63,1.63,1.63,1.63,0],"P00645000":["10:54",1.84,1.84,1.84,1.84,0]}
+{"at":"10:56:09","event":"pane_bars","C00646000":["10:55",1.64,1.64,1.64,1.64,0],"P00645000":["10:55",1.75,1.75,1.75,1.75,0]}
+{"at":"10:56:09","event":"mark","t":"10:55","k":"D","src":"","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"10:56:09","event":"mark","t":"10:55","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"10:56:09","event":"timing","minute":"10:55","spy_s":8.1,"opt_s":9.1,"decide_s":9.6,"orders_done_s":9.6,"opt_tries":1,"public_since_last":{"calls":40,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":595}}
+{"at":"10:57:08","event":"pane_bars","C00646000":["10:56",1.57,1.63,1.47,1.53,861],"P00645000":["10:56",1.8,1.95,1.73,1.83,2237]}
+{"at":"10:57:09","event":"mark","t":"10:55","k":"P","src":"call","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"10:57:09","event":"timing","minute":"10:56","spy_s":7.7,"opt_s":8.8,"decide_s":9.3,"orders_done_s":9.3,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":670}}
+{"at":"10:57:11","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00646000","t0":79,"t1":86,"qty":1,"avg":1.93,"px":1.56,"ret":-19.2,"pnl":-37,"why":"stop","drop":32.1}
+{"at":"10:57:11","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00646000","t0":79,"t1":86,"qty":1,"avg":1.93,"px":1.56,"ret":-19.2,"pnl":-37,"why":"stop","drop":32.1}
+{"at":"10:58:08","event":"pane_bars","C00646000":["10:57",1.53,1.53,1.53,1.53,0],"P00645000":["10:57",1.83,1.83,1.83,1.83,0]}
+{"at":"10:58:08","event":"mark","t":"10:57","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"10:58:08","event":"timing","minute":"10:57","spy_s":7.4,"opt_s":8.4,"decide_s":8.9,"orders_done_s":8.9,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":655}}
+{"at":"10:59:07","event":"pane_bars","C00646000":["10:58",1.75,1.75,1.75,1.75,0],"P00645000":["10:58",1.58,1.58,1.58,1.58,0]}
+{"at":"10:59:08","event":"mark","t":"10:58","k":"D","src":"","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"10:59:08","event":"timing","minute":"10:58","spy_s":7,"opt_s":7.9,"decide_s":8.5,"orders_done_s":8.5,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":643}}
+{"at":"11:00:07","event":"pane_bars","C00646000":["10:59",1.69,1.69,1.69,1.69,0],"P00645000":["10:59",1.59,1.59,1.59,1.59,0]}
+{"at":"11:01:05","event":"pane_bars","C00645000":["11:00",2.16,2.16,2.16,2.16,0],"P00644000":["11:00",1.26,1.26,1.26,1.26,0]}
+{"at":"11:02:08","event":"pane_bars","C00645000":["11:01",1.81,2.02,1.78,1.79,1180],"P00644000":["11:01",1.58,1.58,1.35,1.55,1138]}
+{"at":"11:03:05","event":"pane_bars","C00645000":["11:02",1.79,1.79,1.79,1.79,0],"P00644000":["11:02",1.55,1.55,1.55,1.55,0]}
+{"at":"11:04:08","event":"pane_bars","C00646000":["11:03",1.27,1.27,1.27,1.27,0],"P00645000":["11:03",1.94,1.94,1.94,1.94,0]}
+{"at":"11:04:09","event":"mark","t":"11:03","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00646000","matched":[],"skip":"no setup"}
+{"at":"11:04:09","event":"timing","minute":"11:03","spy_s":7.4,"opt_s":8.5,"decide_s":9.1,"orders_done_s":9.1,"opt_tries":1,"public_since_last":{"calls":48,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":579}}
+{"at":"11:05:10","event":"pane_bars","C00646000":["11:04",1.54,1.54,1.54,1.54,0],"P00645000":["11:04",1.61,1.61,1.61,1.61,0]}
+{"at":"11:06:07","event":"pane_bars","C00646000":["11:05",1.75,1.75,1.75,1.75,0],"P00645000":["11:05",1.38,1.38,1.38,1.38,0]}
+{"at":"11:07:05","event":"pane_bars","C00646000":["11:06",1.65,1.7,1.5,1.65,1296],"P00645000":["11:06",1.43,1.59,1.34,1.4,1136]}
+{"at":"11:08:07","event":"pane_bars","C00646000":["11:07",1.65,1.65,1.65,1.65,0],"P00645000":["11:07",1.4,1.4,1.4,1.4,0]}
+{"at":"11:09:05","event":"pane_bars","C00646000":["11:08",1.6,1.6,1.6,1.6,0],"P00645000":["11:08",1.4,1.4,1.4,1.4,0]}
+{"at":"11:10:07","event":"pane_bars","C00646000":["11:09",1.51,1.51,1.51,1.51,0],"P00645000":["11:09",1.47,1.47,1.47,1.47,0]}
+{"at":"11:11:05","event":"pane_bars","C00646000":["11:10",1.43,1.43,1.43,1.43,0],"P00645000":["11:10",1.51,1.51,1.51,1.51,0]}
+{"at":"11:12:08","event":"pane_bars","C00646000":["11:11",1.52,1.53,1.36,1.37,628],"P00645000":["11:11",1.39,1.56,1.38,1.51,720]}
+{"at":"11:12:08","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00645000","t0":91,"t1":101,"qty":1,"avg":1.8,"px":1.92,"ret":6.7,"pnl":12,"why":"ride lock","drop":24.6}
+{"at":"11:13:05","event":"pane_bars","C00646000":["11:12",1.37,1.37,1.37,1.37,0],"P00645000":["11:12",1.51,1.51,1.51,1.51,0]}
+{"at":"11:14:08","event":"pane_bars","C00646000":["11:13",1.45,1.45,1.45,1.45,0],"P00645000":["11:13",1.39,1.39,1.39,1.39,0]}
+{"at":"11:14:08","event":"mark","t":"11:12","k":"P","src":"put","s":"P","sym":"QQQ261214P00645000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"11:14:08","event":"timing","minute":"11:13","spy_s":7.5,"opt_s":8.5,"decide_s":9,"orders_done_s":9,"opt_tries":1,"public_since_last":{"calls":90,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":574}}
+{"at":"11:15:08","event":"pane_bars","C00646000":["11:14",1.26,1.26,1.26,1.26,0],"P00645000":["11:14",1.58,1.58,1.58,1.58,0]}
+{"at":"11:16:05","event":"pane_bars","C00646000":["11:15",1.31,1.31,1.31,1.31,0],"P00645000":["11:15",1.49,1.49,1.49,1.49,0]}
+{"at":"11:17:08","event":"pane_bars","C00646000":["11:16",1.34,1.49,1.34,1.43,1422],"P00645000":["11:16",1.42,1.45,1.29,1.37,1588]}
+{"at":"11:18:06","event":"pane_bars","C00647000":["11:17",0.97,0.97,0.97,0.97,0],"P00646000":["11:17",1.82,1.82,1.82,1.82,0]}
+{"at":"11:18:07","event":"mark","t":"10:48","k":"P","src":"call","s":"C","sym":"QQQ261214C00647000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"11:18:07","event":"timing","minute":"11:17","spy_s":5.6,"opt_s":6.6,"decide_s":7.4,"orders_done_s":7.4,"opt_tries":1,"public_since_last":{"calls":42,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":631}}
+{"at":"11:19:06","event":"pane_bars","C00647000":["11:18",1.15,1.15,1.15,1.15,0],"P00646000":["11:18",1.59,1.59,1.59,1.59,0]}
+{"at":"11:19:07","event":"mark","t":"11:17","k":"P","src":"put","s":"P","sym":"QQQ261214P00646000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"11:19:07","event":"timing","minute":"11:18","spy_s":5.7,"opt_s":6.8,"decide_s":7.3,"orders_done_s":7.3,"opt_tries":1,"public_since_last":{"calls":21,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":623}}
+{"at":"11:20:06","event":"pane_bars","C00647000":["11:19",1.29,1.29,1.29,1.29,0],"P00646000":["11:19",1.42,1.42,1.42,1.42,0]}
+{"at":"11:20:07","event":"mark","t":"11:19","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00646000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"11:20:07","event":"timing","minute":"11:19","spy_s":5.6,"opt_s":6.9,"decide_s":7.8,"orders_done_s":7.8,"opt_tries":1,"public_since_last":{"calls":21,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":622}}
+{"at":"11:21:07","event":"pane_bars","C00647000":["11:20",1.19,1.19,1.19,1.19,0],"P00646000":["11:20",1.53,1.53,1.53,1.53,0]}
+{"at":"11:21:07","event":"mark","t":"11:20","k":"D","src":"","s":"P","sym":"QQQ261214P00646000","matched":["dot_put_trend_fg"]}
+{"at":"11:21:07","event":"timing","minute":"11:20","spy_s":6.1,"opt_s":7.2,"decide_s":7.7,"orders_done_s":7.7,"opt_tries":1,"public_since_last":{"calls":21,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":621}}
+{"at":"11:22:06","event":"pane_bars","C00647000":["11:21",1.17,1.17,1.17,1.17,0],"P00646000":["11:21",1.55,1.55,1.55,1.55,0]}
+{"at":"11:22:07","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00646000","t0":101,"t1":111,"qty":1,"avg":1.38,"px":1.63,"ret":18.1,"pnl":25,"why":"10 min","drop":26.5}
+{"at":"11:23:09","event":"pane_bars","C00646000":["11:22",1.71,1.71,1.41,1.43,1398],"P00645000":["11:22",1.07,1.31,1.07,1.29,1632]}
+{"at":"11:23:10","event":"entry_chase","setup":"dot_put_trend_fg","mark":"11:20","sym":"QQQ261214P00646000","rule":1.74,"ask":1.86,"over_pct":6.9}
+{"at":"11:23:10","event":"order_buy","setup":"dot_put_trend_fg","mark":"11:20","sym":"QQQ261214P00646000","qty":1,"limit":1.86,"sec_after_close":10.5,"place_ms":145,"ask_vs_rule_pct":0,"entry":"dip_then_green","quote":{"bid":1.85,"ask":1.86,"ref":1.855,"spread":0.01,"spreadPct":0.54}}
+{"at":"11:23:13","event":"entry_fill","setup":"dot_put_trend_fg","sym":"QQQ261214P00646000","qty":1,"price":1.85,"fill_s":2.8}
+{"at":"11:23:13","event":"order_tp","sym":"QQQ261214P00646000","qty":1,"limit":2.04}
+{"at":"11:23:13","event":"timing","minute":"11:22","spy_s":8.5,"opt_s":9.5,"decide_s":10,"orders_done_s":13.3,"opt_tries":1,"acts":"enter","public_since_last":{"calls":36,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":482}}
+{"at":"11:23:13","event":"flow_paper","v":"dip k1.5 f40 ride","side":"P","sym":"QQQ261214P00645000","t0":106,"t1":112,"qty":1,"avg":1.38,"px":1.06,"ret":-23.2,"pnl":-32,"why":"stop","drop":24.1}
+{"at":"11:24:05","event":"pane_bars","C00646000":["11:23",1.43,1.43,1.43,1.43,0],"P00645000":["11:23",1.29,1.29,1.29,1.29,0]}
+{"at":"11:24:06","event":"mark","t":"11:23","k":"D","src":"","s":"P","sym":"QQQ261214P00645000","matched":["dot_put_trend_fg"]}
+{"at":"11:24:06","event":"timing","minute":"11:23","spy_s":4.8,"opt_s":5.8,"decide_s":6.3,"orders_done_s":6.3,"opt_tries":1,"public_since_last":{"calls":72,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":149}}
+{"at":"11:24:13","event":"trade","id":"2026-12-14|11:20|D||P","day":"2026-12-14","t":"11:20","setup":"dot_put_trend_fg","sym":"QQQ261214P00646000","q":1,"px":1.85,"fill":1.85,"v":0.10270270270270276,"ret":10.3,"pnl":19,"eq":590.63,"why":"+10%","mins":0,"start":111,"stop":111,"live":true,"spreadIn":0.01,"spreadOut":0.01,"limit":1.86}
+{"at":"11:24:15","event":"ratchet_shadow","setup":"dot_put_trend_fg","t":"11:20","sym":"QQQ261214P00646000","fill":1.85,"shadow_pct":9.2,"armed":true,"best_seen_pct":12.4,"why":"ratchet stop","mins":1}
+{"at":"11:25:07","event":"pane_bars","C00645000":["11:24",1.85,1.85,1.85,1.85,0],"P00644000":["11:24",1.04,1.04,1.04,1.04,0]}
+{"at":"11:26:05","event":"pane_bars","C00645000":["11:25",1.58,1.58,1.58,1.58,0],"P00644000":["11:25",1.3,1.3,1.3,1.3,0]}
+{"at":"11:27:07","event":"pane_bars","C00645000":["11:26",1.52,1.52,1.52,1.52,0],"P00644000":["11:26",1.41,1.41,1.41,1.41,0]}
+{"at":"11:28:05","event":"pane_bars","C00645000":["11:27",1.38,1.38,1.38,1.38,0],"P00644000":["11:27",1.54,1.54,1.54,1.54,0]}
+{"at":"11:29:07","event":"pane_bars","C00645000":["11:28",1.61,1.61,1.61,1.61,0],"P00644000":["11:28",1.25,1.25,1.25,1.25,0]}
+{"at":"11:29:08","event":"mark","t":"11:28","k":"D","src":"","s":"C","sym":"QQQ261214C00645000","matched":[],"skip":"no setup"}
+{"at":"11:29:08","event":"timing","minute":"11:28","spy_s":6.7,"opt_s":7.8,"decide_s":8.3,"orders_done_s":8.3,"opt_tries":1,"public_since_last":{"calls":65,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":555}}
+{"at":"11:30:07","event":"pane_bars","C00645000":["11:29",1.59,1.59,1.59,1.59,0],"P00644000":["11:29",1.26,1.26,1.26,1.26,0]}
+{"at":"11:31:05","event":"pane_bars","C00645000":["11:30",1.41,1.41,1.41,1.41,0],"P00644000":["11:30",1.46,1.46,1.46,1.46,0]}
+{"at":"11:32:08","event":"pane_bars","C00645000":["11:31",1.45,1.45,1.45,1.45,0],"P00644000":["11:31",1.4,1.4,1.4,1.4,0]}
+{"at":"11:33:06","event":"pane_bars","C00644000":["11:32",1.79,1.79,1.79,1.79,0],"P00643000":["11:32",1.25,1.25,1.25,1.25,0]}
+{"at":"11:33:07","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00646000","t0":112,"t1":122,"qty":1,"avg":1.44,"px":0.86,"ret":-40.3,"pnl":-58,"why":"10 min","drop":23.8}
+{"at":"11:34:09","event":"pane_bars","C00643000":["11:33",2.1,2.1,2.1,2.1,0],"P00642000":["11:33",1.23,1.23,1.23,1.23,0]}
+{"at":"11:35:06","event":"pane_bars","C00643000":["11:34",1.85,1.85,1.85,1.85,0],"P00642000":["11:34",1.52,1.52,1.52,1.52,0]}
+{"at":"11:36:09","event":"pane_bars","C00643000":["11:35",1.76,1.76,1.76,1.76,0],"P00642000":["11:35",1.68,1.68,1.68,1.68,0]}
+{"at":"11:37:07","event":"pane_bars","C00643000":["11:36",1.81,1.89,1.73,1.79,1774],"P00642000":["11:36",1.6,1.7,1.45,1.57,1609]}
+{"at":"11:37:08","event":"mark","t":"11:36","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00643000","matched":[],"skip":"no setup"}
+{"at":"11:37:08","event":"mark","t":"11:36","k":"P","src":"call","s":"C","sym":"QQQ261214C00643000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"11:37:08","event":"timing","minute":"11:36","spy_s":6.4,"opt_s":7.4,"decide_s":8.1,"orders_done_s":8.1,"opt_tries":1,"public_since_last":{"calls":80,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":602}}
+{"at":"11:38:07","event":"pane_bars","C00644000":["11:37",1.31,1.31,1.31,1.31,0],"P00643000":["11:37",2,2,2,2,0]}
+{"at":"11:38:07","event":"mark","t":"11:37","k":"A","src":"","s":"C","sym":"QQQ261214C00644000","matched":[],"skip":"no setup"}
+{"at":"11:38:07","event":"timing","minute":"11:37","spy_s":6.4,"opt_s":7.3,"decide_s":7.8,"orders_done_s":7.8,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":660}}
+{"at":"11:39:07","event":"pane_bars","C00644000":["11:38",1.41,1.41,1.41,1.41,0],"P00643000":["11:38",1.72,1.72,1.72,1.72,0]}
+{"at":"11:40:09","event":"pane_bars","C00644000":["11:39",1.32,1.32,1.32,1.32,0],"P00643000":["11:39",1.79,1.79,1.79,1.79,0]}
+{"at":"11:41:07","event":"pane_bars","C00644000":["11:40",1.39,1.43,1.29,1.4,912],"P00643000":["11:40",1.62,1.81,1.58,1.64,811]}
+{"at":"11:41:07","event":"rule_skip","setup":"dot_put_trend_fg","mark":"11:23","sym":"QQQ261214P00645000","why":"not filled (entry never came)"}
+{"at":"11:41:07","event":"timing","minute":"11:40","spy_s":6.1,"opt_s":7.1,"decide_s":7.7,"orders_done_s":7.7,"opt_tries":1,"acts":"skip","public_since_last":{"calls":36,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":583}}
+{"at":"11:42:09","event":"pane_bars","C00644000":["11:41",1.4,1.4,1.4,1.4,0],"P00642000":["11:41",1.24,1.24,1.24,1.24,0]}
+{"at":"11:43:07","event":"pane_bars","C00643000":["11:42",1.76,1.76,1.76,1.76,0],"P00642000":["11:42",1.4,1.4,1.4,1.4,0]}
+{"at":"11:44:05","event":"pane_bars","C00643000":["11:43",1.53,1.53,1.53,1.53,0],"P00642000":["11:43",1.72,1.72,1.72,1.72,0]}
+{"at":"11:45:07","event":"pane_bars","C00643000":["11:44",1.46,1.46,1.32,1.44,1812],"P00642000":["11:44",1.83,2.08,1.81,1.83,2873]}
+{"at":"11:46:05","event":"pane_bars","C00642000":["11:45",1.93,1.93,1.93,1.93,0],"P00641000":["11:45",1.44,1.44,1.44,1.44,0]}
+{"at":"11:46:06","event":"mark","t":"11:45","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00642000","matched":[],"skip":"no setup"}
+{"at":"11:46:06","event":"timing","minute":"11:45","spy_s":4.6,"opt_s":5.6,"decide_s":6.2,"orders_done_s":6.2,"opt_tries":1,"public_since_last":{"calls":41,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":575}}
+{"at":"11:47:05","event":"pane_bars","C00641000":["11:46",2.2,2.2,2.2,2.2,0],"P00640000":["11:46",1.43,1.43,1.43,1.43,0]}
+{"at":"11:48:08","event":"pane_bars","C00640000":["11:47",2.43,2.43,2.43,2.43,0],"P00639000":["11:47",1.66,1.66,1.66,1.66,0]}
+{"at":"11:49:05","event":"pane_bars","C00640000":["11:48",2.25,2.35,2.1,2.14,1327],"P00639000":["11:48",1.86,2.07,1.7,1.92,2146]}
+{"at":"11:49:06","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00643000","t0":134,"t1":138,"qty":1,"avg":1.45,"px":0.94,"ret":-35.2,"pnl":-51,"why":"stop","drop":33.3}
+{"at":"11:50:08","event":"pane_bars","C00640000":["11:49",2.14,2.14,2.14,2.14,0],"P00639000":["11:49",1.92,1.92,1.92,1.92,0]}
+{"at":"11:51:06","event":"pane_bars","C00640000":["11:50",2.03,2.03,2.03,2.03,0],"P00639000":["11:50",2.18,2.18,2.18,2.18,0]}
+{"at":"11:52:09","event":"pane_bars","C00639000":["11:51",2.47,2.47,2.47,2.47,0],"P00638000":["11:51",1.93,1.93,1.93,1.93,0]}
+{"at":"11:53:07","event":"pane_bars","C00639000":["11:52",2.33,2.33,2.33,2.33,0],"P00638000":["11:52",1.93,1.93,1.93,1.93,0]}
+{"at":"11:54:05","event":"pane_bars","C00640000":["11:53",1.73,1.73,1.73,1.73,0],"P00639000":["11:53",2.58,2.58,2.58,2.58,0]}
+{"at":"11:55:08","event":"pane_bars","C00640000":["11:54",1.85,1.85,1.85,1.85,0],"P00639000":["11:54",2.29,2.29,2.29,2.29,0]}
+{"at":"11:55:09","event":"mark","t":"11:54","k":"A","src":"","s":"C","sym":"QQQ261214C00640000","matched":[],"skip":"no setup"}
+{"at":"11:55:09","event":"timing","minute":"11:54","spy_s":7.6,"opt_s":8.6,"decide_s":9.1,"orders_done_s":9.1,"opt_tries":1,"public_since_last":{"calls":89,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":616}}
+{"at":"11:56:08","event":"pane_bars","C00640000":["11:55",2.07,2.09,1.86,2,1489],"P00639000":["11:55",1.93,2.15,1.88,1.88,1234]}
+{"at":"11:57:05","event":"pane_bars","C00640000":["11:56",2,2,2,2,0],"P00639000":["11:56",1.88,1.88,1.88,1.88,0]}
+{"at":"11:58:08","event":"pane_bars","C00640000":["11:57",1.89,1.89,1.89,1.89,0],"P00639000":["11:57",1.97,1.97,1.97,1.97,0]}
+{"at":"11:59:06","event":"pane_bars","C00640000":["11:58",1.97,1.97,1.97,1.97,0],"P00639000":["11:58",1.87,1.87,1.87,1.87,0]}
+{"at":"11:59:07","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00640000","t0":138,"t1":148,"qty":1,"avg":2.15,"px":1.96,"ret":-8.8,"pnl":-19,"why":"10 min","drop":48.4}
+{"at":"12:00:09","event":"pane_bars","C00640000":["11:59",2.08,2.08,2.08,2.08,0],"P00639000":["11:59",1.69,1.69,1.69,1.69,0]}
+{"at":"12:01:06","event":"pane_bars","C00641000":["12:00",1.48,1.75,1.43,1.7,2315],"P00640000":["12:00",2.21,2.39,1.81,1.85,1662]}
+{"at":"12:02:09","event":"pane_bars","C00641000":["12:01",1.7,1.7,1.7,1.7,0],"P00640000":["12:01",1.85,1.85,1.85,1.85,0]}
+{"at":"12:03:07","event":"pane_bars","C00641000":["12:02",1.68,1.68,1.68,1.68,0],"P00640000":["12:02",1.8,1.8,1.8,1.8,0]}
+{"at":"12:04:05","event":"pane_bars","C00641000":["12:03",1.56,1.56,1.56,1.56,0],"P00640000":["12:03",1.87,1.87,1.87,1.87,0]}
+{"at":"12:05:08","event":"pane_bars","C00640000":["12:04",2.09,2.09,2.09,2.09,0],"P00639000":["12:04",1.41,1.41,1.41,1.41,0]}
+{"at":"12:06:06","event":"pane_bars","C00640000":["12:05",1.94,1.95,1.63,1.7,1589],"P00639000":["12:05",1.56,1.92,1.53,1.76,1709]}
+{"at":"12:06:06","event":"mark","t":"12:05","k":"P","src":"put","s":"P","sym":"QQQ261214P00639000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:06:06","event":"timing","minute":"12:05","spy_s":5.3,"opt_s":6.3,"decide_s":6.9,"orders_done_s":6.9,"opt_tries":1,"public_since_last":{"calls":102,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":613}}
+{"at":"12:06:09","event":"flow_paper","v":"green k1.5 f40 ride","side":"P","sym":"QQQ261214P00643000","t0":130,"t1":155,"qty":1,"avg":1.65,"px":4.12,"ret":149.7,"pnl":247,"why":"ride done","drop":32.8}
+{"at":"12:07:06","event":"pane_bars","C00640000":["12:06",1.7,1.7,1.7,1.7,0],"P00639000":["12:06",1.76,1.76,1.76,1.76,0]}
+{"at":"12:08:08","event":"pane_bars","C00641000":["12:07",1.34,1.34,1.34,1.34,0],"P00640000":["12:07",2,2,2,2,0]}
+{"at":"12:09:06","event":"pane_bars","C00640000":["12:08",1.94,1.94,1.94,1.94,0],"P00639000":["12:08",1.43,1.43,1.43,1.43,0]}
+{"at":"12:09:07","event":"mark","t":"12:08","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00639000","matched":["spy_pane_put_strong"]}
+{"at":"12:09:07","event":"timing","minute":"12:08","spy_s":5.5,"opt_s":6.5,"decide_s":7,"orders_done_s":7,"opt_tries":1,"public_since_last":{"calls":36,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":603}}
+{"at":"12:09:07","event":"rest_late_mark","setup":"spy_pane_put_strong","mark":"12:08","sym":"QQQ261214P00639000","live_price":1.63,"mark_close":1.43,"limit":1.35,"note":"late mark: bid at the rule's price, not the run-up"}
+{"at":"12:09:07","event":"order_buy_rest","setup":"spy_pane_put_strong","mark":"12:08","sym":"QQQ261214P00639000","qty":2,"limit":1.35,"note":"5% under the mark, 5 min"}
+{"at":"12:10:05","event":"pane_bars","C00639000":["12:09",2.33,2.33,2.33,2.33,0],"P00638000":["12:09",1.27,1.27,1.27,1.27,0]}
+{"at":"12:11:07","event":"pane_bars","C00639000":["12:10",1.96,2.01,1.75,1.77,933],"P00638000":["12:10",1.65,1.93,1.57,1.92,2852]}
+{"at":"12:11:07","event":"mark","t":"12:09","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:11:07","event":"timing","minute":"12:10","spy_s":5.9,"opt_s":7,"decide_s":7.6,"orders_done_s":7.6,"opt_tries":1,"public_since_last":{"calls":89,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":323}}
+{"at":"12:11:09","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00640000","t0":155,"t1":160,"qty":1,"avg":1.71,"px":1.44,"ret":-15.8,"pnl":-27,"why":"stop","drop":28.8}
+{"at":"12:11:09","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00640000","t0":155,"t1":160,"qty":1,"avg":1.71,"px":1.44,"ret":-15.8,"pnl":-27,"why":"stop","drop":28.8}
+{"at":"12:12:06","event":"pane_bars","C00639000":["12:11",1.77,1.77,1.77,1.77,0],"P00638000":["12:11",1.92,1.92,1.92,1.92,0]}
+{"at":"12:13:06","event":"pane_bars","C00639000":["12:12",1.94,1.94,1.94,1.94,0],"P00638000":["12:12",1.69,1.69,1.69,1.69,0]}
+{"at":"12:13:07","event":"mark","t":"12:12","k":"D","src":"","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"12:13:07","event":"timing","minute":"12:12","spy_s":5.7,"opt_s":6.7,"decide_s":7.3,"orders_done_s":7.3,"opt_tries":1,"public_since_last":{"calls":83,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":284}}
+{"at":"12:14:06","event":"pane_bars","C00639000":["12:13",1.9,1.9,1.9,1.9,0],"P00638000":["12:13",1.63,1.63,1.63,1.63,0]}
+{"at":"12:15:06","event":"pane_bars","C00639000":["12:14",1.9,1.9,1.9,1.9,0],"P00638000":["12:14",1.62,1.62,1.62,1.62,0]}
+{"at":"12:15:06","event":"mark","t":"12:13","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:15:06","event":"timing","minute":"12:14","spy_s":4.7,"opt_s":6.3,"decide_s":6.8,"orders_done_s":6.8,"opt_tries":1,"public_since_last":{"calls":83,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":298}}
+{"at":"12:16:05","event":"pane_bars","C00639000":["12:15",1.71,1.71,1.71,1.71,0],"P00638000":["12:15",1.84,1.84,1.84,1.84,0]}
+{"at":"12:17:05","event":"pane_bars","C00638000":["12:16",2.12,2.12,2.12,2.12,0],"P00637000":["12:16",1.61,1.61,1.61,1.61,0]}
+{"at":"12:17:06","event":"rule_skip","setup":"spy_pane_put_strong","mark":"12:08","sym":"QQQ261214P00639000","why":"not filled in 5 minutes"}
+{"at":"12:17:06","event":"timing","minute":"12:16","spy_s":4.4,"opt_s":5.5,"decide_s":6.1,"orders_done_s":6.1,"opt_tries":1,"acts":"skip","public_since_last":{"calls":83,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":332}}
+{"at":"12:17:07","event":"entry_refused","setup":"spy_pane_put_strong","mark":"12:08","status":"CANCELLED","reason":"","note":"skipped this entry; still trading today"}
+{"at":"12:18:09","event":"pane_bars","C00637000":["12:17",2.24,2.24,2.24,2.24,0],"P00636000":["12:17",1.7,1.7,1.7,1.7,0]}
+{"at":"12:19:07","event":"pane_bars","C00636000":["12:18",2.5,2.5,2.5,2.5,0],"P00635000":["12:18",1.81,1.81,1.81,1.81,0]}
+{"at":"12:20:09","event":"pane_bars","C00637000":["12:19",1.85,1.85,1.85,1.85,0],"P00636000":["12:19",2.53,2.53,2.53,2.53,0]}
+{"at":"12:21:07","event":"pane_bars","C00637000":["12:20",2.1,2.1,2.1,2.1,0],"P00636000":["12:20",1.87,1.87,1.87,1.87,0]}
+{"at":"12:22:05","event":"pane_bars","C00638000":["12:21",1.61,1.61,1.61,1.61,0],"P00637000":["12:21",2.21,2.21,2.21,2.21,0]}
+{"at":"12:23:08","event":"pane_bars","C00637000":["12:22",2.23,2.23,2.23,2.23,0],"P00636000":["12:22",1.81,1.81,1.81,1.81,0]}
+{"at":"12:24:05","event":"pane_bars","C00638000":["12:23",1.65,1.65,1.65,1.65,0],"P00637000":["12:23",2.17,2.17,2.17,2.17,0]}
+{"at":"12:25:08","event":"pane_bars","C00638000":["12:24",1.77,1.77,1.77,1.77,0],"P00637000":["12:24",1.99,1.99,1.99,1.99,0]}
+{"at":"12:26:05","event":"pane_bars","C00637000":["12:25",2.24,2.24,2.24,2.24,0],"P00636000":["12:25",1.77,1.77,1.77,1.77,0]}
+{"at":"12:27:08","event":"pane_bars","C00636000":["12:26",2.53,2.53,2.53,2.53,0],"P00635000":["12:26",1.66,1.66,1.66,1.66,0]}
+{"at":"12:28:05","event":"pane_bars","C00636000":["12:27",2.33,2.33,2.33,2.33,0],"P00635000":["12:27",1.9,1.9,1.9,1.9,0]}
+{"at":"12:29:09","event":"pane_bars","C00636000":["12:28",1.98,1.98,1.98,1.98,0],"P00635000":["12:28",2.43,2.43,2.43,2.43,0]}
+{"at":"12:30:06","event":"pane_bars","C00636000":["12:29",1.96,1.96,1.96,1.96,0],"P00635000":["12:29",2.37,2.37,2.37,2.37,0]}
+{"at":"12:30:07","event":"mark","t":"12:29","k":"D","src":"","s":"C","sym":"QQQ261214C00636000","matched":[],"skip":"no setup"}
+{"at":"12:30:07","event":"mark","t":"12:29","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00636000","matched":[],"skip":"no setup"}
+{"at":"12:30:07","event":"timing","minute":"12:29","spy_s":5.9,"opt_s":7,"decide_s":7.9,"orders_done_s":7.9,"opt_tries":1,"public_since_last":{"calls":112,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":575}}
+{"at":"12:31:07","event":"pane_bars","C00635000":["12:30",2.52,2.52,2.52,2.52,0],"P00634000":["12:30",1.9,1.9,1.9,1.9,0]}
+{"at":"12:32:10","event":"pane_bars","C00636000":["12:31",1.77,1.77,1.77,1.77,0],"P00635000":["12:31",2.81,2.81,2.81,2.81,0]}
+{"at":"12:32:10","event":"mark","t":"12:29","k":"P","src":"call","s":"C","sym":"QQQ261214C00636000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"12:32:10","event":"mark","t":"12:31","k":"A","src":"","s":"C","sym":"QQQ261214C00636000","matched":[],"skip":"no setup"}
+{"at":"12:32:10","event":"timing","minute":"12:31","spy_s":9,"opt_s":10.1,"decide_s":10.6,"orders_done_s":10.6,"opt_tries":1,"public_since_last":{"calls":28,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":685}}
+{"at":"12:33:09","event":"pane_bars","C00637000":["12:32",1.63,1.88,1.62,1.87,1003],"P00636000":["12:32",2.5,2.54,2.1,2.1,842]}
+{"at":"12:33:10","event":"flow_paper","v":"dip k1.5 f40 ride","side":"P","sym":"QQQ261214P00640000","t0":150,"t1":182,"qty":1,"avg":1.86,"px":4.6,"ret":147.3,"pnl":274,"why":"ride done","drop":43.4}
+{"at":"12:33:10","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"P","sym":"QQQ261214P00640000","t0":150,"t1":182,"qty":1,"avg":1.86,"px":4.6,"ret":147.3,"pnl":274,"why":"ride done","drop":43.4}
+{"at":"12:34:07","event":"pane_bars","C00637000":["12:33",1.87,1.87,1.87,1.87,0],"P00636000":["12:33",2.1,2.1,2.1,2.1,0]}
+{"at":"12:35:05","event":"pane_bars","C00638000":["12:34",1.5,1.5,1.5,1.5,0],"P00637000":["12:34",2.36,2.36,2.36,2.36,0]}
+{"at":"12:36:08","event":"pane_bars","C00636000":["12:35",2.74,2.74,2.74,2.74,0],"P00635000":["12:35",1.37,1.37,1.37,1.37,0]}
+{"at":"12:37:05","event":"pane_bars","C00636000":["12:36",2.19,2.19,2.19,2.19,0],"P00635000":["12:36",1.91,1.91,1.91,1.91,0]}
+{"at":"12:37:06","event":"mark","t":"12:35","k":"P","src":"put","s":"P","sym":"QQQ261214P00635000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:37:06","event":"timing","minute":"12:36","spy_s":4.8,"opt_s":5.8,"decide_s":6.5,"orders_done_s":6.5,"opt_tries":1,"public_since_last":{"calls":51,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":622}}
+{"at":"12:38:06","event":"pane_bars","C00637000":["12:37",1.71,1.96,1.71,1.92,1977],"P00636000":["12:37",2.33,2.33,1.9,1.95,772]}
+{"at":"12:39:08","event":"pane_bars","C00638000":["12:38",1.44,1.44,1.44,1.44,0],"P00637000":["12:38",2.41,2.41,2.41,2.41,0]}
+{"at":"12:40:06","event":"pane_bars","C00638000":["12:39",1.74,1.74,1.74,1.74,0],"P00637000":["12:39",2,2,2,2,0]}
+{"at":"12:41:09","event":"pane_bars","C00637000":["12:40",2.46,2.46,2.46,2.46,0],"P00636000":["12:40",1.44,1.44,1.44,1.44,0]}
+{"at":"12:41:09","event":"mark","t":"12:40","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (spy_pane_put_strong: missing two_charts)"}
+{"at":"12:41:09","event":"timing","minute":"12:40","spy_s":8.4,"opt_s":9.4,"decide_s":9.9,"orders_done_s":9.9,"opt_tries":1,"public_since_last":{"calls":42,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":603}}
+{"at":"12:42:09","event":"pane_bars","C00638000":["12:41",1.61,1.61,1.61,1.61,0],"P00637000":["12:41",2.12,2.12,2.12,2.12,0]}
+{"at":"12:42:09","event":"mark","t":"12:41","k":"D","src":"","s":"P","sym":"QQQ261214P00637000","matched":["dot_put_strong","dot_put_trend_fg","dot_put_shrink_day"]}
+{"at":"12:42:09","event":"timing","minute":"12:41","spy_s":8.2,"opt_s":9.2,"decide_s":9.8,"orders_done_s":9.8,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":684}}
+{"at":"12:43:09","event":"pane_bars","C00638000":["12:42",1.65,1.65,1.65,1.65,0],"P00637000":["12:42",2.02,2.02,1.88,1.88,544]}
+{"at":"12:44:06","event":"pane_bars","C00638000":["12:43",1.73,1.73,1.73,1.73,0],"P00637000":["12:43",1.88,1.88,1.88,1.88,0]}
+{"at":"12:45:09","event":"pane_bars","C00638000":["12:44",1.64,1.64,1.64,1.64,0],"P00637000":["12:44",2,2,2,2,0]}
+{"at":"12:45:10","event":"mark","t":"12:44","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (spy_pane_put_strong: missing two_charts)"}
+{"at":"12:45:10","event":"entry_skip","setup":"dot_put_strong","mark":"12:41","sym":"QQQ261214P00637000","why":"price already 10% over the rule's $2.01 (ask $2.22), cap 10%","quote":{"bid":2.21,"ask":2.22,"ref":2.215,"spread":0.01,"spreadPct":0.45}}
+{"at":"12:45:10","event":"entry_failed","setup":"dot_put_strong","mark":"12:41","why":"price already 10% over the rule's $2.01 (ask $2.22), cap 10%"}
+{"at":"12:45:10","event":"rule_skip","setup":"dot_put_shrink_day","mark":"12:41","sym":"QQQ261214P00637000","why":"same contract already open"}
+{"at":"12:45:10","event":"rule_skip","setup":"dot_put_trend_fg","mark":"12:41","sym":"QQQ261214P00637000","why":"same contract already open"}
+{"at":"12:45:10","event":"timing","minute":"12:44","spy_s":8.7,"opt_s":9.7,"decide_s":10.2,"orders_done_s":10.3,"opt_tries":1,"acts":"enter,skip,skip","public_since_last":{"calls":35,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":579}}
+{"at":"12:46:09","event":"pane_bars","C00637000":["12:45",2.13,2.13,2.13,2.13,0],"P00636000":["12:45",1.57,1.57,1.57,1.57,0]}
+{"at":"12:46:10","event":"mark","t":"12:40","k":"P","src":"put","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:46:10","event":"timing","minute":"12:45","spy_s":8.6,"opt_s":9.5,"decide_s":10.3,"orders_done_s":10.3,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":682}}
+{"at":"12:47:09","event":"pane_bars","C00638000":["12:46",1.52,1.52,1.52,1.52,0],"P00637000":["12:46",2.05,2.05,2.05,2.05,0]}
+{"at":"12:47:10","event":"mark","t":"12:44","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:47:10","event":"timing","minute":"12:46","spy_s":8.7,"opt_s":9.8,"decide_s":10.3,"orders_done_s":10.3,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":682}}
+{"at":"12:48:09","event":"pane_bars","C00638000":["12:47",1.56,1.56,1.56,1.56,0],"P00637000":["12:47",1.96,1.96,1.96,1.96,0]}
+{"at":"12:49:07","event":"pane_bars","C00638000":["12:48",1.61,1.61,1.61,1.61,0],"P00637000":["12:48",1.9,1.9,1.9,1.9,0]}
+{"at":"12:49:07","event":"mark","t":"12:48","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"12:49:07","event":"timing","minute":"12:48","spy_s":6.3,"opt_s":7.3,"decide_s":7.9,"orders_done_s":7.9,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":638}}
+{"at":"12:50:07","event":"pane_bars","C00638000":["12:49",1.53,1.53,1.53,1.53,0],"P00637000":["12:49",1.98,1.98,1.98,1.98,0]}
+{"at":"12:50:07","event":"mark","t":"12:48","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:50:07","event":"timing","minute":"12:49","spy_s":6.3,"opt_s":7.3,"decide_s":7.9,"orders_done_s":7.9,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":705}}
+{"at":"12:51:07","event":"pane_bars","C00638000":["12:50",1.77,1.77,1.77,1.77,0],"P00637000":["12:50",1.69,1.69,1.69,1.69,0]}
+{"at":"12:52:09","event":"pane_bars","C00638000":["12:51",1.47,1.47,1.47,1.47,0],"P00637000":["12:51",1.94,1.94,1.94,1.94,0]}
+{"at":"12:53:07","event":"pane_bars","C00637000":["12:52",1.92,1.92,1.92,1.92,0],"P00636000":["12:52",1.49,1.49,1.49,1.49,0]}
+{"at":"12:53:08","event":"mark","t":"12:52","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"12:53:08","event":"timing","minute":"12:52","spy_s":6.7,"opt_s":7.8,"decide_s":8.3,"orders_done_s":8.3,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":610}}
+{"at":"12:54:07","event":"pane_bars","C00637000":["12:53",1.89,1.89,1.89,1.89,0],"P00636000":["12:53",1.52,1.52,1.52,1.52,0]}
+{"at":"12:55:05","event":"pane_bars","C00637000":["12:54",1.86,1.86,1.86,1.86,0],"P00636000":["12:54",1.47,1.47,1.47,1.47,0]}
+{"at":"12:55:06","event":"mark","t":"12:53","k":"P","src":"put","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"12:55:06","event":"timing","minute":"12:54","spy_s":4.4,"opt_s":5.4,"decide_s":6.5,"orders_done_s":6.5,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":689}}
+{"at":"12:56:06","event":"pane_bars","C00637000":["12:55",1.7,1.74,1.57,1.6,710],"P00636000":["12:55",1.67,1.86,1.61,1.81,1909]}
+{"at":"12:57:08","event":"pane_bars","C00637000":["12:56",1.6,1.6,1.6,1.6,0],"P00636000":["12:56",1.81,1.81,1.81,1.81,0]}
+{"at":"12:58:06","event":"pane_bars","C00637000":["12:57",1.55,1.55,1.55,1.55,0],"P00636000":["12:57",1.83,1.83,1.83,1.83,0]}
+{"at":"12:58:07","event":"mark","t":"12:57","k":"D","src":"","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup"}
+{"at":"12:58:07","event":"timing","minute":"12:57","spy_s":5.4,"opt_s":6.5,"decide_s":7.1,"orders_done_s":7.1,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":624}}
+{"at":"12:59:06","event":"pane_bars","C00636000":["12:58",2.08,2.08,2.08,2.08,0],"P00635000":["12:58",1.44,1.44,1.44,1.44,0]}
+{"at":"12:59:06","event":"mark","t":"12:43","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":["spy_pane_put_strong"]}
+{"at":"12:59:06","event":"rule_skip","setup":"spy_pane_put_strong","mark":"12:43","sym":"QQQ261214P00637000","why":"not filled in 5 minutes"}
+{"at":"12:59:06","event":"timing","minute":"12:58","spy_s":5.4,"opt_s":6.4,"decide_s":6.9,"orders_done_s":6.9,"opt_tries":1,"acts":"skip","public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":682}}
+{"at":"13:00:06","event":"pane_bars","C00637000":["12:59",1.36,1.36,1.36,1.36,0],"P00636000":["12:59",2.19,2.19,2.19,2.19,0]}
+{"at":"13:01:08","event":"pane_bars","C00637000":["13:00",1.48,1.48,1.48,1.48,0],"P00636000":["13:00",1.91,1.91,1.91,1.91,0]}
+{"at":"13:01:09","event":"mark","t":"1:00","k":"D","src":"","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup"}
+{"at":"13:01:09","event":"mark","t":"1:00","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup"}
+{"at":"13:01:09","event":"timing","minute":"13:00","spy_s":7.8,"opt_s":8.8,"decide_s":9.4,"orders_done_s":9.4,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":587}}
+{"at":"13:02:08","event":"pane_bars","C00636000":["13:01",1.98,1.98,1.98,1.98,0],"P00635000":["13:01",1.45,1.45,1.45,1.45,0]}
+{"at":"13:02:09","event":"mark","t":"12:58","k":"P","src":"call","s":"C","sym":"QQQ261214C00636000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"13:02:09","event":"timing","minute":"13:01","spy_s":7.9,"opt_s":8.9,"decide_s":9.5,"orders_done_s":9.5,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":716}}
+{"at":"13:03:08","event":"pane_bars","C00636000":["13:02",1.81,1.93,1.79,1.87,506],"P00635000":["13:02",1.61,1.61,1.45,1.52,311]}
+{"at":"13:03:09","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00637000","t0":205,"t1":212,"qty":1,"avg":1.61,"px":1.32,"ret":-18,"pnl":-29,"why":"stop","drop":31.7}
+{"at":"13:03:09","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00637000","t0":205,"t1":212,"qty":1,"avg":1.61,"px":1.32,"ret":-18,"pnl":-29,"why":"stop","drop":31.7}
+{"at":"13:04:06","event":"pane_bars","C00637000":["13:03",1.37,1.37,1.37,1.37,0],"P00636000":["13:03",1.95,1.95,1.95,1.95,0]}
+{"at":"13:04:07","event":"mark","t":"1:00","k":"P","src":"call","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"13:04:07","event":"mark","t":"1:03","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup"}
+{"at":"13:04:07","event":"timing","minute":"13:03","spy_s":5.6,"opt_s":6.6,"decide_s":7.4,"orders_done_s":7.4,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":629}}
+{"at":"13:05:06","event":"pane_bars","C00636000":["13:04",1.95,1.95,1.95,1.95,0],"P00635000":["13:04",1.44,1.44,1.44,1.44,0]}
+{"at":"13:06:09","event":"pane_bars","C00637000":["13:05",1.29,1.29,1.29,1.29,0],"P00636000":["13:05",1.97,1.97,1.97,1.97,0]}
+{"at":"13:06:10","event":"mark","t":"1:03","k":"P","src":"call","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"13:06:10","event":"mark","t":"1:05","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup"}
+{"at":"13:06:10","event":"timing","minute":"13:05","spy_s":8.3,"opt_s":9.5,"decide_s":10.2,"orders_done_s":10.2,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":621}}
+{"at":"13:07:09","event":"pane_bars","C00637000":["13:06",1.48,1.59,1.46,1.59,1244],"P00636000":["13:06",1.66,1.68,1.51,1.53,1218]}
+{"at":"13:08:07","event":"pane_bars","C00637000":["13:07",1.59,1.59,1.59,1.59,0],"P00636000":["13:07",1.53,1.53,1.53,1.53,0]}
+{"at":"13:09:05","event":"pane_bars","C00637000":["13:08",1.56,1.56,1.56,1.56,0],"P00636000":["13:08",1.49,1.49,1.49,1.49,0]}
+{"at":"13:10:08","event":"pane_bars","C00637000":["13:09",1.5,1.5,1.5,1.5,0],"P00636000":["13:09",1.53,1.53,1.53,1.53,0]}
+{"at":"13:11:06","event":"pane_bars","C00636000":["13:10",2.2,2.2,2.2,2.2,0],"P00635000":["13:10",1,1,1,1,0]}
+{"at":"13:11:06","event":"mark","t":"1:04","k":"P","src":"put","s":"P","sym":"QQQ261214P00635000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:11:06","event":"timing","minute":"13:10","spy_s":4.9,"opt_s":6.1,"decide_s":6.7,"orders_done_s":6.7,"opt_tries":1,"public_since_last":{"calls":48,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":632}}
+{"at":"13:12:06","event":"pane_bars","C00637000":["13:11",1.28,1.28,1.28,1.28,0],"P00636000":["13:11",1.76,1.76,1.76,1.76,0]}
+{"at":"13:13:09","event":"pane_bars","C00637000":["13:12",1.44,1.5,1.36,1.5,1081],"P00636000":["13:12",1.47,1.58,1.39,1.43,460]}
+{"at":"13:14:07","event":"pane_bars","C00638000":["13:13",1.05,1.05,1.05,1.05,0],"P00637000":["13:13",1.89,1.89,1.89,1.89,0]}
+{"at":"13:15:10","event":"pane_bars","C00638000":["13:14",1.23,1.23,1.23,1.23,0],"P00637000":["13:14",1.69,1.69,1.69,1.69,0]}
+{"at":"13:16:07","event":"pane_bars","C00637000":["13:15",1.69,1.69,1.69,1.69,0],"P00636000":["13:15",1.24,1.24,1.24,1.24,0]}
+{"at":"13:16:08","event":"mark","t":"1:15","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"13:16:08","event":"timing","minute":"13:15","spy_s":6.9,"opt_s":7.9,"decide_s":8.5,"orders_done_s":8.5,"opt_tries":1,"public_since_last":{"calls":49,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":608}}
+{"at":"13:17:08","event":"pane_bars","C00637000":["13:16",1.55,1.55,1.55,1.55,0],"P00636000":["13:16",1.32,1.32,1.32,1.32,0]}
+{"at":"13:17:09","event":"mark","t":"1:15","k":"P","src":"put","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:17:09","event":"timing","minute":"13:16","spy_s":7.1,"opt_s":8.2,"decide_s":9.1,"orders_done_s":9.1,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":742}}
+{"at":"13:17:11","event":"flow_paper","v":"dip k1.5 f40 ride","side":"P","sym":"QQQ261214P00636000","t0":216,"t1":226,"qty":1,"avg":1.54,"px":1.31,"ret":-14.9,"pnl":-23,"why":"10 min","drop":33.2}
+{"at":"13:17:11","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"P","sym":"QQQ261214P00636000","t0":216,"t1":226,"qty":1,"avg":1.54,"px":1.31,"ret":-14.9,"pnl":-23,"why":"10 min","drop":33.2}
+{"at":"13:18:08","event":"pane_bars","C00637000":["13:17",1.44,1.44,1.44,1.44,0],"P00636000":["13:17",1.39,1.39,1.39,1.39,0]}
+{"at":"13:19:06","event":"pane_bars","C00637000":["13:18",1.43,1.43,1.43,1.43,0],"P00636000":["13:18",1.42,1.42,1.42,1.42,0]}
+{"at":"13:20:09","event":"pane_bars","C00637000":["13:19",1.38,1.44,1.23,1.28,824],"P00636000":["13:19",1.43,1.6,1.35,1.51,810]}
+{"at":"13:21:07","event":"pane_bars","C00636000":["13:20",1.79,1.79,1.79,1.79,0],"P00635000":["13:20",1.12,1.12,1.12,1.12,0]}
+{"at":"13:22:10","event":"pane_bars","C00637000":["13:21",1.13,1.13,1.13,1.13,0],"P00636000":["13:21",1.77,1.77,1.77,1.77,0]}
+{"at":"13:23:07","event":"pane_bars","C00638000":["13:22",0.92,0.92,0.92,0.92,0],"P00637000":["13:22",1.93,1.93,1.93,1.93,0]}
+{"at":"13:24:05","event":"pane_bars","C00638000":["13:23",1.23,1.23,1.23,1.23,0],"P00637000":["13:23",1.51,1.51,1.51,1.51,0]}
+{"at":"13:25:08","event":"pane_bars","C00637000":["13:24",1.66,1.66,1.66,1.66,0],"P00636000":["13:24",1.16,1.16,1.16,1.16,0]}
+{"at":"13:25:08","event":"mark","t":"1:24","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"13:25:08","event":"timing","minute":"13:24","spy_s":7.3,"opt_s":8.4,"decide_s":8.9,"orders_done_s":8.9,"opt_tries":1,"public_since_last":{"calls":71,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":599}}
+{"at":"13:26:08","event":"pane_bars","C00638000":["13:25",1.06,1.15,1.03,1.12,345],"P00637000":["13:25",1.63,1.67,1.52,1.56,405]}
+{"at":"13:26:09","event":"mark","t":"1:25","k":"D","src":"","s":"P","sym":"QQQ261214P00637000","matched":["dot_put_shrink_day"]}
+{"at":"13:26:09","event":"timing","minute":"13:25","spy_s":7.6,"opt_s":8.7,"decide_s":9.3,"orders_done_s":9.3,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":747}}
+{"at":"13:27:08","event":"pane_bars","C00638000":["13:26",1.12,1.12,1.12,1.12,0],"P00637000":["13:26",1.56,1.56,1.56,1.56,0]}
+{"at":"13:28:06","event":"pane_bars","C00638000":["13:27",1.17,1.17,1.17,1.17,0],"P00637000":["13:27",1.49,1.49,1.49,1.49,0]}
+{"at":"13:29:09","event":"pane_bars","C00638000":["13:28",1.17,1.17,1.17,1.17,0],"P00637000":["13:28",1.48,1.48,1.48,1.48,0]}
+{"at":"13:29:10","event":"mark","t":"1:28","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"13:29:10","event":"timing","minute":"13:28","spy_s":8.7,"opt_s":9.7,"decide_s":10.3,"orders_done_s":10.3,"opt_tries":1,"public_since_last":{"calls":36,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":638}}
+{"at":"13:30:09","event":"pane_bars","C00638000":["13:29",1.23,1.23,1.23,1.23,0],"P00637000":["13:29",1.36,1.36,1.36,1.36,0]}
+{"at":"13:30:10","event":"mark","t":"1:28","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:30:10","event":"timing","minute":"13:29","spy_s":8.8,"opt_s":9.9,"decide_s":10.5,"orders_done_s":10.5,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":674}}
+{"at":"13:30:13","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00637000","t0":229,"t1":239,"qty":1,"avg":1.29,"px":1.74,"ret":34.9,"pnl":45,"why":"10 min","drop":34.2}
+{"at":"13:31:05","event":"pane_bars","C00639000":["13:30",0.87,0.87,0.87,0.87,0],"P00638000":["13:30",1.79,1.79,1.79,1.79,0]}
+{"at":"13:32:08","event":"pane_bars","C00639000":["13:31",1.09,1.15,1.04,1.1,3052],"P00638000":["13:31",1.48,1.53,1.39,1.45,1040]}
+{"at":"13:33:05","event":"pane_bars","C00639000":["13:32",1.1,1.1,1.1,1.1,0],"P00638000":["13:32",1.45,1.45,1.45,1.45,0]}
+{"at":"13:33:06","event":"mark","t":"1:32","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"13:33:06","event":"timing","minute":"13:32","spy_s":4.8,"opt_s":5.9,"decide_s":6.5,"orders_done_s":6.5,"opt_tries":1,"public_since_last":{"calls":39,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":694}}
+{"at":"13:34:06","event":"pane_bars","C00639000":["13:33",1.07,1.07,1.07,1.07,0],"P00638000":["13:33",1.43,1.43,1.43,1.43,0]}
+{"at":"13:34:06","event":"mark","t":"1:32","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:34:06","event":"mark","t":"1:33","k":"D","src":"","s":"P","sym":"QQQ261214P00638000","matched":["dot_put_shrink_day"]}
+{"at":"13:34:06","event":"timing","minute":"13:33","spy_s":5.2,"opt_s":6.3,"decide_s":6.9,"orders_done_s":6.9,"opt_tries":1,"public_since_last":{"calls":21,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":671}}
+{"at":"13:35:06","event":"pane_bars","C00639000":["13:34",1.12,1.12,1.12,1.12,0],"P00638000":["13:34",1.39,1.39,1.39,1.39,0]}
+{"at":"13:36:09","event":"pane_bars","C00639000":["13:35",1.2,1.2,1.2,1.2,0],"P00638000":["13:35",1.29,1.29,1.29,1.29,0]}
+{"at":"13:36:09","event":"mark","t":"1:34","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:36:09","event":"mark","t":"1:35","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"13:36:09","event":"timing","minute":"13:35","spy_s":8.4,"opt_s":9.5,"decide_s":10,"orders_done_s":10,"opt_tries":1,"public_since_last":{"calls":30,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":643}}
+{"at":"13:37:09","event":"pane_bars","C00639000":["13:36",1.29,1.29,1.29,1.29,0],"P00638000":["13:36",1.14,1.14,1.14,1.14,0]}
+{"at":"13:38:07","event":"pane_bars","C00639000":["13:37",1.27,1.27,1.27,1.27,0],"P00638000":["13:37",1.16,1.16,1.16,1.16,0]}
+{"at":"13:38:08","event":"mark","t":"1:37","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"13:38:08","event":"rule_skip","setup":"dot_put_shrink_day","mark":"1:25","sym":"QQQ261214P00637000","why":"outside the entry window"}
+{"at":"13:38:08","event":"rule_skip","setup":"dot_put_shrink_day","mark":"1:33","sym":"QQQ261214P00638000","why":"outside the entry window"}
+{"at":"13:38:08","event":"timing","minute":"13:37","spy_s":6.8,"opt_s":7.8,"decide_s":8.4,"orders_done_s":8.4,"opt_tries":1,"acts":"skip,skip","public_since_last":{"calls":30,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":668}}
+{"at":"13:39:07","event":"pane_bars","C00639000":["13:38",1.36,1.36,1.36,1.36,0],"P00638000":["13:38",1.07,1.07,1.07,1.07,0]}
+{"at":"13:39:08","event":"mark","t":"1:37","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:39:08","event":"timing","minute":"13:38","spy_s":6.9,"opt_s":8,"decide_s":8.8,"orders_done_s":8.8,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":633}}
+{"at":"13:40:08","event":"pane_bars","C00639000":["13:39",1.44,1.44,1.44,1.44,0],"P00638000":["13:39",1.04,1.04,1.04,1.04,0]}
+{"at":"13:40:09","event":"mark","t":"1:39","k":"D","src":"","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (dot_put_strong: missing strong_trend; dot_put_trend_fg: missing trend_your_way; dot_put_first: missing first_of_kind; dot_put_shrink_day: missing shrinking)"}
+{"at":"13:40:09","event":"timing","minute":"13:39","spy_s":7.4,"opt_s":8.5,"decide_s":9.2,"orders_done_s":9.2,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":684}}
+{"at":"13:41:09","event":"pane_bars","C00639000":["13:40",1.42,1.42,1.42,1.42,0],"P00638000":["13:40",1.07,1.07,1.07,1.07,0]}
+{"at":"13:41:09","event":"mark","t":"1:40","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"13:41:09","event":"timing","minute":"13:40","spy_s":8.1,"opt_s":9.2,"decide_s":9.8,"orders_done_s":9.8,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":734}}
+{"at":"13:42:09","event":"pane_bars","C00640000":["13:41",0.91,0.91,0.91,0.91,0],"P00639000":["13:41",1.52,1.52,1.52,1.52,0]}
+{"at":"13:42:10","event":"flow_paper","v":"dip k1.5 f40 ride","side":"P","sym":"QQQ261214P00638000","t0":241,"t1":251,"qty":1,"avg":1.46,"px":1.08,"ret":-26,"pnl":-38,"why":"10 min","drop":37.7}
+{"at":"13:42:10","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"P","sym":"QQQ261214P00638000","t0":241,"t1":251,"qty":1,"avg":1.46,"px":1.08,"ret":-26,"pnl":-38,"why":"10 min","drop":37.7}
+{"at":"13:43:07","event":"pane_bars","C00640000":["13:42",1.08,1.26,1.07,1.25,4634],"P00639000":["13:42",1.3,1.3,1.11,1.11,735]}
+{"at":"13:43:07","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00637000","t0":229,"t1":252,"qty":1,"avg":1.29,"px":3.17,"ret":145.7,"pnl":188,"why":"ride done","drop":34.2}
+{"at":"13:44:09","event":"pane_bars","C00640000":["13:43",1.25,1.26,1.08,1.14,2639],"P00639000":["13:43",1.13,1.25,1.12,1.16,858]}
+{"at":"13:45:07","event":"pane_bars","C00640000":["13:44",1.14,1.14,1.14,1.14,0],"P00639000":["13:44",1.16,1.16,1.16,1.16,0]}
+{"at":"13:45:08","event":"mark","t":"1:44","k":"D","src":"","s":"P","sym":"QQQ261214P00639000","matched":[],"skip":"no setup (dot_put_strong: missing strong_trend; dot_put_trend_fg: missing trend_your_way; dot_put_first: missing first_of_kind; dot_put_shrink_day: missing shrinking)"}
+{"at":"13:45:08","event":"timing","minute":"13:44","spy_s":6.6,"opt_s":7.7,"decide_s":8.3,"orders_done_s":8.3,"opt_tries":1,"public_since_last":{"calls":43,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":629}}
+{"at":"13:46:08","event":"pane_bars","C00640000":["13:45",1.16,1.16,1.16,1.16,0],"P00639000":["13:45",1.13,1.13,1.13,1.13,0]}
+{"at":"13:47:05","event":"pane_bars","C00640000":["13:46",1.01,1.01,1.01,1.01,0],"P00639000":["13:46",1.28,1.28,1.28,1.28,0]}
+{"at":"13:48:08","event":"pane_bars","C00640000":["13:47",1.14,1.14,1.14,1.14,0],"P00639000":["13:47",1.14,1.14,1.14,1.14,0]}
+{"at":"13:49:06","event":"pane_bars","C00640000":["13:48",1.18,1.19,1.01,1.03,1118],"P00639000":["13:48",1.1,1.26,1.1,1.25,789]}
+{"at":"13:49:07","event":"mark","t":"1:48","k":"A","src":"","s":"P","sym":"QQQ261214P00639000","matched":[],"skip":"no setup (q_arrow_put_fg_dot: disabled: log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122); q_arrow_put_first: missing first_of_kind)"}
+{"at":"13:49:07","event":"mark","t":"1:48","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00639000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"13:49:07","event":"mark","t":"1:48","k":"P","src":"put","s":"P","sym":"QQQ261214P00639000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:49:07","event":"timing","minute":"13:48","spy_s":5.4,"opt_s":6.5,"decide_s":7,"orders_done_s":7,"opt_tries":1,"public_since_last":{"calls":40,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":628}}
+{"at":"13:50:06","event":"pane_bars","C00640000":["13:49",1.03,1.03,1.03,1.03,0],"P00639000":["13:49",1.25,1.25,1.25,1.25,0]}
+{"at":"13:50:07","event":"mark","t":"1:34","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"13:50:07","event":"timing","minute":"13:49","spy_s":5.8,"opt_s":6.9,"decide_s":7.8,"orders_done_s":7.8,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":769}}
+{"at":"13:51:07","event":"pane_bars","C00640000":["13:50",1.07,1.07,1.07,1.07,0],"P00639000":["13:50",1.17,1.17,1.17,1.17,0]}
+{"at":"13:52:05","event":"pane_bars","C00640000":["13:51",0.97,0.97,0.97,0.97,0],"P00639000":["13:51",1.24,1.24,1.24,1.24,0]}
+{"at":"13:53:08","event":"pane_bars","C00640000":["13:52",1.01,1.01,1.01,1.01,0],"P00639000":["13:52",1.2,1.2,1.2,1.2,0]}
+{"at":"13:54:06","event":"pane_bars","C00640000":["13:53",1.04,1.04,1.04,1.04,0],"P00639000":["13:53",1.14,1.14,1.14,1.14,0]}
+{"at":"13:54:07","event":"flow_paper","v":"green k1.5 f40 ride","side":"P","sym":"QQQ261214P00639000","t0":253,"t1":263,"qty":1,"avg":1.17,"px":1.13,"ret":-3.4,"pnl":-4,"why":"10 min","drop":39.3}
+{"at":"13:54:07","event":"flow_paper","v":"green k2 f60 ride","side":"P","sym":"QQQ261214P00639000","t0":253,"t1":263,"qty":1,"avg":1.17,"px":1.13,"ret":-3.4,"pnl":-4,"why":"10 min","drop":39.3}
+{"at":"13:55:09","event":"pane_bars","C00640000":["13:54",0.96,0.96,0.96,0.96,0],"P00639000":["13:54",1.18,1.18,1.18,1.18,0]}
+{"at":"13:56:06","event":"pane_bars","C00639000":["13:55",1.38,1.41,1.19,1.2,1263],"P00638000":["13:55",0.84,0.97,0.84,0.96,1115]}
+{"at":"13:56:07","event":"mark","t":"1:40","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"13:56:07","event":"timing","minute":"13:55","spy_s":5.8,"opt_s":6.9,"decide_s":7.4,"orders_done_s":7.4,"opt_tries":1,"public_since_last":{"calls":54,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":620}}
+{"at":"13:57:07","event":"pane_bars","C00639000":["13:56",1.2,1.2,1.2,1.2,0],"P00638000":["13:56",0.96,0.96,0.96,0.96,0]}
+{"at":"13:58:10","event":"pane_bars","C00639000":["13:57",1.08,1.08,1.08,1.08,0],"P00638000":["13:57",1.06,1.06,1.06,1.06,0]}
+{"at":"13:59:08","event":"pane_bars","C00639000":["13:58",1.07,1.07,1.07,1.07,0],"P00638000":["13:58",1.05,1.05,1.05,1.05,0]}
+{"at":"13:59:08","event":"mark","t":"1:58","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"13:59:08","event":"timing","minute":"13:58","spy_s":6.9,"opt_s":8,"decide_s":8.8,"orders_done_s":8.8,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":683}}
+{"at":"14:00:08","event":"pane_bars","C00639000":["13:59",1.13,1.13,1.13,1.13,0],"P00638000":["13:59",0.98,0.98,0.98,0.98,0]}
+{"at":"14:00:09","event":"mark","t":"1:58","k":"P","src":"call","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok)"}
+{"at":"14:00:09","event":"mark","t":"1:59","k":"D","src":"","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"14:00:09","event":"timing","minute":"13:59","spy_s":7.6,"opt_s":8.7,"decide_s":9.4,"orders_done_s":9.4,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":778}}
+{"at":"14:01:09","event":"pane_bars","C00639000":["14:00",1.05,1.05,1.05,1.05,0],"P00638000":["14:00",1.05,1.05,1.05,1.05,0]}
+{"at":"14:01:10","event":"mark","t":"2:00","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"14:01:10","event":"timing","minute":"14:00","spy_s":8.3,"opt_s":9.4,"decide_s":10.1,"orders_done_s":10.1,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":779}}
+{"at":"14:02:09","event":"pane_bars","C00639000":["14:01",1.19,1.19,1.19,1.19,0],"P00638000":["14:01",0.93,0.93,0.93,0.93,0]}
+{"at":"14:03:07","event":"pane_bars","C00639000":["14:02",1.17,1.3,1.12,1.22,907],"P00638000":["14:02",0.91,0.99,0.82,0.88,979]}
+{"at":"14:04:05","event":"pane_bars","C00640000":["14:03",0.76,0.76,0.76,0.76,0],"P00639000":["14:03",1.28,1.28,1.28,1.28,0]}
+{"at":"14:05:08","event":"pane_bars","C00639000":["14:04",1.33,1.33,1.33,1.33,0],"P00638000":["14:04",0.8,0.8,0.8,0.8,0]}
+{"at":"14:06:05","event":"pane_bars","C00639000":["14:05",1.19,1.19,1.19,1.19,0],"P00638000":["14:05",0.88,0.88,0.88,0.88,0]}
+{"at":"14:06:06","event":"flow_paper","v":"dip k1.5 f40 ride","side":"C","sym":"QQQ261214C00639000","t0":265,"t1":275,"qty":1,"avg":1.21,"px":1.18,"ret":-2.5,"pnl":-3,"why":"10 min","drop":31.6}
+{"at":"14:06:06","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"C","sym":"QQQ261214C00639000","t0":265,"t1":275,"qty":1,"avg":1.21,"px":1.18,"ret":-2.5,"pnl":-3,"why":"10 min","drop":31.6}
+{"at":"14:07:08","event":"pane_bars","C00638000":["14:06",1.36,1.36,1.36,1.36,0],"P00637000":["14:06",0.87,0.87,0.87,0.87,0]}
+{"at":"14:08:06","event":"pane_bars","C00639000":["14:07",0.76,0.76,0.76,0.76,0],"P00638000":["14:07",1.47,1.47,1.47,1.47,0]}
+{"at":"14:09:09","event":"pane_bars","C00639000":["14:08",0.85,0.87,0.78,0.86,453],"P00638000":["14:08",1.29,1.4,1.23,1.24,1323]}
+{"at":"14:09:10","event":"mark","t":"2:08","k":"D","src":"","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"14:09:10","event":"mark","t":"2:08","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"14:09:10","event":"mark","t":"2:08","k":"P","src":"call","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"14:09:10","event":"timing","minute":"14:08","spy_s":8.6,"opt_s":9.7,"decide_s":10.3,"orders_done_s":10.3,"opt_tries":1,"public_since_last":{"calls":69,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":597}}
+{"at":"14:10:05","event":"pane_bars","C00639000":["14:09",0.86,0.86,0.86,0.86,0],"P00638000":["14:09",1.24,1.24,1.24,1.24,0]}
+{"at":"14:11:08","event":"pane_bars","C00638000":["14:10",1.3,1.3,1.3,1.3,0],"P00637000":["14:10",0.86,0.86,0.86,0.86,0]}
+{"at":"14:12:06","event":"pane_bars","C00638000":["14:11",1.27,1.27,1.27,1.27,0],"P00637000":["14:11",0.87,0.87,0.87,0.87,0]}
+{"at":"14:13:09","event":"pane_bars","C00639000":["14:12",0.77,0.77,0.77,0.77,0],"P00638000":["14:12",1.37,1.37,1.37,1.37,0]}
+{"at":"14:13:09","event":"mark","t":"2:12","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup"}
+{"at":"14:13:09","event":"timing","minute":"14:12","spy_s":8.1,"opt_s":9.2,"decide_s":9.8,"orders_done_s":9.8,"opt_tries":1,"public_since_last":{"calls":40,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":647}}
+{"at":"14:14:09","event":"pane_bars","C00638000":["14:13",1.35,1.35,1.35,1.35,0],"P00637000":["14:13",0.84,0.84,0.84,0.84,0]}
+{"at":"14:15:07","event":"pane_bars","C00638000":["14:14",1.26,1.26,1.26,1.26,0],"P00637000":["14:14",0.89,0.89,0.89,0.89,0]}
+{"at":"14:16:05","event":"pane_bars","C00638000":["14:15",1.25,1.25,1.25,1.25,0],"P00637000":["14:15",0.88,0.88,0.88,0.88,0]}
+{"at":"14:16:05","event":"mark","t":"2:15","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:16:05","event":"timing","minute":"14:15","spy_s":4.2,"opt_s":5.2,"decide_s":5.8,"orders_done_s":5.8,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":659}}
+{"at":"14:17:06","event":"pane_bars","C00638000":["14:16",1.09,1.09,1.09,1.09,0],"P00637000":["14:16",1.04,1.04,1.04,1.04,0]}
+{"at":"14:17:06","event":"mark","t":"2:15","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"14:17:06","event":"timing","minute":"14:16","spy_s":5.2,"opt_s":6.4,"decide_s":6.9,"orders_done_s":6.9,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":812}}
+{"at":"14:18:06","event":"pane_bars","C00638000":["14:17",1.15,1.15,1.15,1.15,0],"P00637000":["14:17",0.94,0.94,0.94,0.94,0]}
+{"at":"14:19:09","event":"pane_bars","C00638000":["14:18",1.07,1.07,1.07,1.07,0],"P00637000":["14:18",1.05,1.05,1.05,1.05,0]}
+{"at":"14:19:10","event":"mark","t":"2:17","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"14:19:10","event":"timing","minute":"14:18","spy_s":8.4,"opt_s":9.5,"decide_s":10.1,"orders_done_s":10.1,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":689}}
+{"at":"14:20:09","event":"pane_bars","C00638000":["14:19",1.05,1.05,1.05,1.05,0],"P00637000":["14:19",1.05,1.05,1.05,1.05,0]}
+{"at":"14:20:10","event":"mark","t":"2:19","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:20:10","event":"timing","minute":"14:19","spy_s":8.7,"opt_s":9.8,"decide_s":10.4,"orders_done_s":10.4,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":728}}
+{"at":"14:21:05","event":"pane_bars","C00638000":["14:20",0.98,0.98,0.98,0.98,0],"P00637000":["14:20",1.08,1.08,1.08,1.08,0]}
+{"at":"14:21:05","event":"mark","t":"2:19","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"14:21:05","event":"timing","minute":"14:20","spy_s":4.1,"opt_s":5.1,"decide_s":5.8,"orders_done_s":5.8,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":778}}
+{"at":"14:22:05","event":"pane_bars","C00638000":["14:21",0.97,1,0.88,0.97,786],"P00637000":["14:21",1.08,1.21,1.05,1.06,1650]}
+{"at":"14:23:08","event":"pane_bars","C00638000":["14:22",0.97,1.07,0.94,1.03,801],"P00637000":["14:22",1.06,1.1,0.93,0.99,1092]}
+{"at":"14:23:09","event":"mark","t":"2:22","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:23:09","event":"mark","t":"2:22","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"14:23:09","event":"timing","minute":"14:22","spy_s":7.4,"opt_s":8.5,"decide_s":9.2,"orders_done_s":9.2,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":678}}
+{"at":"14:24:09","event":"pane_bars","C00638000":["14:23",1.03,1.03,1.03,1.03,0],"P00637000":["14:23",0.99,0.99,0.99,0.99,0]}
+{"at":"14:24:10","event":"mark","t":"2:23","k":"D","src":"","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:24:10","event":"timing","minute":"14:23","spy_s":8.5,"opt_s":9.6,"decide_s":10.2,"orders_done_s":10.2,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":771}}
+{"at":"14:25:10","event":"pane_bars","C00638000":["14:24",0.99,0.99,0.99,0.99,0],"P00637000":["14:24",1.01,1.01,1.01,1.01,0]}
+{"at":"14:26:08","event":"pane_bars","C00638000":["14:25",0.95,0.95,0.95,0.95,0],"P00637000":["14:25",1.05,1.05,1.05,1.05,0]}
+{"at":"14:26:08","event":"mark","t":"2:25","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:26:08","event":"timing","minute":"14:25","spy_s":7,"opt_s":8.1,"decide_s":8.7,"orders_done_s":8.7,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":714}}
+{"at":"14:27:08","event":"pane_bars","C00638000":["14:26",1,1,1,1,0],"P00637000":["14:26",0.97,0.97,0.97,0.97,0]}
+{"at":"14:27:09","event":"mark","t":"2:25","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"14:27:09","event":"mark","t":"2:26","k":"A","src":"","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:27:09","event":"timing","minute":"14:26","spy_s":7.3,"opt_s":8.4,"decide_s":9,"orders_done_s":9,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":749}}
+{"at":"14:28:08","event":"pane_bars","C00638000":["14:27",1.02,1.02,1.02,1.02,0],"P00637000":["14:27",0.93,0.93,0.93,0.93,0]}
+{"at":"14:29:06","event":"pane_bars","C00637000":["14:28",1.28,1.28,1.28,1.28,0],"P00636000":["14:28",0.8,0.8,0.8,0.8,0]}
+{"at":"14:29:06","event":"mark","t":"1:24","k":"P","src":"put","s":"P","sym":"QQQ261214P00636000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"14:29:06","event":"timing","minute":"14:28","spy_s":5.4,"opt_s":6.5,"decide_s":7,"orders_done_s":7,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":698}}
+{"at":"14:30:06","event":"pane_bars","C00638000":["14:29",0.68,0.68,0.68,0.68,0],"P00637000":["14:29",1.38,1.38,1.38,1.38,0]}
+{"at":"14:31:10","event":"pane_bars","C00637000":["14:30",1.25,1.25,1.25,1.25,0],"P00636000":["14:30",0.79,0.79,0.79,0.79,0]}
+{"at":"14:31:10","event":"mark","t":"2:30","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00637000","matched":[],"skip":"no setup"}
+{"at":"14:31:10","event":"timing","minute":"14:30","spy_s":9.1,"opt_s":10.2,"decide_s":10.8,"orders_done_s":10.8,"opt_tries":1,"public_since_last":{"calls":27,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":691}}
+{"at":"14:32:05","event":"pane_bars","C00638000":["14:31",0.73,0.73,0.73,0.73,0],"P00637000":["14:31",1.27,1.27,1.27,1.27,0]}
+{"at":"14:32:06","event":"mark","t":"2:31","k":"A","src":"","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:32:06","event":"timing","minute":"14:31","spy_s":4.5,"opt_s":5.7,"decide_s":6.3,"orders_done_s":6.3,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":703}}
+{"at":"14:33:06","event":"pane_bars","C00638000":["14:32",0.85,0.85,0.85,0.85,0],"P00637000":["14:32",1.07,1.07,1.07,1.07,0]}
+{"at":"14:34:09","event":"pane_bars","C00638000":["14:33",0.94,0.94,0.94,0.94,0],"P00637000":["14:33",0.98,0.98,0.98,0.98,0]}
+{"at":"14:34:09","event":"mark","t":"2:18","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:34:09","event":"timing","minute":"14:33","spy_s":7.9,"opt_s":9,"decide_s":9.6,"orders_done_s":9.6,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":713}}
+{"at":"14:35:09","event":"pane_bars","C00638000":["14:34",0.99,0.99,0.99,0.99,0],"P00637000":["14:34",0.9,0.9,0.9,0.9,0]}
+{"at":"14:36:07","event":"pane_bars","C00638000":["14:35",1.08,1.08,1.08,1.08,0],"P00637000":["14:35",0.84,0.84,0.84,0.84,0]}
+{"at":"14:37:09","event":"pane_bars","C00638000":["14:36",0.99,0.99,0.99,0.99,0],"P00637000":["14:36",0.89,0.89,0.89,0.89,0]}
+{"at":"14:37:10","event":"mark","t":"2:35","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"14:37:10","event":"mark","t":"2:36","k":"D","src":"","s":"P","sym":"QQQ261214P00637000","matched":["dot_put_shrink_day"]}
+{"at":"14:37:10","event":"timing","minute":"14:36","spy_s":8.9,"opt_s":10,"decide_s":10.7,"orders_done_s":10.7,"opt_tries":1,"public_since_last":{"calls":33,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":652}}
+{"at":"14:38:05","event":"pane_bars","C00638000":["14:37",0.97,0.97,0.97,0.97,0],"P00637000":["14:37",0.89,0.89,0.89,0.89,0]}
+{"at":"14:38:06","event":"mark","t":"2:37","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":["spy_pane_put_strong"]}
+{"at":"14:38:06","event":"timing","minute":"14:37","spy_s":4.4,"opt_s":5.6,"decide_s":6.6,"orders_done_s":6.6,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":821}}
+{"at":"14:39:06","event":"pane_bars","C00638000":["14:38",0.83,0.83,0.83,0.83,0],"P00637000":["14:38",1.02,1.02,1.02,1.02,0]}
+{"at":"14:39:06","event":"mark","t":"2:37","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"14:39:06","event":"timing","minute":"14:38","spy_s":5.2,"opt_s":6.3,"decide_s":6.9,"orders_done_s":6.9,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":749}}
+{"at":"14:40:06","event":"pane_bars","C00638000":["14:39",1.03,1.03,1.03,1.03,0],"P00637000":["14:39",0.81,0.81,0.81,0.81,0]}
+{"at":"14:41:09","event":"pane_bars","C00638000":["14:40",1.07,1.07,1.07,1.07,0],"P00637000":["14:40",0.75,0.75,0.75,0.75,0]}
+{"at":"14:41:10","event":"mark","t":"2:40","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":["spy_pane_put_strong"]}
+{"at":"14:41:10","event":"timing","minute":"14:40","spy_s":8.6,"opt_s":9.7,"decide_s":10.4,"orders_done_s":10.4,"opt_tries":1,"public_since_last":{"calls":26,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":644}}
+{"at":"14:42:10","event":"pane_bars","C00639000":["14:41",0.52,0.7,0.51,0.67,1251],"P00638000":["14:41",1.36,1.36,1.06,1.12,1170]}
+{"at":"14:42:10","event":"mark","t":"2:12","k":"P","src":"call","s":"C","sym":"QQQ261214C00639000","matched":[],"skip":"no setup (call_pane_trend: missing strong_trend)"}
+{"at":"14:42:10","event":"rule_skip","setup":"dot_put_shrink_day","mark":"2:36","sym":"QQQ261214P00637000","why":"outside the entry window"}
+{"at":"14:42:10","event":"timing","minute":"14:41","spy_s":9,"opt_s":10.2,"decide_s":10.7,"orders_done_s":10.7,"opt_tries":1,"acts":"skip","public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":776}}
+{"at":"14:42:13","event":"flow_paper","v":"dip k1.5 f40 ride","side":"P","sym":"QQQ261214P00637000","t0":292,"t1":311,"qty":1,"avg":1,"px":0.88,"ret":-12,"pnl":-12,"why":"ride lock","drop":23.1}
+{"at":"14:43:05","event":"pane_bars","C00639000":["14:42",0.67,0.67,0.67,0.67,0],"P00638000":["14:42",1.12,1.12,1.12,1.12,0]}
+{"at":"14:44:08","event":"pane_bars","C00639000":["14:43",0.77,0.77,0.77,0.77,0],"P00638000":["14:43",0.99,0.99,0.99,0.99,0]}
+{"at":"14:44:08","event":"mark","t":"2:43","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
+{"at":"14:44:08","event":"timing","minute":"14:43","spy_s":7.1,"opt_s":8.2,"decide_s":8.8,"orders_done_s":8.8,"opt_tries":1,"public_since_last":{"calls":28,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":671}}
+{"at":"14:45:08","event":"pane_bars","C00639000":["14:44",0.65,0.65,0.65,0.65,0],"P00638000":["14:44",1.08,1.08,1.08,1.08,0]}
+{"at":"14:45:09","event":"mark","t":"2:43","k":"P","src":"put","s":"P","sym":"QQQ261214P00638000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"14:45:09","event":"mark","t":"2:44","k":"D","src":"","s":"P","sym":"QQQ261214P00638000","matched":["dot_put_shrink_day"]}
+{"at":"14:45:09","event":"timing","minute":"14:44","spy_s":7.5,"opt_s":8.6,"decide_s":9.2,"orders_done_s":9.2,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":700}}
+{"at":"14:46:09","event":"pane_bars","C00638000":["14:45",1.15,1.15,1.15,1.15,0],"P00637000":["14:45",0.64,0.64,0.64,0.64,0]}
+{"at":"14:46:09","event":"mark","t":"2:40","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"14:46:09","event":"mark","t":"2:45","k":"P","src":"SPY","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend)"}
+{"at":"14:46:09","event":"rule_skip","setup":"spy_pane_put_strong","mark":"2:37","sym":"QQQ261214P00637000","why":"not filled in 5 minutes"}
+{"at":"14:46:09","event":"timing","minute":"14:45","spy_s":8.1,"opt_s":9.3,"decide_s":9.8,"orders_done_s":9.8,"opt_tries":1,"acts":"skip","public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":708}}
+{"at":"14:47:09","event":"pane_bars","C00638000":["14:46",0.93,0.93,0.93,0.93,0],"P00637000":["14:46",0.79,0.79,0.79,0.79,0]}
+{"at":"14:47:10","event":"mark","t":"2:45","k":"P","src":"put","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (put_pane_trend2: disabled: log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7))"}
+{"at":"14:47:10","event":"timing","minute":"14:46","spy_s":8.7,"opt_s":9.8,"decide_s":10.3,"orders_done_s":10.3,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":685}}
+{"at":"14:48:10","event":"pane_bars","C00638000":["14:47",0.95,0.95,0.95,0.95,0],"P00637000":["14:47",0.8,0.8,0.8,0.8,0]}
+{"at":"14:48:10","event":"mark","t":"2:47","k":"D","src":"","s":"P","sym":"QQQ261214P00637000","matched":[],"skip":"no setup (dot_put_strong: missing strong_trend; dot_put_trend_fg: missing trend_your_way; dot_put_first: missing first_of_kind; dot_put_shrink_day: missing shrinking)"}
+{"at":"14:48:10","event":"rule_skip","setup":"dot_put_shrink_day","mark":"2:44","sym":"QQQ261214P00638000","why":"outside the entry window"}
+{"at":"14:48:10","event":"timing","minute":"14:47","spy_s":9,"opt_s":10.2,"decide_s":10.8,"orders_done_s":10.8,"opt_tries":1,"acts":"skip","public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":713}}
+{"at":"14:49:05","event":"pane_bars","C00638000":["14:48",0.88,0.95,0.81,0.95,997],"P00637000":["14:48",0.86,0.93,0.77,0.77,2204]}
+{"at":"14:49:06","event":"rule_skip","setup":"spy_pane_put_strong","mark":"2:40","sym":"QQQ261214P00637000","why":"not filled in 5 minutes"}
+{"at":"14:49:06","event":"timing","minute":"14:48","spy_s":4.5,"opt_s":5.6,"decide_s":6.2,"orders_done_s":6.2,"opt_tries":1,"acts":"skip","public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":718}}
+{"at":"14:49:06","event":"flow_paper","v":"dip k2 f60 ride veto add","side":"P","sym":"QQQ261214P00638000","t0":311,"t1":318,"qty":1,"avg":1.13,"px":1.43,"ret":26.5,"pnl":30,"why":"target","drop":32.1}
+{"at":"14:50:08","event":"pane_bars","C00638000":["14:49",0.95,1.02,0.92,0.94,1077],"P00637000":["14:49",0.76,0.77,0.7,0.75,596]}
+{"at":"14:51:06","event":"pane_bars","C00638000":["14:50",0.94,0.94,0.94,0.94,0],"P00637000":["14:50",0.75,0.75,0.75,0.75,0]}
+{"at":"14:52:09","event":"pane_bars","C00638000":["14:51",0.93,0.93,0.93,0.93,0],"P00637000":["14:51",0.76,0.76,0.76,0.76,0]}
+{"at":"14:53:07","event":"pane_bars","C00638000":["14:52",0.96,0.96,0.96,0.96,0],"P00637000":["14:52",0.7,0.7,0.7,0.7,0]}
+{"at":"14:54:05","event":"pane_bars","C00638000":["14:53",0.87,0.87,0.87,0.87,0],"P00637000":["14:53",0.79,0.79,0.79,0.79,0]}
+{"at":"14:55:08","event":"pane_bars","C00638000":["14:54",0.8,0.8,0.8,0.8,0],"P00637000":["14:54",0.84,0.84,0.84,0.84,0]}
+{"at":"14:56:06","event":"pane_bars","C00638000":["14:55",0.77,0.85,0.71,0.78,669],"P00637000":["14:55",0.83,0.92,0.73,0.82,1486]}
+{"at":"14:56:07","event":"mark","t":"2:55","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:56:07","event":"mark","t":"2:55","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"14:56:07","event":"timing","minute":"14:55","spy_s":5.6,"opt_s":6.9,"decide_s":7.6,"orders_done_s":7.6,"opt_tries":1,"public_since_last":{"calls":49,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":574}}
+{"at":"14:57:07","event":"pane_bars","C00638000":["14:56",0.78,0.78,0.78,0.78,0],"P00637000":["14:56",0.82,0.82,0.82,0.82,0]}
+{"at":"14:57:08","event":"mark","t":"2:56","k":"D","src":"","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"14:57:08","event":"timing","minute":"14:56","spy_s":6.7,"opt_s":7.9,"decide_s":8.5,"orders_done_s":8.5,"opt_tries":1,"public_since_last":{"calls":19,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":870}}
+{"at":"14:58:08","event":"pane_bars","C00638000":["14:57",0.83,0.83,0.83,0.83,0],"P00637000":["14:57",0.76,0.76,0.76,0.76,0]}
+{"at":"14:59:06","event":"pane_bars","C00638000":["14:58",0.78,0.78,0.78,0.78,0],"P00637000":["14:58",0.81,0.81,0.81,0.81,0]}
+{"at":"15:00:09","event":"pane_bars","C00638000":["14:59",0.77,0.77,0.77,0.77,0],"P00637000":["14:59",0.81,0.81,0.81,0.81,0]}
+{"at":"15:01:06","event":"pane_bars","C00638000":["15:00",0.76,0.76,0.76,0.76,0],"P00637000":["15:00",0.83,0.83,0.83,0.83,0]}
+{"at":"15:01:07","event":"mark","t":"2:59","k":"P","src":"call","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup (call_pane_trend: missing shade_ok+strong_trend)"}
+{"at":"15:01:07","event":"mark","t":"3:00","k":"P","src":"SPY","s":"C","sym":"QQQ261214C00638000","matched":[],"skip":"no setup"}
+{"at":"15:01:07","event":"timing","minute":"15:00","spy_s":5.8,"opt_s":7,"decide_s":7.6,"orders_done_s":7.6,"opt_tries":1,"public_since_last":{"calls":40,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":651}}
+{"at":"15:01:10","event":"flow_paper","v":"green k1.5 f40 ride","side":"C","sym":"QQQ261214C00638000","t0":318,"t1":320,"qty":1,"avg":0.96,"px":0.92,"ret":-4.2,"pnl":-4,"why":"bot stopped","drop":38.6}
+{"at":"15:01:10","event":"flow_paper","v":"green k2 f60 ride","side":"C","sym":"QQQ261214C00638000","t0":318,"t1":320,"qty":1,"avg":0.96,"px":0.92,"ret":-4.2,"pnl":-4,"why":"bot stopped","drop":38.6}
