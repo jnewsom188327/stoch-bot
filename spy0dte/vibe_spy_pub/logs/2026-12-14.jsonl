@@ -1,0 +1,6 @@
+{"at":"08:46:24","event":"public","account":"…4008","type":"public","optionLevel":""}
+{"at":"08:46:24","event":"start","bot":"vibe trader","rulebook":"2026-12-11 v1 (SPY on Public: ran hard + stalled, ratchet)","sym":"SPY","mode":"LIVE (Public)","maxContracts":2,"maxOpen":1,"setupsOff":{},"balance":597.42}
+{"at":"08:46:25","event":"check_robinhood","buyingPower":623.63,"openPositions":0,"openOrders":0}
+{"at":"08:46:25","event":"check_spy_bars","count":390,"last":"2026-12-11T15:59:00-05:00"}
+{"at":"08:46:25","event":"check_contract","sym":"SPY261211C00706000","q":{"instrument":{"symbol":"SPY261211C00706000","type":"OPTION"},"outcome":"UNKNOWN","last":null,"lastTimestamp":null,"bid":null,"bidSize":null,"bidTimestamp":null,"ask":null,"askSize":null,"askTimestamp":null,"volume":null,"openInterest":null,"previousClose":null,"oneDayChange":null,"optionDetails":null,"bondDetails":null},"option_id":"SPY261211C00706000"}
+{"at":"08:46:25","event":"check_rulebook","setups":["rs_dot_call","rs_dot_put","rs_arrow_call","rs_arrow_put","rs_pane_call","rs_pane_put","put_pane_strong_dot"],"priority":["rs_dot_call","rs_dot_put","rs_arrow_call","rs_arrow_put","rs_pane_call","rs_pane_put","put_pane_strong_dot"],"size":0.5}
