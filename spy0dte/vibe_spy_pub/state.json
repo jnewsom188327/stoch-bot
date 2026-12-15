@@ -1,5 +1,5 @@
 {
- "balance": 738.22,
+ "balance": 659.07,
  "trades": [
   {
    "id": "2026-12-11|10:23|P|put|P",
@@ -163,6 +163,6 @@
  "losses": 0,
  "lost": [],
  "locked": false,
- "busy": 103,
+ "busy": -1,
  "halt": null
 }
