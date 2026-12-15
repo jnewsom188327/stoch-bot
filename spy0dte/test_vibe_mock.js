@@ -146,7 +146,7 @@ async function publicFetch(url, opts = {}) {
       const b = barAt(opt[symbol] || []);
       if (!b) return { instrument: { symbol, type: "OPTION" }, outcome: "FAILED" };
       const c = +b.close, ts = new RealDate(NOW - 2000).toISOString();
-      return { instrument: { symbol, type: "OPTION" }, outcome: "SUCCESS", last: b.close, bid: (c - 0.01).toFixed(2), ask: (c + 0.01).toFixed(2), bidTimestamp: ts, askTimestamp: ts };
+      return { instrument: { symbol, type: "OPTION" }, outcome: "SUCCESS", last: b.close, bid: (c - 0.01).toFixed(2), ask: (c * (1 + (+process.env.MOCK_ASK_UP_PCT || 0) / 100) + 0.01).toFixed(2), bidTimestamp: ts, askTimestamp: ts };
     });
     return ok({ quotes });
   }

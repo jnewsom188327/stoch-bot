@@ -59,6 +59,7 @@ jobs:
           VIBE_LIVE: ${{ vars.VIBE_LIVE }}
           VIBE_MAX_CONTRACTS: ${{ vars.VIBE_MAX_CONTRACTS || '2' }}   # Dec 14 (user): 2 contracts max with the ratchet exit
           VIBE_MAX_OPEN: ${{ vars.VIBE_MAX_OPEN || '1' }}
+          VIBE_CHASE_MAX_PCT: "10"    # Dec 15 (user: "chase with one contract"): when the ask is over the rule price, 1 contract buys at the ask if it is at most 10% over (else skip); the rest bid the rule price
           MODE: ${{ github.event.inputs.mode || 'run' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
