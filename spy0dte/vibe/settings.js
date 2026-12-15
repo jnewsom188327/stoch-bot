@@ -18,6 +18,9 @@ const DISABLED_QQQ = {
   // Dec 10 (user approved): cold on QQQ: 4 of 7 in the last 5 days (p=0.01), live 3 of 5 for -$122 (Dec 4 and Dec 8 stops).
   // Found on the same QQQ days it was scored on. The daily review keeps scoring it (setups table, "off").
   q_arrow_put_fg_dot: "log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122)",
+  // Dec 15 (user approved): live 5 of 7 but -$27 net: the Dec 9 (-$68) and Dec 14 (-$76, 2 contracts) stops erased five +10% wins.
+  // Same setup went log-only on SPY on Dec 10 for the same reason.
+  call_pane_trend: "log-only from Dec 15 on QQQ (live 5 of 7 for -$27: two stops erased five wins)",
 };
 module.exports = { DISABLED, DISABLED_QQQ };
 

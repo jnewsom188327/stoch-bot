@@ -191,7 +191,7 @@ class VibeCore {
     const L = (j) => (m.e * (1 + P.l[j] / 1000)) / base - 1, H = (j) => (m.e * (1 + P.h[j] / 1000)) / base - 1, C = (j) => (m.e * (1 + P.c[j] / 1000)) / base - 1;
     for (let j = (p.j == null ? p.i : p.j) + 1; j < Math.min(end, P.n); j++) {
       p.j = j;
-      if (x.ratchet && this.mode === "sim") { // RATCHET (Dec 11): -stop until +arm, then lock arm-5 and step 5 behind each new 5% high
+      if (x.ratchet && this.mode === "sim" && (!x.ratchet.runner_only || p.q >= 2)) { // RATCHET (Dec 11): -stop until +arm, then lock arm-5 and step 5 behind each new 5% high
         const R = x.ratchet, lock = p.rArmed ? (R.step_pct * Math.floor((p.rBest * 100) / R.step_pct) - R.step_pct) / 100 : -sl;
         if (L(j) <= lock) return this.exit(out, j, p.rArmed ? lock : -sl - 0.01 / base, p.rArmed ? `ratchet +${Math.round(lock * 100)}%` : `stop -${x.stop_pct}%`);
         p.rBest = Math.max(p.rBest || 0, H(j));
@@ -213,6 +213,10 @@ class VibeCore {
 
   exit(out, j, v, why) {
     const p = this.pos;
+    // SPLIT + RATCHET (Dec 15): with 2+ contracts half (rounded up) sold at +10% when the ratchet armed (the bar high reached it);
+    // the rest rode the ratchet to v. Booked as the blend of the two.
+    const x = p.s.exit;
+    if (this.mode === "sim" && x.ratchet && p.q >= 2 && p.rArmed) { const h = Math.ceil(p.q / 2), tp = x.trim.at_pct / 100; v = (h * tp + (p.q - h) * v) / p.q; why = `+${x.trim.at_pct}% half, runner ${why}`; }
     p.exitJ = j; p.v = v; p.why = why; p.exiting = this.mode === "live";
     out.push({ type: "exit", why, j, v, px: +(p.fillPx * (1 + v)).toFixed(2), p });
     if (this.mode === "sim") this.booked(v);

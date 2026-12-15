@@ -5,6 +5,7 @@
 //
 //   One trade at a time (VIBE_MAX_OPEN=2: up to two, never the same contract) · 50% of the account (whole contracts, never more than Robinhood's buying power, capped by VIBE_MAX_CONTRACTS)
 //   Exit: all out at +10% (resting limit sell placed right after the fill), stop -25% (bar low, then a marketable sell), 60 min max
+//   Dec 15: rulebooks with a ratchet: 2+ contracts = half at +10%, the rest on the ratchet (placeTP); 1 contract = all on the ratchet
 //   Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day
 //   dot_put_stall is OFF (see DISABLED). first_dots (1st-3rd white-dot signal on that side today, the Clean VF Calls & Puts page's
 //   leans() count) is still computed live and logged.
@@ -144,11 +145,16 @@ async function main() {
       await Promise.all(pending.map((s) => fetchOpt(s, Math.floor(Date.now() / 1000)))); // all at once (Dec 3: was one by one)
       pending = pending.filter((s) => lastTod(optCache[s]) < B); tries++;
       if (!pending.length || Date.now() - t0 > 20000) break;
+      await guard(); // Dec 15: keep watching open trades while waiting on the option bars
       await sleep(2500);
     }
     return { waitedSec: Math.round((Date.now() - t0) / 1000), tries, missing: pending };
   }
   const quoteCache = {};
+  // GUARD (Dec 15): the open trades' stops / ratchet / +10% half, checked between the steps of each minute's work. That work takes
+  // 4-15 s (bars, quotes, marks, extras) and nothing watched the open trades meanwhile: both Dec 14 Robinhood stops went out at :09
+  // past the minute, at -30% and -26%, after the bid fell through the stop inside that gap.
+  const guard = async () => { if (LIVE && core.open.some((p) => !p.pending && !p.exiting)) await checkPos(et().min - 570); };
 
   // ---------- the day ----------
   const rows = new Map(); // mark id -> its log row
@@ -242,10 +248,20 @@ async function main() {
     // RATCHET EXIT (Dec 11, SPY Public bot): no resting +10% sell. checkOne watches the bid: -stop until +arm, then the stop locks at
     // arm-5 and steps up 5 behind each new 5% high; out at cut_min if it never reaches +arm; hold_min max; 3:25 PM close.
     const X = rb.setups.find((s) => s.id === p.s.id).exit;
-    if (X.ratchet) {
+    // SPLIT + RATCHET (Dec 15, user: "selling one contract at 10% and the other on ratchet on everything"): with 2+ contracts, half
+    // (rounded up) rests at +10% right after the fill; the rest rides the ratchet. The -stop, 30-min cut, clock and 3:25 close sell
+    // whatever is still held (liveExit pulls the +10% sell first). One contract: the whole trade rides the ratchet, except where the
+    // rulebook says runner_only (QQQ): there 1 contract keeps the plain +10% sell.
+    if (X.ratchet && (!X.ratchet.runner_only || p.q >= 2)) {
       p.rat = { armed: false, best: -1e9, stopPx: p.fillPx * (1 - X.stop_pct / 100), lock: null };
       p.openedAt = Date.now();
-      log("ratchet_on", { sym: p.m.sym, qty: p.q, fill: p.fillPx, stop: r2(p.rat.stopPx), arm_pct: X.ratchet.arm_pct });
+      if (p.q >= 2) {
+        p.tpPx = Math.ceil(p.fillPx * (1 + X.trim.at_pct / 100) * 100 - 1e-6) / 100; p.tpQ = Math.ceil(p.q / 2); p.split = true;
+        p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
+        log("order_tp", { sym: p.m.sym, qty: p.tpQ, limit: p.tpPx, runner: p.q - p.tpQ, runner_exit: "ratchet" });
+      }
+      log("ratchet_on", { sym: p.m.sym, qty: p.q - (p.tpQ || 0), fill: p.fillPx, stop: r2(p.rat.stopPx), arm_pct: X.ratchet.arm_pct });
+      if (LIVE) shadows.push(newShadow(p, X));
       return;
     }
     p.tpPx = Math.ceil(p.fillPx * 1.1 * 100 - 1e-6) / 100;
@@ -254,8 +270,11 @@ async function main() {
     p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
     p.openedAt = Date.now();
     log("order_tp", { sym: p.m.sym, qty: p.tpQ, limit: p.tpPx, runner: p.split ? p.q - p.tpQ : undefined });
-    if (LIVE) shadows.push({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * 0.75, best: 0, path: new Map(), extra: WEAK_SETUPS.has(p.s.id) ? { trail: { best: -1e9 }, red: {} } : null });
+    if (LIVE) shadows.push(newShadow(p, X));
   }
+  // one shadow per live trade (log-only). tp: Dec 15, on ratchet trades, what the plain +10% sell (or the stop) would have made.
+  const newShadow = (p, X) => ({ setup: p.s.id, t: p.m.t, sym: p.m.sym, fill: p.fillPx, at: Date.now(), armed: false, stop: p.fillPx * (1 - X.stop_pct / 100), stopPct: X.stop_pct, best: 0, path: new Map(),
+    extra: WEAK_SETUPS.has(p.s.id) ? { trail: { best: -1e9 }, red: {} } : null, tp: p.rat ? {} : null });
 
   // RATCHET SHADOW (Dec 3, log-only, no orders): what "at +10% lock the stop at +10%, then raise it 5% for every 5% gained" would
   // have done on each live trade, judged ONLY on the bid quotes this bot actually polls (so a brief +10% touch it doesn't see
@@ -265,7 +284,7 @@ async function main() {
   // WEAKNESS EXITS (Dec 3, user: "sell the instant you see weakness ... just on the strongest setups"), log-only, on WEAK_SETUPS:
   //   trail: once the polled bid is +10%, sell at the bid when it falls 5 points under the best bid seen (never under +10%)
   //   red:   once the polled bid is +10%, sell at the bid when a 1-min bar of the contract closes red (the first full bar after arming)
-  const allDone = (x) => x.done && (!x.extra || (x.extra.trail.done && x.extra.red.done));
+  const allDone = (x) => x.done && (!x.extra || (x.extra.trail.done && x.extra.red.done)) && (!x.tp || x.tp.done);
   const shadowsActive = () => shadows.some((x) => !allDone(x));
   const lastBar = (sym) => { const b = optCache[sym] || []; return b.length ? b[b.length - 1] : null; };
   const fin = (v, g, why, mins) => { v.done = true; v.pct = +g.toFixed(1); v.why = why; v.mins = Math.round(mins); };
@@ -283,23 +302,27 @@ async function main() {
           x.best = Math.max(x.best, g);
           if (!x.armed && g >= RATCHET_ARM_PCT) { x.armed = true; x.armedAt = Date.now(); }
           if (x.armed) x.stop = Math.max(x.stop, x.fill * (1 + (5 * Math.floor(g / 5)) / 100));
-          const why = q.bid <= x.stop ? (x.armed ? "ratchet stop" : "stop -25%") : timeUp;
+          const why = q.bid <= x.stop ? (x.armed ? "ratchet stop" : `stop -${x.stopPct || 25}%`) : timeUp;
           if (why) { x.done = true; x.pct = +g.toFixed(1); x.why = why; x.mins = Math.round(mins); log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, shadow_pct: x.pct, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why, mins: x.mins }); }
+        }
+        if (x.tp && !x.tp.done) { // the plain exit: +10% resting sell (fills once the bid reaches it), else the stop / clock
+          const why = g >= RATCHET_ARM_PCT ? "+10%" : g <= -x.stopPct ? `stop -${x.stopPct}%` : timeUp;
+          if (why) { fin(x.tp, why === "+10%" ? RATCHET_ARM_PCT : g, why, mins); log("tp_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, tp_pct: x.tp.pct, why, mins: x.tp.mins }); }
         }
         if (x.extra) {
           const T = x.extra.trail, R = x.extra.red;
           if (!T.done) {
             T.best = Math.max(T.best, g);
             if (!T.armed && g >= RATCHET_ARM_PCT) T.armed = true;
-            const st = T.armed ? Math.max(RATCHET_ARM_PCT, T.best - 5) : -25;
-            const why = g <= st ? (T.armed ? "trail 5 off the high" : "stop -25%") : timeUp;
+            const st = T.armed ? Math.max(RATCHET_ARM_PCT, T.best - 5) : -(x.stopPct || 25);
+            const why = g <= st ? (T.armed ? "trail 5 off the high" : `stop -${x.stopPct || 25}%`) : timeUp;
             if (why) fin(T, g, why, mins);
           }
           if (!R.done) {
             const b = lastBar(x.sym);
             if (!R.armed && g >= RATCHET_ARM_PCT) { R.armed = true; R.from = b ? b.timestamp : ""; }
             let why = null;
-            if (!R.armed && g <= -25) why = "stop -25%";
+            if (!R.armed && g <= -(x.stopPct || 25)) why = `stop -${x.stopPct || 25}%`;
             else if (R.armed && b && b.timestamp !== R.from && +b.close < +b.open) why = "first red 1-min bar";
             why = why || timeUp;
             if (why) fin(R, g, why, mins);
@@ -431,6 +454,12 @@ async function main() {
   async function checkOne(p, tod) {
     if (p.rat) {
       const X = rb.setups.find((s) => s.id === p.s.id).exit, R = X.ratchet, A = p.rat, mins = (Date.now() - p.openedAt) / 60000;
+      if (p.tpId) { // the +10% half (split): once it fills, only the runner is left on the ratchet
+        const o = await broker.order(p.tpId);
+        if (o.status === "FILLED") { p.tpId = null; p.half = { qty: p.tpQ, px: +o.averagePrice }; log("split_half_sold", { sym: p.m.sym, qty: p.tpQ, price: +o.averagePrice, runner: p.q - p.tpQ, note: "runner rides the ratchet" });
+          // the half filled at +10%: the runner's ratchet is armed from there (stop locks +5%) even if this bot never polled a +10% bid
+          A.best = Math.max(A.best, (+o.averagePrice / p.fillPx - 1) * 100); if (!A.armed) { A.armed = true; log("ratchet_armed", { sym: p.m.sym, via: "+10% half filled", gain_pct: r2(A.best) }); } }
+      }
       const q = await quote(p.m.sym).catch(() => null);
       if (q && q.bid > 0) {
         const g = (q.bid / p.fillPx - 1) * 100;
@@ -505,6 +534,7 @@ async function main() {
     try {
       const nowReal = Math.floor(Date.now() / 1000), t = et();
       if (t.min >= 9 * 60 + 31 && t.sec >= 3 && Math.floor(nowReal / 60) * 60 - 60 > lastBarT) {
+        await guard();
         const spy = closedOnly(await api.bars(SYM, "EQUITY"), nowReal).filter((b) => b.timestamp.slice(0, 10) === day);
         if (!spy.length && t.min >= 9 * 60 + 45) { log("market_closed", { note: "no SPY bars for today" }); break; }
         const last = spy[spy.length - 1];
@@ -524,6 +554,7 @@ async function main() {
             if (B <= MARKS_UNTIL) log("pane_bars", Object.fromEntries(ps.map((s) => { const b = (optCache[s] || []).slice(-1)[0]; return [s.slice(-9), b ? [b.timestamp.slice(11, 16), +b.open, +b.high, +b.low, +b.close, +b.volume] : null]; })));
             mt.opt_s = secSince(mt.closeMs);
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
+            await guard();
             if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
             if (STEPS && B <= MARKS_UNTIL) { // prices of every strike the pick may choose, both sides, and this bot's share of the account
               const cs = stepSyms(close).filter((s) => !ps.includes(s));
@@ -542,12 +573,14 @@ async function main() {
               apiSeen = { ...S };
             }
             if (LIVE) { await workRest(B - 1); await checkRest(); }
+            await guard();
             // logged-only extras for the new marks
             if (fresh.length) {
               const mk = await X.marketExtras(api, day, close, B, closedOnly, nowReal, mcache, SYM).catch((e) => ({ err: String(e.message).slice(0, 80) }));
               const gx = gex.levels(close);
               for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
             }
+            await guard();
             for (const vm of fresh) if (vm.tod >= ld.tradeFrom) await degenSafe(() => degen.onMark(vm));
             if (B <= FLOW_UNTIL) flowSafe(() => flow.onBar(B, ps));
           }
@@ -568,7 +601,7 @@ async function main() {
     if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching") && !(degen && degen.active()) && !(flow && tod <= FLOW_UNTIL && flow.active())) break;
     await sleep((LIVE && (core.open.length || rest || shadowsActive())) || (degen && degen.active()) ? 2000 : 5000);
   }
-  for (const x of shadows) if (x.extra) for (const v of [x.extra.trail, x.extra.red]) if (!v.done) { v.done = true; v.why = "bot stopped"; v.pct = ""; }
+  for (const x of shadows) for (const v of [...(x.extra ? [x.extra.trail, x.extra.red] : []), ...(x.tp ? [x.tp] : [])]) if (!v.done) { v.done = true; v.why = "bot stopped"; v.pct = ""; }
   for (const x of shadows) if (!x.done) { x.done = true; x.why = "bot stopped"; x.pct = ""; log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why: x.why }); }
   if (core.open.length || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
   saveState(st);
@@ -654,13 +687,13 @@ function writeRatchetLog(day, shadows, st) {
     for (const x of shadows) if (x.path) for (const [m, v] of [...x.path.entries()].sort((a, b) => a[0] - b[0])) br.push([day, x.t, x.setup, x.sym, x.fill, m, v.bidLo, v.bidHi, v.askHi, +((v.bidLo / x.fill - 1) * 100).toFixed(1), +((v.bidHi / x.fill - 1) * 100).toFixed(1), v.n].join(","));
     if (br.length) fs.appendFileSync(BF, (fs.existsSync(BF) ? "" : BH.join(",") + "\n") + br.join("\n") + "\n");
   } catch (e) { /* log-only: never let this touch the run */ }
-  const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes", "trail_pct", "trail_why", "red_pct", "red_why"];
+  const F = path.join(DIR, "ratchet_log.csv"), H = ["day", "time", "setup", "sym", "fill", "real_pct", "shadow_pct", "armed", "best_seen_pct", "why", "minutes", "trail_pct", "trail_why", "red_pct", "red_why", "tp10_pct", "tp10_why"];
   if (fs.existsSync(F)) { // columns added at the end (weakness exits, Dec 3): extend the header; older rows leave them blank
     const txt = fs.readFileSync(F, "utf8"), nl = txt.indexOf("\n"), h = nl < 0 ? txt : txt.slice(0, nl), want = H.join(",");
     if (h !== want && want.startsWith(h + ",")) fs.writeFileSync(F, want + (nl < 0 ? "\n" : txt.slice(nl)));
   }
   const real = (x) => { const t = st.trades.find((r) => r.day === day && r.t === x.t && r.setup === x.setup); return t ? t.ret : ""; };
-  fs.appendFileSync(F, (fs.existsSync(F) ? "" : H.join(",") + "\n") + shadows.map((x) => [day, x.t, x.setup, x.sym, x.fill, real(x), x.pct, x.armed ? 1 : 0, +x.best.toFixed(1), x.why, x.mins ?? "", ...(x.extra ? [x.extra.trail.pct, x.extra.trail.why, x.extra.red.pct, x.extra.red.why] : ["", "", "", ""])].join(",")).join("\n") + "\n");
+  fs.appendFileSync(F, (fs.existsSync(F) ? "" : H.join(",") + "\n") + shadows.map((x) => [day, x.t, x.setup, x.sym, x.fill, real(x), x.pct, x.armed ? 1 : 0, +x.best.toFixed(1), x.why, x.mins ?? "", ...(x.extra ? [x.extra.trail.pct, x.extra.trail.why, x.extra.red.pct, x.extra.red.why] : ["", "", "", ""]), ...(x.tp ? [x.tp.pct, x.tp.why] : ["", ""])].join(",")).join("\n") + "\n");
 }
 function writeTrades(st) {
   const H = ["day", "time", "setup", "sym", "qty", "limit", "fill", "exit", "result_pct", "minutes_held", "exit_reason", "pnl", "balance", "live", "spread_entry", "spread_exit"];

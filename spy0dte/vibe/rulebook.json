@@ -699,5 +699,6 @@
     "all_days_nov3_30": "$1,000 -> $20,890 · 87 trades · 82 won (94%) · worst trade -26% · worst drop 13%",
     "nov19_30": "$1,000 -> $2,994 · 33 trades · 32 won (97%) · worst drop 11%"
   },
-  "exit_note_dec14": "Dec 14 (user: '2 contracts ratchet'): every setup exits on the ratchet like the SPY Public bot: -25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%, 120 min max, 3:25 close. Nov 3-Dec 11 from $1,120 at 3 contracts: +6.6%/trade vs +5.2%, $6,029 vs $5,315, worst drop 5%."
+  "exit_note_dec14": "Dec 14 (user: '2 contracts ratchet'): every setup exits on the ratchet like the SPY Public bot: -25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%, 120 min max, 3:25 close. Nov 3-Dec 11 from $1,120 at 3 contracts: +6.6%/trade vs +5.2%, $6,029 vs $5,315, worst drop 5%.",
+  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before."
 }
