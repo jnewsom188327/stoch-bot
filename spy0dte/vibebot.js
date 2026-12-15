@@ -463,7 +463,7 @@ async function main() {
       const qty = Math.min((await sizeFor(q0, limit)).qty, (w.s.size && w.s.size.max_contracts) || Infinity, chase ? 1 : Infinity);
       if (qty < 1) continue;
       const id = await broker.place({ symbol: w.m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
-      w.restId = id; rest = { w, id, qty, limit, t: Date.now(), q: q || await quote(w.m.sym).catch(() => null) };
+      w.restId = id; rest = { w, id, qty, limit, base, chased: chase, t: Date.now(), qt: Date.now(), q: q || await quote(w.m.sym).catch(() => null) };
       log("order_buy_rest", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, qty, limit, note: chase ? "moving: 1 at the ask" : "5% under the mark, 5 min" });
       return;
     }
@@ -472,6 +472,23 @@ async function main() {
     if (!rest) return;
     const w = rest.w;
     let o = await broker.order(rest.id), timedOut = false;
+    // RECHECK WHILE RESTING (Dec 15, user: "Sure thing"): a 5%-under bid placed on a calm dip, then the option runs (SPY 695C 11:40:
+    // bid $1.42, ask $1.60 a minute later). Every 10 s: once the ask is 3%+ over the mark's price (within the chase cap), pull the bid
+    // and buy 1 at the ask. Dec 1-14 resting bids: +$23 (2 more fills, both won), calm days unchanged.
+    if (o.status !== "FILLED" && !rest.chased && CHASE_MAX_PCT && w.state !== "done" && !core.slotsFull() && Date.now() - rest.t <= REST_MAX_MS && Date.now() - rest.qt >= 10000) {
+      rest.qt = Date.now();
+      const q = await quote(w.m.sym).catch(() => null);
+      const over = q && q.ask > 0 && rest.base > 0 ? (q.ask / rest.base - 1) * 100 : null;
+      if (over != null && over >= REST_MOVING_PCT && over <= CHASE_MAX_PCT) {
+        o = await broker.cancel(rest.id);
+        if (o.status !== "FILLED" && !(Math.round(+o.filledQuantity || 0) > 0)) {
+          const id = await broker.place({ symbol: w.m.sym, side: "BUY", type: "LIMIT", qty: 1, limit: r2(q.ask), openClose: "OPEN" });
+          log("rest_chase", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, mark_price: r2(rest.base), ask: q.ask, over_pct: +over.toFixed(1), contracts: 1, note: "bid was resting; the option ran: 1 at the ask" });
+          w.restId = id; Object.assign(rest, { id, qty: 1, limit: r2(q.ask), chased: true, q });
+          o = await broker.order(id);
+        }
+      }
+    }
     if (o.status !== "FILLED" && (w.state === "done" || core.slotsFull() || (timedOut = Date.now() - rest.t > REST_MAX_MS))) o = await broker.cancel(rest.id); // window over (or the slots filled, or 5.5 min on the clock: Dec 15 a QQQ bid sat 8 min)
     const f = Math.round(+o.filledQuantity || 0);
     if (o.status === "FILLED" || (f > 0 && o.status === "CANCELLED")) {
