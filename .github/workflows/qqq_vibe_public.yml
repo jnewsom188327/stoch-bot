@@ -57,7 +57,7 @@ jobs:
           VIBE_SYM: QQQ
           VIBE_BROKER: public
           VIBE_DIR: vibe_qqq
-          VIBE_LIVE: ${{ vars.QQQ_VIBE_LIVE }}
+          VIBE_LIVE: "no"   # Dec 15 (user: "Shut down qqq till we figure out how to get the fills correctly"): PAPER ONLY, no orders; it still logs every decision. To go live again: put back vars.QQQ_VIBE_LIVE here.
           VIBE_MAX_CONTRACTS: ${{ vars.QQQ_VIBE_MAX_CONTRACTS || '3' }}
           VIBE_MAX_OPEN: ${{ vars.QQQ_VIBE_MAX_OPEN || '2' }}
           VIBE_CHASE_MAX_PCT: "15"    # Dec 15 (user: "Change it now"): 15%, and resting bids buy 1 at the ask when the option is already 3%+ over the mark. Dec 12: green-close / dip-then-green buys pay up to the ask when it is at most 10% over the rule price, else skip
