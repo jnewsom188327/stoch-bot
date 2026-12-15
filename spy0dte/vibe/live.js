@@ -4,7 +4,8 @@
 // Clock: after SPY bar B (minutes after 9:30) closes, every mark with tod <= B is known, and every contract bar up to B is in.
 // A mark's path bar i is the contract's i-th traded bar after the mark, and counts as minute tod + i (the reference's clock),
 // so after bar B the core can be stepped to minute B - 1 (see core.js).
-const { computeMarks, coreT } = require("../marks");
+const { computeMarks, coreT, osi } = require("../marks");
+const CVF = require("../cleanvf");
 const { loadCore } = require("../core");
 const { spyArrays, readingsFor } = require("./readings");
 
@@ -64,6 +65,9 @@ class LiveDay {
     }
     // readings for the new marks (all of this minute's marks are in the day list first, so same-minute marks see each other)
     for (const vm of fresh) { const r = readingsFor(vm, A, this.dayMarks, stalls); vm.readings = r.readings; vm.pending = r.pending; vm.raw = r.raw; }
+    // Dec 15: cvf_ok live (no chart - SPY, the 1-OTM call, the 1-OTM put - has Clean VF running against), as review.js scores it
+    if (this.needCvf == null) this.needCvf = this.core.rb.setups.some((s) => (s.require || []).includes("cvf_ok"));
+    if (this.needCvf) for (const vm of fresh) vm.readings.cvf_ok = this.cvfOk(vm, spyBars, paneOpt, optBars);
     // pane_with on earlier dots/arrows can still turn true from a new pane arrow (within 3 min)
     if (fresh.some((x) => x.k === "P"))
       for (const vm of this.dayMarks) if (vm.k !== "P" && vm.pending && vm.pending.pane_with != null && !vm.readings.pane_with)
@@ -81,6 +85,21 @@ class LiveDay {
     for (let T = Math.max(this.lastT + 1, -1); T <= B - 1; T++) for (const a of this.core.step(T)) { acts.push(a); this.onAction(a, T); }
     this.lastT = Math.max(this.lastT, B - 1);
     return { fresh, acts };
+  }
+
+  cvfOk(vm, spyBars, paneOpt, optBars) {
+    try {
+      const tod = (b) => (((coreT(b) % 86400) + 86400) % 86400) / 60 - 570;
+      const rth = spyBars.filter((b) => tod(b) >= 0);
+      const O = rth.map((b) => +b.open), H = rth.map((b) => +b.high), Lo = rth.map((b) => +b.low), C = rth.map((b) => +b.close);
+      const px = C[vm.tod]; if (px == null) return 0;
+      const Lg = vm.s === "C", n = C.length;
+      const of = (sym) => { const b = optBars(sym) || paneOpt[sym]; if (!b) return null; const rows = b.filter((x) => +x.volume > 0).map((x) => [tod(x), +x.open, +x.high, +x.low, +x.close]); const d = rows.length ? CVF.dense(rows, n) : null; return d ? CVF.cvf(d.O, d.H, d.L, d.C) : null; };
+      const s = CVF.view(CVF.cvf(O, H, Lo, C), vm.tod, Lg); if (!s) return 0;
+      const my = CVF.view(of(osi(this.day, Lg ? "C" : "P", Lg ? Math.floor(px) + 1 : Math.ceil(px) - 1, null, this.root)), vm.tod, true);
+      const ot = CVF.view(of(osi(this.day, Lg ? "P" : "C", Lg ? Math.ceil(px) - 1 : Math.floor(px) + 1, null, this.root)), vm.tod, false);
+      return s.against || (my && my.against) || (ot && ot.against) ? 0 : 1;
+    } catch { return 0; }
   }
 
   live(vm) { return this.core.watches.some((w) => w.m === vm && w.state === "watching") || (this.core.open || (this.core.pos ? [this.core.pos] : [])).some((p) => p.m === vm); }

@@ -654,6 +654,94 @@
       },
       "evidence": "SPY Nov 3-Dec 7 on its own: 26/28 (93%), 13 days, last 10 10/10; in the account 12/14. QQQ: 20/21 (95%), last 10 10/10.",
       "added": "2026-12-08 (user approved; held on SPY and QQQ)"
+    },
+    {
+      "id": "put_pane_strong_cvf",
+      "name": "Put-chart pane puts · strong trend + Clean VF not against · first green close",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend",
+        "cvf_ok"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "evidence": "Log-only from Dec 2: 14/16 new trades (Dec 14 3/3); 24/26 before.",
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
+    },
+    {
+      "id": "put_pane_strong_dot_rh",
+      "name": "Put-chart pane puts · strong trend + a dot before · at the mark",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "strong_trend",
+        "dot_before"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "at_mark",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 0
+      },
+      "evidence": "Review scan Dec 14: 18/19 (95%), 10 days, last 10 9/10 (picked on the same days). SPY Public's put_pane_strong_dot: 13/13 in Dec on the bars, 2/2 live.",
+      "exit": {
+        "stop_pct": 25,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
     }
   ],
   "priority": [
@@ -670,7 +758,9 @@
     "dot_put_strong",
     "put_pane_trend2",
     "spy_pane_put_strong",
-    "dot_put_shrink_day"
+    "dot_put_shrink_day",
+    "put_pane_strong_cvf",
+    "put_pane_strong_dot_rh"
   ],
   "priority_note": "If two setups fire in the same minute, take the first in this list. The with-trend setups (added Dec 2) come after the reversal setups.",
   "not_traded": {
@@ -700,5 +790,6 @@
     "nov19_30": "$1,000 -> $2,994 · 33 trades · 32 won (97%) · worst drop 11%"
   },
   "exit_note_dec14": "Dec 14 (user: '2 contracts ratchet'): every setup exits on the ratchet like the SPY Public bot: -25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%, 120 min max, 3:25 close. Nov 3-Dec 11 from $1,120 at 3 contracts: +6.6%/trade vs +5.2%, $6,029 vs $5,315, worst drop 5%.",
-  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before."
+  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before.",
+  "setups_note_dec15": "Dec 15: two put-pane setups added live at 1 contract each (size.max_contracts) until they prove out; turn off in settings.js DISABLED."
 }

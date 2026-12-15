@@ -132,6 +132,7 @@ class VibeCore {
       const size = w.s.size.base === "full" ? 1 : 0.5;
       let q = Math.floor((this.st.balance * this.rb.account.size_pct_of_account * size) / (px * 100));
       if (q > this.maxContracts) q = this.maxContracts;
+      if (w.s.size && w.s.size.max_contracts && q > w.s.size.max_contracts) q = w.s.size.max_contracts; // Dec 15: new setups trade 1 contract until proven
       const free = this.st.balance - this.open.reduce((a, o) => a + o.q * 100 * o.px, 0); // cash not already in an open trade
       if (q * px * 100 > free) q = Math.floor(free / (px * 100));
       if (q < 1) { out.push({ type: "skip", w, why: `too small (balance $${Math.round(this.st.balance)}, contract $${(px * 100).toFixed(0)})` }); continue; }

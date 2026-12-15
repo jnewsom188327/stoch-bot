@@ -400,7 +400,8 @@ async function main() {
       log("entry_chase", { setup: w.s.id, mark: m.t, sym: m.sym, rule: limit, ask: q.ask, over_pct: +over.toFixed(1), contracts: 1 });
       chase = r2(q.ask);
     }
-    const { qty, bp } = await sizeFor(a.q, chase || limit);
+    const capS = (w.s.size && w.s.size.max_contracts) || Infinity; // Dec 15: new setups trade 1 contract until proven
+    const sz = await sizeFor(a.q, chase || limit), qty = Math.min(sz.qty, capS), bp = sz.bp;
     if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${chase || limit} (buying power $${Math.round(bp)})`, p);
     const legs = chase ? [{ qty: 1, limit: chase, why: "chase" }, ...(qty > 1 ? [{ qty: qty - 1, limit: ruleLim, why: "rule" }] : [])] : [{ qty, limit: ruleLim, why: "rule" }];
     const tPlace = Date.now();
@@ -440,7 +441,7 @@ async function main() {
       if (base !== w.m.e) log("rest_late_mark", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, live_price: w.m.e, mark_close: ruleE, limit, note: "late mark: bid at the rule's price, not the run-up" });
       const size = w.s.size.base === "full" ? 1 : 0.5;
       const q0 = SHARE ? MAX_C : Math.floor((st.balance * rb.account.size_pct_of_account * size) / (limit * 100));
-      const { qty } = await sizeFor(q0, limit);
+      const qty = Math.min((await sizeFor(q0, limit)).qty, (w.s.size && w.s.size.max_contracts) || Infinity);
       if (qty < 1) continue;
       const id = await broker.place({ symbol: w.m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
       w.restId = id; rest = { w, id, qty, limit, q: await quote(w.m.sym).catch(() => null) };

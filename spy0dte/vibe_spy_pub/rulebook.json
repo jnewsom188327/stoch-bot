@@ -88,7 +88,9 @@
     "rs_arrow_put",
     "rs_pane_call",
     "rs_pane_put",
-    "put_pane_strong_dot"
+    "put_pane_strong_dot",
+    "dot_put_trend_fg_pub",
+    "spy_pane_call_otw"
   ],
   "priority_note": "Same signal on every mark kind: the first mark in time wins.",
   "nightly_review": "After the close, re-score every mark of the day with these rules, list what each setup did, flag any setup under 80% on its last 10 trades (drop to half size, or log only under 70%), and propose new combos only once they reach 85%+ on 15+ trades across 5+ days. The user approves any rule change.",
@@ -387,7 +389,94 @@
       },
       "evidence": "Nov 3-Dec 11, SPY Public rules (5% bid, ratchet, one at a time): 14 trades, 14 won, +14.6%/trade; account +$204 net at 1 contract ($2,249 -> $2,441), pushes out 4 (3 won); both halves better. Found on SPY (16/16) and QQQ (15/16) at +10/-25.",
       "added": "2026-12-12 (user: 'add it')"
+    },
+    {
+      "id": "dot_put_trend_fg_pub",
+      "name": "White dot puts · trend line your way + fear/greed 80+ · dip then green",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "trend_your_way",
+        "fg80"
+      ],
+      "window": [
+        "09:45",
+        "15:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "evidence": "Review scan Dec 14: 33/33, 17 days, last 10 10/10 (picked on the same days).",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120,
+        "cut_if_not_green_by_min": null
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
+    },
+    {
+      "id": "spy_pane_call_otw",
+      "name": "SPY pane calls · option chart trending your way · dip then green",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "SPY",
+        "side": "call"
+      },
+      "require": [
+        "option_trend_your_way"
+      ],
+      "window": [
+        "09:45",
+        "15:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "evidence": "Review scan Dec 14: 24/24, 12 days, last 10 10/10 (picked on the same days).",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120,
+        "cut_if_not_green_by_min": null
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
     }
   ],
-  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before."
+  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before.",
+  "setups_note_dec15": "Dec 15: two scan setups added live at 1 contract each until they prove out."
 }
