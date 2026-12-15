@@ -101,7 +101,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -144,7 +144,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -185,7 +185,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -227,7 +227,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -270,7 +270,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -313,7 +313,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -354,7 +354,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -396,7 +396,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -437,7 +437,7 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 30,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -486,5 +486,6 @@
   "backtest": {
     "note": "QQQ Nov 3-Dec 1, these 6, 2 open at once, +10/-25: 50% size ,000 -> about 4k-32k, 94 trades, 88 won, worst drop 12-13%, 0 red days of 19; 100% size: worst drop 26%. Paper compounding: fills and size limit live results."
   },
-  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) sells at +10% and the rest rides the ratchet (-25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%; 60 min max; 3:25 close). It replaces the Dec 10 first-red-bar runner. 1 contract: plain +10% sell, unchanged (runner_only)."
+  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) sells at +10% and the rest rides the ratchet (-25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%; 60 min max; 3:25 close). It replaces the Dec 10 first-red-bar runner. 1 contract: plain +10% sell, unchanged (runner_only).",
+  "stop_note_dec15": "Dec 15 (user: yes to -30% on QQQ): every setup's stop -25% -> -30%. Saved bars Nov 3-Dec 14, split exit, per signal: Dec +8.3% vs +7.1%, last 5 days +9.3% vs +6.9%, all days +7.70% vs +7.57%; won 95% vs 93%."
 }
