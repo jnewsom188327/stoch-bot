@@ -388,5 +388,6 @@
       "evidence": "Nov 3-Dec 11, SPY Public rules (5% bid, ratchet, one at a time): 14 trades, 14 won, +14.6%/trade; account +$204 net at 1 contract ($2,249 -> $2,441), pushes out 4 (3 won); both halves better. Found on SPY (16/16) and QQQ (15/16) at +10/-25.",
       "added": "2026-12-12 (user: 'add it')"
     }
-  ]
+  ],
+  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before."
 }

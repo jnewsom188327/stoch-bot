@@ -106,7 +106,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "QQQ Nov 3-Dec 1 on its own: 22/22 (15 days; 10/10 Nov 3-16, 12/12 Nov 17-Dec 1). Found on these same QQQ days, so partly fit to them.",
       "added": "2026-12-03 (QQQ bot)"
@@ -143,7 +149,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "Nov 3-Dec 1 on their own: SPY 26/28 (93%), QQQ 32/34 (94%). Account with the current setups: 13/14 SPY, 20/21 QQQ.",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -178,7 +190,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "On their own: SPY 13/14 (93%), QQQ 16/16 (100%).",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -214,7 +232,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "On their own: SPY 16/17 (94%), QQQ 17/18 (94%). Account: 10/10 SPY, 7/7 QQQ.",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -251,7 +275,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "On their own: SPY 19/21 (90%), QQQ 28/32 (88%). Account: 10/12 SPY, 9/11 QQQ.",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -288,7 +318,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "On their own: SPY 13/15 (87%), QQQ 17/19 (89%).",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -323,7 +359,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "QQQ Nov 3-Dec 4 on its own: 20/21 (95%), all 21 days, avg +8.3%, last 10 9/10; adds 16 trades (15 won) the other setups don't take.",
       "added": "2026-12-07 (user approved, live)"
@@ -359,7 +401,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "QQQ Nov 3-Dec 7 on its own: 20/21 (95%), 10 days, last 10 10/10; in the account 13/14. SPY: 26/28 (93%), last 10 10/10.",
       "added": "2026-12-08 (user approved; held on SPY and QQQ)"
@@ -394,7 +442,13 @@
           "at_pct": 10,
           "share": 1
         },
-        "cut_if_not_green_by_min": null
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
       },
       "evidence": "Nov 3-Dec 11 on its own: 24/26 (92%), 26 days. In the QQQ bot's account (current setups, 2 open, day rules): adds 22 trades, 20 won, +$474 at 1 contract ($1,949 -> $2,358), pushes out 2; Nov 3-21 91%, Nov 23-Dec 11 92%; red days 4 -> 3.",
       "added": "2026-12-12 (user: 'add it')"
@@ -431,5 +485,6 @@
   "exit_note": "All out at +10% on every setup beat runners as a whole account: $1,000 -> $20,890, 94% won, worst drop 13% (runners: $12,363-$13,467, worst drop 13-28%). Runners make more per trade but tie the account up and miss the next setup.",
   "backtest": {
     "note": "QQQ Nov 3-Dec 1, these 6, 2 open at once, +10/-25: 50% size ,000 -> about 4k-32k, 94 trades, 88 won, worst drop 12-13%, 0 red days of 19; 100% size: worst drop 26%. Paper compounding: fills and size limit live results."
-  }
+  },
+  "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) sells at +10% and the rest rides the ratchet (-25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%; 60 min max; 3:25 close). It replaces the Dec 10 first-red-bar runner. 1 contract: plain +10% sell, unchanged (runner_only)."
 }
