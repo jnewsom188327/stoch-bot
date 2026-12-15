@@ -1,6 +1,6 @@
 {
- "balance": 729.75,
- "ask_balance": 694.11,
+ "balance": 751.14,
+ "ask_balance": 715.5,
  "trades": [
   {
    "day": "2026-12-09",
@@ -101,6 +101,31 @@
    "pnl": -271,
    "balance": 729.75,
    "ask_balance": 694.11
+  },
+  {
+   "day": "2026-12-15",
+   "t": "11:12",
+   "k": "D",
+   "src": "",
+   "s": "P",
+   "sym": "SPY261215P00697000",
+   "mark": 2.63,
+   "limit": 2.49,
+   "fill": 2.49,
+   "by": "ask",
+   "fill_after_min": 0.4,
+   "added": 1,
+   "add_sold": 1,
+   "exit_bid": 2.43,
+   "result_pct": 4.3,
+   "best_pct": 27.7,
+   "worst_pct": -24.9,
+   "minutes": 14,
+   "why": "breakeven",
+   "contracts": 2,
+   "pnl": 21.39,
+   "balance": 751.14,
+   "ask_balance": 715.5
   }
  ]
 }
