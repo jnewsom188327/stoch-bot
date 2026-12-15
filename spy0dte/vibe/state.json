@@ -1,5 +1,5 @@
 {
- "balance": 979.8600000000001,
+ "balance": 980.57,
  "trades": [
   {
    "id": "2026-12-01|10:11|P|SPY|C",
@@ -759,6 +759,6 @@
   "dot_put_shrink_day"
  ],
  "locked": false,
- "busy": 107,
+ "busy": -1,
  "halt": null
 }
