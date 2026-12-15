@@ -1,6 +1,6 @@
 {
- "balance": 751.14,
- "ask_balance": 715.5,
+ "balance": 838.2,
+ "ask_balance": 802.56,
  "trades": [
   {
    "day": "2026-12-09",
@@ -126,6 +126,56 @@
    "pnl": 21.39,
    "balance": 751.14,
    "ask_balance": 715.5
+  },
+  {
+   "day": "2026-12-15",
+   "t": "1:30",
+   "k": "P",
+   "src": "SPY",
+   "s": "C",
+   "sym": "SPY261215C00691000",
+   "mark": 2.34,
+   "limit": 2.22,
+   "fill": 2.22,
+   "by": "ask",
+   "fill_after_min": 0.7,
+   "added": 1,
+   "add_sold": 1,
+   "exit_bid": 2.2,
+   "result_pct": 5,
+   "best_pct": 14,
+   "worst_pct": -13.5,
+   "minutes": 6,
+   "why": "breakeven",
+   "contracts": 3,
+   "pnl": 33.63,
+   "balance": 784.77,
+   "ask_balance": 749.13
+  },
+  {
+   "day": "2026-12-15",
+   "t": "2:13",
+   "k": "P",
+   "src": "SPY",
+   "s": "P",
+   "sym": "SPY261215P00695000",
+   "mark": 2.55,
+   "limit": 2.42,
+   "fill": 2.42,
+   "by": "ask",
+   "fill_after_min": 3.6,
+   "added": 1,
+   "add_sold": 1,
+   "exit_bid": 2.51,
+   "result_pct": 7.4,
+   "best_pct": 3.7,
+   "worst_pct": -42.6,
+   "minutes": 37,
+   "why": "runner 15 min",
+   "contracts": 3,
+   "pnl": 53.43,
+   "balance": 838.2,
+   "ask_balance": 802.56
   }
  ]
 }
