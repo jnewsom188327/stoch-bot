@@ -452,6 +452,50 @@
       },
       "evidence": "Nov 3-Dec 11 on its own: 24/26 (92%), 26 days. In the QQQ bot's account (current setups, 2 open, day rules): adds 22 trades, 20 won, +$474 at 1 contract ($1,949 -> $2,358), pushes out 2; Nov 3-21 91%, Nov 23-Dec 11 92%; red days 4 -> 3.",
       "added": "2026-12-12 (user: 'add it')"
+    },
+    {
+      "id": "q_put_pane_pm_shade_busy",
+      "name": "Put-chart pane puts, 1-3 PM · chart shaded your way + busy tape · first green close",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "shade_your_way",
+        "busy"
+      ],
+      "window": [
+        "13:00",
+        "15:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "evidence": "Review afternoon scan Dec 14: 20/20, 13 days, 80%+ in both halves (picked on the same days).",
+      "exit": {
+        "stop_pct": 30,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "runner_only": true
+        }
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
     }
   ],
   "priority": [
@@ -463,7 +507,8 @@
     "call_pane_trend",
     "spy_pane_put_strong",
     "put_pane_trend2",
-    "q_arrow_put_first"
+    "q_arrow_put_first",
+    "q_put_pane_pm_shade_busy"
   ],
   "priority_note": "Strongest first (Dec 7, user: the strongest setup wins a shared mark): ordered by QQQ win rate Nov 3-Dec 4.",
   "log_every_mark": {
@@ -487,5 +532,6 @@
     "note": "QQQ Nov 3-Dec 1, these 6, 2 open at once, +10/-25: 50% size ,000 -> about 4k-32k, 94 trades, 88 won, worst drop 12-13%, 0 red days of 19; 100% size: worst drop 26%. Paper compounding: fills and size limit live results."
   },
   "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) sells at +10% and the rest rides the ratchet (-25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%; 60 min max; 3:25 close). It replaces the Dec 10 first-red-bar runner. 1 contract: plain +10% sell, unchanged (runner_only).",
-  "stop_note_dec15": "Dec 15 (user: yes to -30% on QQQ): every setup's stop -25% -> -30%. Saved bars Nov 3-Dec 14, split exit, per signal: Dec +8.3% vs +7.1%, last 5 days +9.3% vs +6.9%, all days +7.70% vs +7.57%; won 95% vs 93%."
+  "stop_note_dec15": "Dec 15 (user: yes to -30% on QQQ): every setup's stop -25% -> -30%. Saved bars Nov 3-Dec 14, split exit, per signal: Dec +8.3% vs +7.1%, last 5 days +9.3% vs +6.9%, all days +7.70% vs +7.57%; won 95% vs 93%.",
+  "setups_note_dec15": "Dec 15: an afternoon put-pane setup added live at 1 contract until it proves out."
 }
