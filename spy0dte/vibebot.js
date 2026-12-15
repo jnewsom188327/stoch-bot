@@ -199,6 +199,36 @@ async function main() {
     },
   });
 
+  // RH BARS CHECK (Dec 15, log-only, never orders): Public's just-closed option bar is a flat 0-volume placeholder ~9 times in 10
+  // (Dec 14), so option-chart marks (call/put pane arrows) and green-close entries reach the bot late. Each minute, after the
+  // orders, read Robinhood's 1-min bars for the same two pane contracts and log whether the just-closed minute is there with a
+  // real range, and how many seconds after the close. Only the Robinhood bot (it already holds the Robinhood session).
+  const rhIds = {};
+  async function rhBarsCheck(B, ps, minute) {
+    if (!LIVE || BROKER !== "robinhood" || !broker || !broker.mcp) return;
+    try {
+      const t0 = Date.now();
+      const work = (async () => {
+        for (const s of ps) if (!rhIds[s]) rhIds[s] = await broker.optionId(s);
+        const start = new Date(Date.now() - 6 * 60000).toISOString();
+        const r = await broker.mcp.call("get_option_historicals", { instrument_ids: ps.map((s) => rhIds[s]), start_time: start, interval: "minute" });
+        const out = {};
+        for (const s of ps) {
+          const res = ((r && r.results) || []).find((x) => x.instrument_id === rhIds[s]);
+          const bars = (res && res.bars) || [];
+          const want = bars.find((b) => { const d = new Date(b.begins_at); return et(d).min - 570 === B; });
+          const pub = (optCache[s] || []).slice(-1)[0];
+          out[s.slice(-9)] = { rh: want ? [+want.open_price, +want.high_price, +want.low_price, +want.close_price, want.interpolated ? "interp" : "real"] : null,
+            rh_last: bars.length ? bars[bars.length - 1].begins_at.slice(11, 16) : null,
+            pub: pub ? [pub.timestamp.slice(11, 16), +pub.high, +pub.low, +pub.close, +pub.volume] : null };
+        }
+        return out;
+      })();
+      const out = await Promise.race([work, sleep(4000).then(() => "timeout")]);
+      log("rh_bars", { minute, sec_after_close: mt ? secSince(mt.closeMs) : undefined, took_ms: Date.now() - t0, bars: out });
+    } catch (e) { log("rh_bars_err", { err: String((e && e.message) || e).slice(0, 160) }); }
+  }
+
   // ---------- live orders ----------
   let rest = null; // a resting 5%-under bid: { w, id, qty, limit }
   // TIMING (Dec 3, log-only): seconds after each minute's close that the bars came in, the bot decided and the order went in
@@ -601,6 +631,7 @@ async function main() {
               for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
             }
             await guard();
+            if (B <= MARKS_UNTIL) await rhBarsCheck(B, ps, last.timestamp.slice(11, 16));
             for (const vm of fresh) if (vm.tod >= ld.tradeFrom) await degenSafe(() => degen.onMark(vm));
             if (B <= FLOW_UNTIL) flowSafe(() => flow.onBar(B, ps));
           }
