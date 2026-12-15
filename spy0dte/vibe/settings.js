@@ -11,6 +11,8 @@ const DISABLED = {
   // Dec 9 (user approved): cold on SPY: 4 of the last 10 on the bars, 4 of 9 last 5 days (p=0.01); live 4 of 6, -$39 (Dec 7 -$22, Dec 9 -$52).
   // SPY only: on QQQ it is still 8 of 11 last 5 days and 4 of 5 live, so it keeps trading there.
   call_pane_trend: "log-only from Dec 10 on SPY (cold: 4 of last 10, live 4 of 6 for -$39)",
+  // Dec 15 (user approved): on the saved bars 17 of 18 in Nov, 4 of 7 in Dec (avg -6.3%), 1 of 3 in the last 5 days; live Dec 14 -$94.
+  dot_call_curl: "log-only from Dec 15 on SPY (cold: 4 of 7 in Dec on the bars, 1 of 3 last 5 days; Dec 14 -$94)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {

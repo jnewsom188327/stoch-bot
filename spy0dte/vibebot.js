@@ -354,6 +354,11 @@ async function main() {
       const row = rows.get(m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
       return core.entryFailed(why, p);
     }
+    // CHASE ONE CONTRACT (Dec 15, user: "I'd rather chase with one contract. Instead of two"): when the ask is over the rule's
+    // price but within the cap, ONE contract buys at the ask and the rest bid the rule's price. Live Dec 1-14: orders that filled at
+    // the rule's price won 5 of 9 on SPY (avg -6.9%) while the ones the price ran away from won 7 of 7. Over the cap: skip (as QQQ did).
+    const ruleLim = limit;
+    let chase = null;
     if (CHASE_MAX_PCT && (type === "first_green_close" || type === "dip_then_green") && q && q.ask > limit) {
       const over = (q.ask / limit - 1) * 100;
       if (over > CHASE_MAX_PCT) {
@@ -362,19 +367,34 @@ async function main() {
         const row = rows.get(m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
         return core.entryFailed(why, p);
       }
-      log("entry_chase", { setup: w.s.id, mark: m.t, sym: m.sym, rule: limit, ask: q.ask, over_pct: +over.toFixed(1) });
-      limit = r2(q.ask);
+      log("entry_chase", { setup: w.s.id, mark: m.t, sym: m.sym, rule: limit, ask: q.ask, over_pct: +over.toFixed(1), contracts: 1 });
+      chase = r2(q.ask);
     }
-    const { qty, bp } = await sizeFor(a.q, limit);
-    if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${limit} (buying power $${Math.round(bp)})`, p);
+    const { qty, bp } = await sizeFor(a.q, chase || limit);
+    if (qty < 1) return core.entryFailed(`can't afford 1 contract at $${chase || limit} (buying power $${Math.round(bp)})`, p);
+    const legs = chase ? [{ qty: 1, limit: chase, why: "chase" }, ...(qty > 1 ? [{ qty: qty - 1, limit: ruleLim, why: "rule" }] : [])] : [{ qty, limit: ruleLim, why: "rule" }];
     const tPlace = Date.now();
-    const id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
-    log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty, limit, sec_after_close: mt ? secSince(mt.closeMs) : undefined, place_ms: Date.now() - tPlace, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / limit) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
-    const o = await waitFill(id, 40000, () => checkPos(et().min - 570, p)), f = Math.round(+o.filledQuantity || 0); // 40 s: the rule price is the next minute's; don't stall the bot
-    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${limit}`; return core.entryFailed("not filled in 40 s", p); }
-    core.confirmEntry(+o.averagePrice, f, p, et().min - 570 - m.tod); // bar stop judged only on bars after the real fill (late marks)
-    Object.assign(metaOf(p), { limit, spreadIn: q && q.spread });
-    log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: +o.averagePrice, fill_s: secSince(tPlace) });
+    for (const L of legs) {
+      L.id = await broker.place({ symbol: m.sym, side: "BUY", type: "LIMIT", qty: L.qty, limit: L.limit, openClose: "OPEN" });
+      log("order_buy", { setup: w.s.id, mark: m.t, sym: m.sym, qty: L.qty, limit: L.limit, leg: legs.length > 1 ? L.why : undefined, sec_after_close: mt ? secSince(mt.closeMs) : undefined, place_ms: Date.now() - tPlace, ask_vs_rule_pct: q && q.ask > 0 ? +(((q.ask / ruleLim) - 1) * 100).toFixed(1) : undefined, entry: type, quote: q });
+    }
+    // 40 s for every leg (the rule price is the next minute's; don't stall the bot), then pull what didn't fill
+    const t0 = Date.now();
+    for (;;) {
+      for (const L of legs) if (!L.o || !["FILLED", "CANCELLED", "REJECTED"].includes(L.o.status)) L.o = await broker.order(L.id);
+      if (legs.every((L) => ["FILLED", "CANCELLED", "REJECTED"].includes(L.o.status)) || Date.now() - t0 >= 40000) break;
+      await checkPos(et().min - 570, p);
+      await sleep(2500);
+    }
+    for (const L of legs) if (!["FILLED", "CANCELLED", "REJECTED"].includes(L.o.status)) L.o = await broker.cancel(L.id);
+    let f = 0, cost = 0;
+    for (const L of legs) { const n = Math.round(+L.o.filledQuantity || 0); L.f = n; f += n; cost += n * +L.o.averagePrice; }
+    if (legs.length > 1) log("entry_legs", { setup: w.s.id, sym: m.sym, legs: legs.map((L) => ({ leg: L.why, qty: L.qty, limit: L.limit, filled: L.f, price: L.f ? +L.o.averagePrice : null })) });
+    if (f < 1) { log("entry_cancel", { setup: w.s.id, mark: m.t, why: "not filled in 40 s" }); const row = rows.get(m.id); if (row) row.skip += ` · ${w.s.id}: not filled at $${chase || limit}`; return core.entryFailed("not filled in 40 s", p); }
+    const avgPx = r2(cost / f);
+    core.confirmEntry(avgPx, f, p, et().min - 570 - m.tod); // bar stop judged only on bars after the real fill (late marks)
+    Object.assign(metaOf(p), { limit: ruleLim, spreadIn: q && q.spread });
+    log("entry_fill", { setup: w.s.id, sym: m.sym, qty: f, price: avgPx, fill_s: secSince(tPlace) });
     await placeTP(p);
   }
 
