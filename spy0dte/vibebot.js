@@ -471,8 +471,8 @@ async function main() {
   async function checkRest() {
     if (!rest) return;
     const w = rest.w;
-    let o = await broker.order(rest.id);
-    if (o.status !== "FILLED" && (w.state === "done" || core.slotsFull() || Date.now() - rest.t > REST_MAX_MS)) o = await broker.cancel(rest.id); // window over (or the slots filled, or 5.5 min on the clock: Dec 15 a QQQ bid sat 8 min)
+    let o = await broker.order(rest.id), timedOut = false;
+    if (o.status !== "FILLED" && (w.state === "done" || core.slotsFull() || (timedOut = Date.now() - rest.t > REST_MAX_MS))) o = await broker.cancel(rest.id); // window over (or the slots filled, or 5.5 min on the clock: Dec 15 a QQQ bid sat 8 min)
     const f = Math.round(+o.filledQuantity || 0);
     if (o.status === "FILLED" || (f > 0 && o.status === "CANCELLED")) {
       const r = rest; rest = null;
@@ -486,8 +486,8 @@ async function main() {
     } else if (["CANCELLED", "REJECTED"].includes(o.status)) {
       // Robinhood refused or cancelled the bid itself (Dec 1: it did both, with no reason): skip THIS entry, keep watching the day
       rest = null;
-      if (w.state !== "done") { w.state = "done"; const row = rows.get(w.m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: Robinhood ${o.status.toLowerCase()} the bid`; }
-      log("entry_refused", { setup: w.s.id, mark: w.m.t, status: o.status, reason: o.rejectReason || o.raw_state || "", note: "skipped this entry; still trading today" });
+      if (w.state !== "done") { w.state = "done"; const row = rows.get(w.m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ` + (timedOut ? "not filled in 5.5 min" : `${BROKER === "public" ? "Public" : "Robinhood"} ${o.status.toLowerCase()} the bid`); }
+      log(timedOut ? "rest_timeout" : "entry_refused", { setup: w.s.id, mark: w.m.t, status: o.status, reason: timedOut ? "not filled in 5.5 min" : o.rejectReason || o.raw_state || "", note: "skipped this entry; still trading today" });
     }
   }
 

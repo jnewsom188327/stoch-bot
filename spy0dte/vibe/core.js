@@ -156,10 +156,12 @@ class VibeCore {
     // went in again after the first trade closed (SPY Public 11:47 -> re-bid at 11:54). Close the twins when one fills.
     w.twins = this.watches.filter((o) => o !== w && o.state === "watching" && o.s.id === w.s.id && o.m.sym === w.m.sym && o.m.tod === w.m.tod);
     for (const o of w.twins) o.state = "done";
+    this.markTraded(w.m);
     const p = { w, m: w.m, s: w.s, i, start: w.m.tod + i, q: qty, px: fillPx, fillPx, pending: false };
     this.open.push(p); this.sync();
     return p;
   }
+  markTraded(m) { (this.traded || (this.traded = new Set())).add(m.sym + "|" + m.tod); }
   sync() { this.pos = this.open[0] || null; }
   slotsFull() { return this.open.length >= this.maxOpen; }
 
@@ -169,6 +171,11 @@ class VibeCore {
     // a trade counts as open from its entry minute through its exit minute (an exit at minute X frees the slot from X+1)
     if (this.open.length + this.closedBusy.filter((b) => t0 < b).length >= this.maxOpen) return this.maxOpen === 1 ? "trade open (one at a time)" : `${this.maxOpen} trades open`;
     if (this.open.some((o) => o.m.sym === w.m.sym)) return "same contract already open";
+    // ONE TRADE PER SIGNAL (Dec 15, user: "Fix it"): live, once a signal's contract was bought, no other setup buys it again off that
+    // same signal. Dec 15 11:16 SPY: dot_put_runfg won on the 11:12 dot's 695P at $1.64, then dot_put_shrink_day bought it again off
+    // the same dot at $1.92 (+17% higher) and stopped for -$100. Dec 1-15 repeats: 4, three small wins (+$48) and that -$100.
+    // Live only: the sim / parity test keep the reference backtest's behavior.
+    if (this.mode === "live" && this.traded && this.traded.has(w.m.sym + "|" + w.m.tod)) return "this signal's contract was already traded";
     return this.dayStopReason(w.s.id);
   }
 
@@ -178,7 +185,7 @@ class VibeCore {
   // late) fills well after the rule's entry bar; the bar stop must only look at bars after the real fill, not the bars before it
   // (on Dec 3 it sold 6 s after the fill on an 11:33 bar low, at +7.1% instead of the +10% sell). The 60-bar limit counts from the fill too.
   confirmEntry(fillPx, qty, p = this.open.find((o) => o.pending) || this.pos, fillI = null) {
-    if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false;
+    if (!p) return; p.fillPx = fillPx; p.px = fillPx; p.q = qty; p.pending = false; this.markTraded(p.m);
     if (fillI != null && fillI > p.i) { p.iFill = fillI; p.j = Math.max(p.j ?? p.i, fillI); }
   }
   entryFailed(why, p = this.open.find((o) => o.pending) || this.pos) { if (!p) return; this.open = this.open.filter((o) => o !== p); this.sync(); this.log("entry_failed", { setup: p.s.id, mark: p.m.t, why }); }

@@ -13,6 +13,8 @@ const DISABLED = {
   call_pane_trend: "log-only from Dec 10 on SPY (cold: 4 of last 10, live 4 of 6 for -$39)",
   // Dec 15 (user approved): on the saved bars 17 of 18 in Nov, 4 of 7 in Dec (avg -6.3%), 1 of 3 in the last 5 days; live Dec 14 -$94.
   dot_call_curl: "log-only from Dec 15 on SPY (cold: 4 of 7 in Dec on the bars, 1 of 3 last 5 days; Dec 14 -$94)",
+  // Dec 15 (user: "Fix it"): first live trades both lost at the same 11:16 reversal (SPY -$100, QQQ -$69): bought puts after the drop.
+  dot_put_shrink_day: "log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {
@@ -23,6 +25,7 @@ const DISABLED_QQQ = {
   // Dec 15 (user approved): live 5 of 7 but -$27 net: the Dec 9 (-$68) and Dec 14 (-$76, 2 contracts) stops erased five +10% wins.
   // Same setup went log-only on SPY on Dec 10 for the same reason.
   call_pane_trend: "log-only from Dec 15 on QQQ (live 5 of 7 for -$27: two stops erased five wins)",
+  dot_put_shrink_day: "log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)",
 };
 module.exports = { DISABLED, DISABLED_QQQ };
 
