@@ -12,6 +12,12 @@ on:
     - cron: "41 21 * * 1-5"  # 4:41 PM EST / 5:41 PM EDT
     - cron: "23 22 * * 1-5"  # 5:23 PM EST / 6:23 PM EDT
     - cron: "52 23 * * 1-5"  # 6:52 PM EST / 7:52 PM EDT
+  # Dec 15: GitHub's schedules above fire 12-15 hours late in this repo (Dec 11's 4:07 PM runs came at 5-7 AM the next day, when
+  # "today" is already the next day, so nothing is saved). Dec 14's bars were lost that way (backfilled from Robinhood). This
+  # trigger fires when the SPY Robinhood trader's run ends (~3:01 PM): the gate job waits for 4:02 PM, then the review runs.
+  workflow_run:
+    workflows: ["SPY 0DTE vibe trader (Robinhood)"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       day:
@@ -27,7 +33,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    # workflow_run: only a trading run that ended after 2:30 PM ET counts (a morning "already ran today" run does not); wait for 4:02 PM
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - id: g
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          now=$(( 10#$(TZ=America/New_York date +%H) * 60 + 10#$(TZ=America/New_York date +%M) ))
+          dow=$(TZ=America/New_York date +%u)
+          if [ "$dow" -gt 5 ] || [ "$now" -lt 870 ] || [ "$now" -gt 1380 ]; then echo "Not after a trading session ($now min ET); skipping."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$now" -lt 962 ]; then echo "Waiting $(( 962 - now )) min for 4:02 PM ET"; sleep $(( (962 - now) * 60 )); fi
+          echo "go=yes" >> "$GITHUB_OUTPUT"
   review:
+    needs: gate
+    if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,7 +64,7 @@ jobs:
         id: done
         run: |
           D=$(TZ=America/New_York date +%F)
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             [ -f "spy0dte/vibe/reviews/$D.md" ] && echo "spy=yes" >> "$GITHUB_OUTPUT" && echo "SPY review for $D already saved."
             [ -f "spy0dte/vibe_qqq/reviews/$D.md" ] && echo "qqq=yes" >> "$GITHUB_OUTPUT" && echo "QQQ review for $D already saved."
             [ -f "spy0dte/vibe_spy_pub/reviews/$D.md" ] && echo "spub=yes" >> "$GITHUB_OUTPUT" && echo "SPY Public review for $D already saved."
