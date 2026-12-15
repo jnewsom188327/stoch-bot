@@ -224,7 +224,7 @@ class VibeCore {
     // SPLIT + RATCHET (Dec 15): with 2+ contracts half (rounded up) sold at +10% when the ratchet armed (the bar high reached it);
     // the rest rode the ratchet to v. Booked as the blend of the two.
     const x = p.s.exit;
-    if (this.mode === "sim" && x.ratchet && p.q >= 2 && p.rArmed) { const h = Math.ceil(p.q / 2), tp = x.trim.at_pct / 100; v = (h * tp + (p.q - h) * v) / p.q; why = `+${x.trim.at_pct}% half, runner ${why}`; }
+    if (this.mode === "sim" && x.ratchet && !x.ratchet.no_split && p.q >= 2 && p.rArmed) { const h = Math.ceil(p.q / 2), tp = x.trim.at_pct / 100; v = (h * tp + (p.q - h) * v) / p.q; why = `+${x.trim.at_pct}% half, runner ${why}`; }
     p.exitJ = j; p.v = v; p.why = why; p.exiting = this.mode === "live";
     out.push({ type: "exit", why, j, v, px: +(p.fillPx * (1 + v)).toFixed(2), p });
     if (this.mode === "sim") this.booked(v);

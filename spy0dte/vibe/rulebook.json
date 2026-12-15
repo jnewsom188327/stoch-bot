@@ -96,13 +96,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "17 trades over 10 days, Nov 3-30: won 88%, avg +12.5% Exit: all out at +10% (quick exits free the account for the next setup).",
       "entry_note": "Dec 10 (user approved): wait for the first green 1-min close instead of a 5%-under bid. Replay 1 contract, 2 open, Dec 1-9: $920 -> $1,067, 10/16 -> 17/21 won; both call_pane_vf stops (Dec 1, Dec 8) become +10%."
@@ -133,13 +139,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "15 trades over 9 days, Nov 3-30: won 93%, avg +14.9% Exit: all out at +10% (quick exits free the account for the next setup).",
       "entry_note": "Dec 10 (user approved): wait for the first green 1-min close instead of a 5%-under bid. Replay 1 contract, 2 open, Dec 1-9: $920 -> $1,067, 10/16 -> 17/21 won; both call_pane_vf stops (Dec 1, Dec 8) become +10%."
@@ -170,13 +182,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "25 trades over 12 days, Nov 3-30: won 80%, avg +9.9% Exit: all out at +10% (quick exits free the account for the next setup)."
     },
@@ -206,13 +224,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "26 trades over 11 days, Nov 3-30: won 77%, avg +7.5% Exit: all out at +10% (quick exits free the account for the next setup)."
     },
@@ -242,13 +266,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "17 trades over 11 days, Nov 3-30: won 94%, avg +7.9% Exit: all out at +10% (quick exits free the account for the next setup)."
     },
@@ -278,13 +308,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "25 trades over 13 days, Nov 3-30: won 80%, avg +9.9% Exit: all out at +10% (quick exits free the account for the next setup)."
     },
@@ -315,13 +351,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "24 trades over 12 days, Nov 3-30: won 79%, avg +9.6% Exit: all out at +10% (quick exits free the account for the next setup)."
     },
@@ -351,13 +393,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "16 trades over 9 days, Nov 3-30: won 100%, avg +10.0% Exit: all out at +10% (quick exits free the account for the next setup)."
     },
@@ -388,13 +436,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "Nov 3-Dec 1 on their own: SPY 26/28 (93%), QQQ 32/34 (94%). Account with the current setups: 13/14 SPY, 20/21 QQQ.",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -425,13 +479,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "On their own: SPY 16/17 (94%), QQQ 17/18 (94%). Account: 10/10 SPY, 7/7 QQQ.",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -461,13 +521,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "On their own: SPY 13/14 (93%), QQQ 16/16 (100%).",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -499,13 +565,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "On their own: SPY 19/21 (90%), QQQ 28/32 (88%). Account: 10/12 SPY, 9/11 QQQ.",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -537,13 +609,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "On their own: SPY 13/15 (87%), QQQ 17/19 (89%).",
       "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
@@ -574,13 +652,19 @@
         "base": "full"
       },
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "evidence": "SPY Nov 3-Dec 7 on its own: 26/28 (93%), 13 days, last 10 10/10; in the account 12/14. QQQ: 20/21 (95%), last 10 10/10.",
       "added": "2026-12-08 (user approved; held on SPY and QQQ)"
@@ -610,13 +694,19 @@
       },
       "evidence": "Log-only from Dec 2: 14/16 new trades (Dec 14 3/3); 24/26 before.",
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "size": {
         "base": "full",
@@ -649,13 +739,19 @@
       },
       "evidence": "Review scan Dec 14: 18/19 (95%), 10 days, last 10 9/10 (picked on the same days). SPY Public's put_pane_strong_dot: 13/13 in Dec on the bars, 2/2 live.",
       "exit": {
-        "stop_pct": 25,
+        "stop_pct": 50,
         "trim": {
           "at_pct": 10,
           "share": 1
         },
         "cut_if_not_green_by_min": null,
-        "hold_min": 120
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
       },
       "size": {
         "base": "full",
@@ -710,6 +806,6 @@
     "nov19_30": "$1,000 -> $2,994 · 33 trades · 32 won (97%) · worst drop 11%"
   },
   "exit_note_dec14": "Dec 14 (user: '2 contracts ratchet'): every setup exits on the ratchet like the SPY Public bot: -25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%, 120 min max, 3:25 close. Nov 3-Dec 11 from $1,120 at 3 contracts: +6.6%/trade vs +5.2%, $6,029 vs $5,315, worst drop 5%.",
-  "exit_note_dec15": "Dec 15 (user: 'do whatever is most efficient'): ratchet off, +10% all out with the -25% stop. The 30 live entries Dec 1-14 on the saved bars: +10% all out +$85/contract (23 of 30 won) vs the ratchet -$25 (17 of 30).",
-  "setups_note_dec15": "Dec 15: two put-pane setups added live at 1 contract each (size.max_contracts) until they prove out; turn off in settings.js DISABLED."
+  "setups_note_dec15": "Dec 15: two put-pane setups added live at 1 contract each (size.max_contracts) until they prove out; turn off in settings.js DISABLED.",
+  "exit_note_dec15": "Dec 15 (user: 'Plenty of stuff has run farther'): -50% stop, trail armed at +20% (stop steps 5 behind each new 5% high), all contracts, out at 30 min if never +20%. The 30 live SPY Robinhood entries Dec 1-14 on the saved bars, per contract: this +$302 (23 of 30; +$122 first half, +$206 second); +10% all out +$85; the old ratchet (arm +10, -25%) -$25. Most entries dipped past -25% before running: 24 of 30 reached +20% within 30 min."
 }

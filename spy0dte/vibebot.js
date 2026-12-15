@@ -287,7 +287,7 @@ async function main() {
     if (X.ratchet && (!X.ratchet.runner_only || p.q >= 2)) {
       p.rat = { armed: false, best: -1e9, stopPx: p.fillPx * (1 - X.stop_pct / 100), lock: null };
       p.openedAt = Date.now();
-      if (p.q >= 2) {
+      if (p.q >= 2 && !X.ratchet.no_split) { // no_split (Dec 15, SPY Robinhood): every contract rides the trail
         p.tpPx = Math.ceil(p.fillPx * (1 + X.trim.at_pct / 100) * 100 - 1e-6) / 100; p.tpQ = Math.ceil(p.q / 2); p.split = true;
         p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
         log("order_tp", { sym: p.m.sym, qty: p.tpQ, limit: p.tpPx, runner: p.q - p.tpQ, runner_exit: "ratchet" });
