@@ -30,9 +30,9 @@ const DISABLED_QQQ = {
   dot_put_shrink_day: "log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)",
 };
 // The SPY Public bot (VIBE_DIR=vibe_spy_pub), Dec 15 close (user: A+ setups only).
-const DISABLED_SPY_PUB = {
-  rs_dot_put: "back burner from Dec 16 (88% all days, 7 of the last 10)",
-};
+// rs_dot_put stays ON: the Nov 3-Dec 15 replay with it off ended $4,678 vs $4,875 with it on (same worst drop), so the cold streak
+// (7 of the last 10) isn't worth benching.
+const DISABLED_SPY_PUB = {};
 module.exports = { DISABLED, DISABLED_QQQ, DISABLED_SPY_PUB };
 
 // LOG-ONLY setups (never traded): scored every day by the daily review (vibe/review.js) from Dec 2, 2026 on.
