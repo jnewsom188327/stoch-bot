@@ -1,5 +1,5 @@
 {
- "balance": 575.22,
+ "balance": 659.07,
  "trades": [
   {
    "id": "2026-12-03|10:36|A||P",
@@ -650,6 +650,6 @@
   "q_arrow_put_first"
  ],
  "locked": false,
- "busy": 113,
+ "busy": -1,
  "halt": null
 }

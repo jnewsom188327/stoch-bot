@@ -204,3 +204,44 @@
 {"at":"11:25:06","event":"pane_bars","C00637000":["11:24",1.48,1.48,1.48,1.48,0],"P00636000":["11:24",2.3,2.3,2.3,2.3,0]}
 {"at":"11:25:07","event":"mark","t":"11:24","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00636000","matched":[],"skip":"no setup (spy_pane_put_strong: missing strong_trend+two_charts)"}
 {"at":"11:25:07","event":"timing","minute":"11:24","spy_s":6.4,"opt_s":6.9,"decide_s":7.2,"orders_done_s":7.2,"opt_tries":1,"public_since_last":{"calls":207,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":75}}
+{"at":"11:26:50","event":"public","account":"…4008","type":"public","optionLevel":""}
+{"at":"11:26:50","event":"start","bot":"vibe trader","rulebook":"2026-12-03 v1 (QQQ, Nov 3-Dec 1)","sym":"QQQ","mode":"LIVE (Public)","maxContracts":3,"maxOpen":2,"setupsOff":{"put_pane_trend2":"log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7)","q_arrow_put_fg_dot":"log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122)","call_pane_trend":"log-only from Dec 15 on QQQ (live 5 of 7 for -$27: two stops erased five wins)"},"balance":575.22}
+{"at":"11:26:50","event":"buying_power","public":659.07}
+{"at":"11:26:50","event":"restart_resumed","losses":2,"satOut":["dot_put_shrink_day","q_arrow_put_first"],"dayStart":655.22,"locked":false,"note":"today's losses still count"}
+{"at":"11:26:50","event":"watching","entries":"9:45 AM - 1:00 PM","marks_logged_until":"3:00 PM"}
+{"at":"11:26:51","event":"pane_bars","C00636000":["11:25",2.11,2.11,1.77,1.88,1679],"P00635000":["11:25",1.66,1.98,1.65,1.87,946]}
+{"at":"11:26:52","event":"mark","t":"9:51","k":"A","src":"","s":"C","sym":"QQQ261215C00637000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"9:59","k":"D","src":"","s":"C","sym":"QQQ261215C00636000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:16","k":"A","src":"","s":"C","sym":"QQQ261215C00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:16","k":"P","src":"SPY","s":"C","sym":"QQQ261215C00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:25","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00633000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:26","k":"D","src":"","s":"P","sym":"QQQ261215P00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:39","k":"D","src":"","s":"C","sym":"QQQ261215C00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:40","k":"P","src":"SPY","s":"C","sym":"QQQ261215C00633000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:41","k":"D","src":"","s":"C","sym":"QQQ261215C00636000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:48","k":"P","src":"SPY","s":"C","sym":"QQQ261215C00633000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:50","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00633000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:51","k":"D","src":"","s":"P","sym":"QQQ261215P00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:52","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:54","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"10:59","k":"P","src":"SPY","s":"C","sym":"QQQ261215C00632000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:09","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00634000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:11","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00635000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:11","k":"P","src":"put","s":"P","sym":"QQQ261215P00635000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:12","k":"D","src":"","s":"P","sym":"QQQ261215P00634000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:15","k":"A","src":"","s":"P","sym":"QQQ261215P00633000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:22","k":"D","src":"","s":"P","sym":"QQQ261215P00635000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"mark","t":"11:24","k":"P","src":"SPY","s":"P","sym":"QQQ261215P00635000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:26:52","event":"timing","minute":"11:25","spy_s":51.2,"opt_s":51.7,"decide_s":52.1,"orders_done_s":52.1,"opt_tries":1,"public_since_last":{"calls":12,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":181}}
+{"at":"11:27:03","event":"pane_bars","C00635000":["11:26",2.41,2.41,2.41,2.41,0],"P00634000":["11:26",1.5,1.5,1.5,1.5,0]}
+{"at":"11:27:04","event":"mark","t":"10:23","k":"P","src":"put","s":"P","sym":"QQQ261215P00634000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:27:04","event":"mark","t":"11:09","k":"P","src":"put","s":"P","sym":"QQQ261215P00634000","matched":[],"skip":"before the bot started (history only, not traded)"}
+{"at":"11:27:04","event":"mark","t":"11:26","k":"A","src":"","s":"P","sym":"QQQ261215P00634000","matched":[],"skip":"no setup (q_arrow_put_fg_dot: disabled: log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122); q_arrow_put_first: missing first_of_kind)"}
+{"at":"11:27:04","event":"timing","minute":"11:26","spy_s":3.4,"opt_s":3.8,"decide_s":4.2,"orders_done_s":4.2,"opt_tries":1,"public_since_last":{"calls":20,"http429":0,"http5xx":0,"netErr":0,"waitMs":0,"avgMs":350}}
+{"at":"11:28:06","event":"pane_bars","C00635000":["11:27",2,2,2,2,0],"P00634000":["11:27",1.8,1.8,1.8,1.8,0]}
+{"at":"11:29:07","event":"pane_bars","C00635000":["11:28",1.98,2.21,1.98,2.02,829],"P00634000":["11:28",1.8,1.81,1.6,1.76,590]}
+{"at":"11:30:03","event":"pane_bars","C00635000":["11:29",2.02,2.02,2.02,2.02,0],"P00634000":["11:29",1.76,1.76,1.76,1.76,0]}
+{"at":"11:31:04","event":"pane_bars","C00635000":["11:30",1.91,1.91,1.91,1.91,0],"P00634000":["11:30",1.84,1.84,1.84,1.84,0]}
+{"at":"11:32:06","event":"pane_bars","C00635000":["11:31",2.05,2.05,2.05,2.05,0],"P00634000":["11:31",1.71,1.71,1.71,1.71,0]}
+{"at":"11:33:07","event":"pane_bars","C00635000":["11:32",2,2,2,2,0],"P00634000":["11:32",1.69,1.69,1.69,1.69,0]}
+{"at":"11:34:03","event":"pane_bars","C00635000":["11:33",2,2,2,2,0],"P00634000":["11:33",1.73,1.73,1.73,1.73,0]}
