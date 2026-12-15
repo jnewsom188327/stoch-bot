@@ -38,6 +38,8 @@ const WEAK_SETUPS = new Set(["arrow_call_stall", "q_arrow_put_fg_dot", "dot_put_
 // over the rule's price; further over, skip (the move is mostly done). QQQ Nov 3-Dec 11, every signal bought a minute late: 0-10% over
 // won 35 of 37 (same as the rules), 10%+ over won 14 of 19 (+0.8%/trade). Set per bot (VIBE_CHASE_MAX_PCT); unset = off (rule price).
 const CHASE_MAX_PCT = (() => { const v = parseFloat(process.env.VIBE_CHASE_MAX_PCT || ""); return v > 0 ? v : null; })();
+const REST_MOVING_PCT = 3; // a resting-bid entry buys 1 at the ask instead when the ask is already this % over the mark's price (see workRest)
+const REST_MAX_MS = 330000; // a resting bid is pulled after 5.5 min on the clock, whatever the option's bars say
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
 const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings").DISABLED_QQQ : process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
@@ -437,15 +439,32 @@ async function main() {
       // 5% under the mark's price. A mark that reached the bot late (Dec 4 QQQ: a pane mark seen 2 bars late, the put had run ~20%)
       // would otherwise be priced off the live quote and chase the run: never bid above 5% under the option's close at the mark minute.
       const ruleE = closeAt(w.m.sym, w.m.tod), base = ruleE > 0 && ruleE < w.m.e ? ruleE : w.m.e;
-      const limit = Math.floor(base * 0.95 * 100 + 1e-6) / 100;
+      let limit = Math.floor(base * 0.95 * 100 + 1e-6) / 100;
       if (base !== w.m.e) log("rest_late_mark", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, live_price: w.m.e, mark_close: ruleE, limit, note: "late mark: bid at the rule's price, not the run-up" });
+      // MOVING = BUY 1 AT THE ASK (Dec 15, user: "Change it now"): a bid 5% under the mark never fills when the option is already
+      // running away (Dec 14 QQQ 639P and SPY 708C ran +40-160% from the bid; Dec 15 QQQ 633P sat 21% under the market). When the ask is
+      // already 3%+ over the mark's price and within the chase cap, 1 contract buys at the ask; further over, skip. Near the mark price
+      // (a calm dip) the 5%-under bid stays. Dec 1-14 logged decisions: calm days +$93 vs +$91 now, fast days +$358 vs +$55 (per contract).
+      const q = CHASE_MAX_PCT ? await quote(w.m.sym).catch(() => null) : null;
+      let chase = false;
+      if (q && q.ask > 0 && q.ask >= base * (1 + REST_MOVING_PCT / 100)) {
+        const over = (q.ask / base - 1) * 100;
+        if (over > CHASE_MAX_PCT) {
+          const why = `price already ${over.toFixed(0)}% over the mark's $${r2(base)} (ask $${q.ask}), cap ${CHASE_MAX_PCT}%`;
+          w.state = "done"; log("rule_skip", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, why, quote: q });
+          const row = rows.get(w.m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: ${why}`;
+          continue;
+        }
+        chase = true; limit = r2(q.ask);
+        log("rest_chase", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, mark_price: r2(base), ask: q.ask, over_pct: +over.toFixed(1), contracts: 1 });
+      }
       const size = w.s.size.base === "full" ? 1 : 0.5;
       const q0 = SHARE ? MAX_C : Math.floor((st.balance * rb.account.size_pct_of_account * size) / (limit * 100));
-      const qty = Math.min((await sizeFor(q0, limit)).qty, (w.s.size && w.s.size.max_contracts) || Infinity);
+      const qty = Math.min((await sizeFor(q0, limit)).qty, (w.s.size && w.s.size.max_contracts) || Infinity, chase ? 1 : Infinity);
       if (qty < 1) continue;
       const id = await broker.place({ symbol: w.m.sym, side: "BUY", type: "LIMIT", qty, limit, openClose: "OPEN" });
-      w.restId = id; rest = { w, id, qty, limit, q: await quote(w.m.sym).catch(() => null) };
-      log("order_buy_rest", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, qty, limit, note: "5% under the mark, 5 min" });
+      w.restId = id; rest = { w, id, qty, limit, t: Date.now(), q: q || await quote(w.m.sym).catch(() => null) };
+      log("order_buy_rest", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, qty, limit, note: chase ? "moving: 1 at the ask" : "5% under the mark, 5 min" });
       return;
     }
   }
@@ -453,7 +472,7 @@ async function main() {
     if (!rest) return;
     const w = rest.w;
     let o = await broker.order(rest.id);
-    if (o.status !== "FILLED" && (w.state === "done" || core.slotsFull())) o = await broker.cancel(rest.id); // window over (or the slots filled)
+    if (o.status !== "FILLED" && (w.state === "done" || core.slotsFull() || Date.now() - rest.t > REST_MAX_MS)) o = await broker.cancel(rest.id); // window over (or the slots filled, or 5.5 min on the clock: Dec 15 a QQQ bid sat 8 min)
     const f = Math.round(+o.filledQuantity || 0);
     if (o.status === "FILLED" || (f > 0 && o.status === "CANCELLED")) {
       const r = rest; rest = null;

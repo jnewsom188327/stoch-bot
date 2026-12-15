@@ -59,6 +59,7 @@ jobs:
           VIBE_MAX_OPEN: "1"
           DEGEN: "no"   # the degen / flow paper runs belong to the Robinhood SPY bot
           FLOW: "no"
+          VIBE_CHASE_MAX_PCT: "15"    # Dec 15 (user: "Change it now"): resting bids buy 1 at the ask when the option is already 3%+ over the mark (up to 15%), else the 5%-under bid
           VIBE_ACCOUNT_SHARE: "0.5"   # half the Public account; the QQQ bot uses the other half
           MODE: ${{ github.event.inputs.mode || 'run' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}
