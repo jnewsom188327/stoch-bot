@@ -39,9 +39,10 @@ const WEAK_SETUPS = new Set(["arrow_call_stall", "q_arrow_put_fg_dot", "dot_put_
 // won 35 of 37 (same as the rules), 10%+ over won 14 of 19 (+0.8%/trade). Set per bot (VIBE_CHASE_MAX_PCT); unset = off (rule price).
 const CHASE_MAX_PCT = (() => { const v = parseFloat(process.env.VIBE_CHASE_MAX_PCT || ""); return v > 0 ? v : null; })();
 const REST_MOVING_PCT = 3; // a resting-bid entry buys 1 at the ask instead when the ask is already this % over the mark's price (see workRest)
+const REST_RECHECK = process.env.VIBE_REST_RECHECK === "yes"; // Dec 15 close (user approved): off. Live Dec 15 SPY Public: 2 rechecks, both -50% (-$135)
 const REST_MAX_MS = 330000; // a resting bid is pulled after 5.5 min on the clock, whatever the option's bars say
 const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the ask is already this % under the rule's price (see liveEnter)
-const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings").DISABLED_QQQ : process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
+const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings").DISABLED_QQQ : process.env.VIBE_DIR === "vibe_spy_pub" ? require("./vibe/settings").DISABLED_SPY_PUB : process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
 const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
@@ -145,6 +146,8 @@ async function main() {
     const t0 = Date.now(); let pending = [...new Set(syms)], tries = 0;
     for (;;) {
       await Promise.all(pending.map((s) => fetchOpt(s, Math.floor(Date.now() / 1000)))); // all at once (Dec 3: was one by one)
+      await rhOverlay(pending); // Dec 15: Robinhood's real bars over Public's placeholders (Robinhood bot only)
+      if (BROKER === "public" && tries === 0) pubBarAudit(pending, B);
       pending = pending.filter((s) => lastTod(optCache[s]) < B); tries++;
       if (!pending.length || Date.now() - t0 > 20000) break;
       await guard(); // Dec 15: keep watching open trades while waiting on the option bars
@@ -206,6 +209,53 @@ async function main() {
   // orders, read Robinhood's 1-min bars for the same two pane contracts and log whether the just-closed minute is there with a
   // real range, and how many seconds after the close. Only the Robinhood bot (it already holds the Robinhood session).
   const rhIds = {};
+  // RH BARS (Dec 15 close, user: "run everything off Robinhood"): Public's just-closed option bar was a flat 0-volume placeholder on
+  // 88% of 594 minutes (close off by 5.8% median, 15% p90); Robinhood's real bar is there ~8 s after the close (0.1 s call). The
+  // Robinhood bot lays Robinhood's closed, non-interpolated 1-min bars (last 12 min) over Public's for every contract it reads, so
+  // marks, green closes and bar checks see the real bar. Any error or a 3 s timeout leaves Public's bars as they were.
+  const RH_BARS = LIVE && BROKER === "robinhood" && process.env.VIBE_RH_BARS !== "no";
+  let rhOverlayLogged = 0;
+  async function rhOverlay(syms) {
+    if (!RH_BARS || !broker || !broker.mcp || !syms.length) return;
+    try {
+      const work = (async () => {
+        for (const s of syms) if (!rhIds[s]) rhIds[s] = await broker.optionId(s);
+        const r = await broker.mcp.call("get_option_historicals", { instrument_ids: syms.map((s) => rhIds[s]), start_time: new Date(Date.now() - 12 * 60000).toISOString(), interval: "minute" });
+        const nowS = Math.floor(Date.now() / 1000), used = {};
+        for (const s of syms) {
+          const res = ((r && r.results) || []).find((x) => x.instrument_id === rhIds[s]);
+          if (!res) continue;
+          const cur = optCache[s] || [], off = cur.length ? String(cur[cur.length - 1].timestamp).slice(-6) : "-05:00";
+          const byMin = new Map(cur.map((b) => [String(b.timestamp).slice(0, 16), b]));
+          let n = 0;
+          for (const b of res.bars || []) {
+            if (b.interpolated) continue;
+            const t = new Date(b.begins_at).getTime();
+            if (!(t > 0) || t / 1000 + 60 > nowS) continue; // closed minutes only
+            const local = new Date(t + parseInt(off.slice(0, 3), 10) * 3600000).toISOString().slice(0, 16);
+            if (local.slice(11, 16) < "09:30" || local.slice(11, 16) > "15:59") continue;
+            byMin.set(local, { timestamp: local + ":00" + off, open: +b.open_price, high: +b.high_price, low: +b.low_price, close: +b.close_price, volume: +b.volume || 1, src: "rh" });
+            n++;
+          }
+          optCache[s] = [...byMin.values()].sort((a, b) => (String(a.timestamp) < String(b.timestamp) ? -1 : 1));
+          used[s.slice(-9)] = n;
+        }
+        if (rhOverlayLogged++ < 3) log("rh_overlay", { bars_used: used, note: "Robinhood bars over Public's" });
+      })();
+      await Promise.race([work, sleep(3000)]);
+    } catch (e) { log("rh_overlay_err", { err: String((e && e.message) || e).slice(0, 160) }); }
+  }
+  // PUBLIC BAR AUDIT (Dec 15 close, log-only): how long Public takes to fill a minute's option bar in. Per minute, for the contracts
+  // read: is the just-closed bar (B) a flat 0-volume placeholder, and is the minute before (B-1) still one?
+  const isFlat = (b) => b && +b.high === +b.low && +b.low === +b.close && !(+b.volume > 0);
+  function pubBarAudit(syms, B) {
+    try {
+      const at = (sym, m) => (optCache[sym] || []).find((x) => { const t = coreT(x); return (((t % 86400) + 86400) % 86400) / 60 - 570 === m; });
+      let flatB = 0, flatB1 = 0, n = 0;
+      for (const sym of syms) { n++; if (isFlat(at(sym, B))) flatB++; if (isFlat(at(sym, B - 1))) flatB1++; }
+      if (n) log("pub_bar_audit", { minute: B, contracts: n, flat_just_closed: flatB, flat_minute_before: flatB1, sec_after_close: mt ? secSince(mt.closeMs) : undefined });
+    } catch (e) { /* log-only */ }
+  }
   async function rhBarsCheck(B, ps, minute) {
     if (!LIVE || BROKER !== "robinhood" || !broker || !broker.mcp) return;
     try {
@@ -475,7 +525,7 @@ async function main() {
     // RECHECK WHILE RESTING (Dec 15, user: "Sure thing"): a 5%-under bid placed on a calm dip, then the option runs (SPY 695C 11:40:
     // bid $1.42, ask $1.60 a minute later). Every 10 s: once the ask is 3%+ over the mark's price (within the chase cap), pull the bid
     // and buy 1 at the ask. Dec 1-14 resting bids: +$23 (2 more fills, both won), calm days unchanged.
-    if (o.status !== "FILLED" && !rest.chased && CHASE_MAX_PCT && w.state !== "done" && !core.slotsFull() && Date.now() - rest.t <= REST_MAX_MS && Date.now() - rest.qt >= 10000) {
+    if (REST_RECHECK && o.status !== "FILLED" && !rest.chased && CHASE_MAX_PCT && w.state !== "done" && !core.slotsFull() && Date.now() - rest.t <= REST_MAX_MS && Date.now() - rest.qt >= 10000) {
       rest.qt = Date.now();
       const q = await quote(w.m.sym).catch(() => null);
       const over = q && q.ask > 0 && rest.base > 0 ? (q.ask / rest.base - 1) * 100 : null;

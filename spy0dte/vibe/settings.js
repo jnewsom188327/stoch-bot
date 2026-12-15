@@ -5,7 +5,7 @@
 // a +10/-25 exit needs and the review's 80% flag. The daily review keeps scoring it (setups table, "off").
 const DISABLED = {
   dot_put_stall: "off for now (live first_dots also counts dots the backtest had no reading for)",
-  spy_pane_put_strong: "log-only from Dec 3 (76% won, 5 of 8 since Nov 17)",
+  // spy_pane_put_strong back ON from Dec 16 (user: A+ setups): 94% all days, 10 of the last 10.
   // Dec 8 (user approved): cold on both symbols: SPY 77% (58-89%), edge +1.8%, 1 of 5 in the last 5 days (p<0.01); QQQ 80%, 0 of 3.
   put_pane_trend2: "log-only from Dec 8 (cold on SPY and QQQ: 1 of 5 / 0 of 3 last 5 days)",
   // Dec 9 (user approved): cold on SPY: 4 of the last 10 on the bars, 4 of 9 last 5 days (p=0.01); live 4 of 6, -$39 (Dec 7 -$22, Dec 9 -$52).
@@ -15,6 +15,8 @@ const DISABLED = {
   dot_call_curl: "log-only from Dec 15 on SPY (cold: 4 of 7 in Dec on the bars, 1 of 3 last 5 days; Dec 14 -$94)",
   // Dec 15 (user: "Fix it"): first live trades both lost at the same 11:16 reversal (SPY -$100, QQQ -$69): bought puts after the drop.
   dot_put_shrink_day: "log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)",
+  // Dec 15 close (user: "all the trend and reversal great A+ setups"; A+ = 90%+ and 9 of the last 10): 88%, 7 of the last 10.
+  dot_put_runfg: "back burner from Dec 16 (88% all days, 7 of the last 10)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {
@@ -27,7 +29,11 @@ const DISABLED_QQQ = {
   call_pane_trend: "log-only from Dec 15 on QQQ (live 5 of 7 for -$27: two stops erased five wins)",
   dot_put_shrink_day: "log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)",
 };
-module.exports = { DISABLED, DISABLED_QQQ };
+// The SPY Public bot (VIBE_DIR=vibe_spy_pub), Dec 15 close (user: A+ setups only).
+const DISABLED_SPY_PUB = {
+  rs_dot_put: "back burner from Dec 16 (88% all days, 7 of the last 10)",
+};
+module.exports = { DISABLED, DISABLED_QQQ, DISABLED_SPY_PUB };
 
 // LOG-ONLY setups (never traded): scored every day by the daily review (vibe/review.js) from Dec 2, 2026 on.
 // Promote one only with the user's OK, after 85%+ won on 15+ NEW trades (days after "since").

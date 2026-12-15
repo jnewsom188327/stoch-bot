@@ -14,7 +14,7 @@ const { swingReport } = require("./swing"); // swing breaks, log-only (Dec 11)
 const { SWING = [] } = require("./settings");
 // VIBE_SYM=QQQ VIBE_DIR=vibe_qqq (Dec 3): review the QQQ Public bot from its own folder and rulebook (no disabled or log-only setups).
 const OTHER = process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe";
-const { DISABLED, SHADOW = [] } = OTHER ? (process.env.VIBE_DIR === "vibe_qqq" ? { DISABLED: require("./settings").DISABLED_QQQ, SHADOW: require("./settings").SHADOW_QQQ } : { DISABLED: {}, SHADOW: [] }) : require("./settings");
+const { DISABLED, SHADOW = [] } = OTHER ? (process.env.VIBE_DIR === "vibe_qqq" ? { DISABLED: require("./settings").DISABLED_QQQ, SHADOW: require("./settings").SHADOW_QQQ } : process.env.VIBE_DIR === "vibe_spy_pub" ? { DISABLED: require("./settings").DISABLED_SPY_PUB, SHADOW: [] } : { DISABLED: {}, SHADOW: [] }) : require("./settings");
 const CVF = require("../cleanvf");
 const { osi } = require("../marks");
 const { geometryReport, makeMeasurer } = require("./geometry");
