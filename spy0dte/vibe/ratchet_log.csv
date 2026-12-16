@@ -1,4 +1,4 @@
-day,time,setup,sym,fill,real_pct,shadow_pct,armed,best_seen_pct,why,minutes,trail_pct,trail_why,red_pct,red_why
+day,time,setup,sym,fill,real_pct,shadow_pct,armed,best_seen_pct,why,minutes,trail_pct,trail_why,red_pct,red_why,tp10_pct,tp10_why
 2026-12-03,10:18,dot_call_curl,SPY261203C00737000,1.03,10.7,14.6,1,17.5,ratchet stop,2,,,,
 2026-12-03,11:22,call_pane_trend,SPY261203C00739000,1.35,10.4,-25.9,0,8.1,stop -25%,6,-25.9,stop -25%,-25.9,stop -25%
 2026-12-03,11:30,call_pane_trend,SPY261203C00740000,0.98,7.1,9.2,1,11.2,ratchet stop,0,9.2,trail 5 off the high,-16.3,first red 1-min bar
@@ -11,3 +11,9 @@ day,time,setup,sym,fill,real_pct,shadow_pct,armed,best_seen_pct,why,minutes,trai
 2026-12-09,10:35,arrow_call_stall,SPY261209C00725000,2.69,10,8.2,1,13,ratchet stop,3,8.2,trail 5 off the high,10.4,first red 1-min bar
 2026-12-09,10:47,put_pane_rev,SPY261209P00725000,2.28,10.1,14.9,1,18.4,ratchet stop,6,,,,
 2026-12-09,11:34,arrow_call_stall,SPY261209C00725000,2.33,-26.2,-25.8,0,0,stop -25%,18,-25.8,stop -25%,-25.8,stop -25%
+2026-12-16,10:55,put_pane_strong_dot_rh,SPY261216P00690000,1.63,19.6,16.6,1,24.5,ratchet stop,3,,,,,10,+10%
+2026-12-16,10:58,put_pane_strong_dot_rh,SPY261216P00689000,1.59,25.8,8.2,1,10.1,ratchet stop,3,,,,,10,+10%
+2026-12-16,11:22,put_pane_trend2,SPY261216P00689000,1.46,28.8,14.4,1,17.1,ratchet stop,1,,,,,10,+10%
+2026-12-16,1:41,swing_put,SPY261216P00696000,1.89,9,12.2,1,15.9,ratchet stop,1,,,,,10,+10%
+2026-12-16,1:52,swing_put,SPY261216P00698000,1.97,2.5,9.1,1,10.2,ratchet stop,1,,,,,10,+10%
+2026-12-16,2:43,swing_call,SPY261216C00695000,1.84,16.3,14.7,1,16.8,ratchet stop,5,,,,,10,+10%
