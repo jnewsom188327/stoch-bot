@@ -28,6 +28,11 @@ class LiveDay {
     this.pickSym = pickSym; this.root = root; this.day = day; this.core = core; this.onMark = onMark; this.onAction = onAction; this.markPrice = markPrice;
     this.historyBeforeFirstBar = historyBeforeFirstBar; this.tradeFrom = null;
     this.seen = new Map(); this.dayMarks = []; this.lastT = -2; this.A = null;
+    // SWING BREAK (Dec 16): on only when the rulebook has a setup on that mark that isn't switched off. Its strike comes from the
+    // setup ("i1" = 1 in the money, "atm" = near the money, "o1" = the usual 1 OTM); the bot's own strike pick never moves it.
+    const sw = (core.rb.setups || []).filter((s) => s.trigger && s.trigger.mark === "swing break" && !(core.disabled || {})[s.id]);
+    const STEP = { o1: 0, atm: 1, i1: 2, i2: 3 };
+    this.swing = sw.length ? { steps: STEP[sw[0].strike] == null ? 2 : STEP[sw[0].strike] } : null;
   }
 
   // the contracts whose bars the next minute needs: the pane strikes (from the last close) + every watched / held contract
@@ -47,7 +52,7 @@ class LiveDay {
   onBar(B, spyBars, paneOpt, optBars) {
     const A = (this.A = spyArrays(spyBars, coreT));
     if (this.tradeFrom == null) this.tradeFrom = this.historyBeforeFirstBar ? B : -Infinity;
-    const { marks, stalls, kills } = computeMarks(this.day, spyBars, paneOpt, this.root);
+    const { marks, stalls, kills } = computeMarks(this.day, spyBars, paneOpt, this.root, { swing: this.swing });
     this.kills = kills || []; // x prints so far (the degen dry run's "out on x")
     const fresh = [];
     for (const m of marks) {
@@ -55,7 +60,8 @@ class LiveDay {
       if (this.seen.has(k)) continue;
       const vm = {
         id: `${this.day}|${m.t}|${m.k}|${m.src || ""}|${m.s}`, d: this.day, t: m.t, ts: m.ts, tod: m.tod, k: m.k, s: m.s, src: m.src || "",
-        tw: m.tw, ag: m.ag, kill: m.kill, busy: m.busy, px: m.px, sym: (this.pickSym && this.pickSym(m)) || m.contract.sym, seenAt: B,
+        tw: m.tw, ag: m.ag, kill: m.kill, busy: m.busy, px: m.px, sym: (m.k !== "S" && this.pickSym && this.pickSym(m)) || m.contract.sym, seenAt: B,
+        run15: m.run15,
         P: { h: [], l: [], c: [], final: false }, e: null,
       };
       vm.otw = this.optTrend(optBars(vm.sym) || paneOpt[vm.sym], m.ts);
@@ -65,6 +71,8 @@ class LiveDay {
     }
     // readings for the new marks (all of this minute's marks are in the day list first, so same-minute marks see each other)
     for (const vm of fresh) { const r = readingsFor(vm, A, this.dayMarks, stalls); vm.readings = r.readings; vm.pending = r.pending; vm.raw = r.raw; }
+    // swing_run (Dec 16): the Swing Break rule's flush size, SPY ran $1.00-3.50 against the trade in the 15 min before the mark
+    for (const vm of fresh) if (vm.k === "S") { vm.readings.swing_run = vm.run15 >= 1 && vm.run15 < 3.5 ? 1 : 0; vm.pending = {}; }
     // Dec 15: cvf_ok live (no chart - SPY, the 1-OTM call, the 1-OTM put - has Clean VF running against), as review.js scores it
     if (this.needCvf == null) this.needCvf = this.core.rb.setups.some((s) => (s.require || []).includes("cvf_ok"));
     if (this.needCvf) for (const vm of fresh) vm.readings.cvf_ok = this.cvfOk(vm, spyBars, paneOpt, optBars);

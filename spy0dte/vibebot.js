@@ -6,7 +6,8 @@
 //   One trade at a time (VIBE_MAX_OPEN=2: up to two, never the same contract) · 50% of the account (whole contracts, never more than Robinhood's buying power, capped by VIBE_MAX_CONTRACTS)
 //   Exit: all out at +10% (resting limit sell placed right after the fill), stop -25% (bar low, then a marketable sell), 60 min max
 //   Dec 15: rulebooks with a ratchet: 2+ contracts = half at +10%, the rest on the ratchet (placeTP); 1 contract = all on the ratchet
-//   Day: stop after 2 losses; a setup that lost once sits out the day; stop if the day gives back a third of a +25% day
+//   Day: a setup that lost once sits out the day; stop if the day gives back a third of a +25% day (Dec 16: the 2-loss day stop is off)
+//   Dec 16: SWING BREAK (swing_call / swing_put) 12:00-3:00 PM on the 1-ITM contract, trail from +10%, -50% stop (rulebook exit_note_dec16)
 //   dot_put_stall is OFF (see DISABLED). first_dots (1st-3rd white-dot signal on that side today, the Clean VF Calls & Puts page's
 //   leans() count) is still computed live and logged.
 //
@@ -683,7 +684,9 @@ async function main() {
           if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching") || (flow && B <= FLOW_UNTIL && flow.active()))) {
             const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
-            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...(STEPS && B <= MARKS_UNTIL ? stepSyms(close).slice(0, 2) : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
+            // SWING BREAK (Dec 16): from 11:50 the bot also pulls the 1-ITM call and put, so a swing mark has its contract's bars and quote
+            const sws = ld.swing && B >= 140 && B <= MARKS_UNTIL ? [osi(day, "C", Math.floor(close) + 1 - ld.swing.steps, null, SYM), osi(day, "P", Math.ceil(close) - 1 + ld.swing.steps, null, SYM)] : [];
+            const fr = await fetchFresh([...new Set([...(B <= MARKS_UNTIL ? ps : []), ...sws, ...(STEPS && B <= MARKS_UNTIL ? stepSyms(close).slice(0, 2) : []), ...ld.needSyms(), ...shadows.filter((x) => x.extra && !allDone(x)).map((x) => x.sym), ...(degen ? degen.needSyms() : []), ...(flow ? flow.needSyms() : [])])], B);
             if (B <= MARKS_UNTIL) for (const s of ps) pane[s] = optCache[s];
             // PANE BARS (Dec 11, log-only): the last bar of each pane contract as the bot saw it when it read the marks. QQQ's 10:51
             // call pane mark is in the saved bars but never printed live (next minute the pane moved a strike up); this shows whether
@@ -692,7 +695,7 @@ async function main() {
             mt.opt_s = secSince(mt.closeMs);
             if (fr.waitedSec >= 15) log("option_bars_slow", { minute: last.timestamp.slice(11, 16), waitedSec: fr.waitedSec, missing: fr.missing });
             await guard();
-            if (LIVE && B <= MARKS_UNTIL) for (const s of ps) quoteCache[s] = await quote(s).catch(() => null);
+            if (LIVE && B <= MARKS_UNTIL) for (const s of [...ps, ...sws]) quoteCache[s] = await quote(s).catch(() => null);
             if (STEPS && B <= MARKS_UNTIL) { // prices of every strike the pick may choose, both sides, and this bot's share of the account
               const cs = stepSyms(close).filter((s) => !ps.includes(s));
               try { const Q = await api.quotes(cs, "OPTION"); for (const s of cs) { const q = Q[s]; if (q && q.outcome === "SUCCESS") { const bid = +q.bid || 0, ask = +q.ask || 0; quoteCache[s] = { bid, ask, ref: bid > 0 && ask > 0 ? (bid + ask) / 2 : +q.last || 0, spread: r2(ask - bid) }; } } } catch (e) { log("strike_quotes_err", { err: String(e.message || e).slice(0, 120) }); }

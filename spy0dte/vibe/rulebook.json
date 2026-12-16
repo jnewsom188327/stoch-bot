@@ -1,6 +1,6 @@
 {
   "name": "Vibe trader rulebook",
-  "version": "2026-12-01 v2 (picked on all of Nov 3-30)",
+  "version": "2026-12-01 v2 (picked on all of Nov 3-30) · Dec 16: Swing Break 12-3 PM added, 2-loss day stop off",
   "built_from": "Every white dot, pane arrow and arrow on Nov 3 - Nov 30, 2026 (19 days: sell-offs, trend days up, chop), all days used to pick. Win = hit +10% before -25%. 1 strike out of the money, 0DTE SPY. Each setup needed 85%+ on 15+ trades over 6+ days.",
   "mode": "dry_run",
   "mode_note": "Set to live only when the user says so.",
@@ -18,13 +18,14 @@
     "hard_close": "15:30"
   },
   "day_rules": {
-    "stop_after_losses": 2,
+    "stop_after_losses": 99,
     "stop_setup_after_its_first_loss": true,
     "lock_gains": {
       "after_day_gain_pct": 25,
       "stop_if_gives_back_share": 0.333
     },
-    "why": "Losses come in clusters: Nov 12 (big-move day, 4 losers across 3 setups) and Nov 25 after 11:58 (4 put pane losers in 50 min). Two strikes and done, and a setup that lost once sits out the rest of the day."
+    "why": "Losses come in clusters: Nov 12 (big-move day, 4 losers across 3 setups) and Nov 25 after 11:58 (4 put pane losers in 50 min). Two strikes and done, and a setup that lost once sits out the rest of the day.",
+    "stop_after_losses_note": "Dec 16 (user: 'delete the two loss so we can swing break'): no day stop on losses (was 2). The sit-out after a setup's own loss and the gain lock are unchanged."
   },
   "readings": {
     "price_action": [
@@ -66,7 +67,8 @@
       "busy",
       "pegged",
       "not_stretched",
-      "under_3 (contract under $3)"
+      "under_3 (contract under $3)",
+      "swing_run (Swing Break only: SPY ran $1.00-3.50 against the trade in the 15 min before)"
     ]
   },
   "setups": [
@@ -758,6 +760,94 @@
         "max_contracts": 1
       },
       "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
+    },
+    {
+      "id": "swing_call",
+      "name": "Swing Break calls · 12-3 PM · SPY ran $1-3.50 against · 1 ITM · 5% bid · trail from +10%, -50%",
+      "trigger": {
+        "mark": "swing break",
+        "side": "call"
+      },
+      "require": [
+        "swing_run"
+      ],
+      "window": [
+        "12:00",
+        "15:00"
+      ],
+      "veto": [],
+      "strike": "i1",
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "evidence": "Edge Stress Test, Nov 19 - Dec 15 (18 days): 47 trades at 1 ITM, 87% won, +6.7% avg (95% range +1.6% to +11.8%) on this exit. In the Robinhood account (one trade at a time, 50%): $2,576 -> $7,061; 44 of 57 marks come after 1 PM, 7 land while another trade is open.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-16 (user: 'Yes. Add it please.' then '1 contract please.'): 1 contract until proven"
+    },
+    {
+      "id": "swing_put",
+      "name": "Swing Break puts · 12-3 PM · SPY ran $1-3.50 against · 1 ITM · 5% bid · trail from +10%, -50%",
+      "trigger": {
+        "mark": "swing break",
+        "side": "put"
+      },
+      "require": [
+        "swing_run"
+      ],
+      "window": [
+        "12:00",
+        "15:00"
+      ],
+      "veto": [],
+      "strike": "i1",
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "evidence": "Edge Stress Test, Nov 19 - Dec 15 (18 days): 47 trades at 1 ITM, 87% won, +6.7% avg (95% range +1.6% to +11.8%) on this exit. In the Robinhood account (one trade at a time, 50%): $2,576 -> $7,061; 44 of 57 marks come after 1 PM, 7 land while another trade is open.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-16 (user: 'Yes. Add it please.' then '1 contract please.'): 1 contract until proven"
     }
   ],
   "priority": [
@@ -776,7 +866,9 @@
     "spy_pane_put_strong",
     "dot_put_shrink_day",
     "put_pane_strong_cvf",
-    "put_pane_strong_dot_rh"
+    "put_pane_strong_dot_rh",
+    "swing_call",
+    "swing_put"
   ],
   "priority_note": "If two setups fire in the same minute, take the first in this list. The with-trend setups (added Dec 2) come after the reversal setups.",
   "not_traded": {
@@ -807,5 +899,6 @@
   },
   "exit_note_dec14": "Dec 14 (user: '2 contracts ratchet'): every setup exits on the ratchet like the SPY Public bot: -25% stop until +10%, then the stop locks +5% and steps up 5 behind each new 5% high; out at 30 min if never +10%, 120 min max, 3:25 close. Nov 3-Dec 11 from $1,120 at 3 contracts: +6.6%/trade vs +5.2%, $6,029 vs $5,315, worst drop 5%.",
   "setups_note_dec15": "Dec 15: two put-pane setups added live at 1 contract each (size.max_contracts) until they prove out; turn off in settings.js DISABLED.",
-  "exit_note_dec15": "Dec 15 (user: 'Plenty of stuff has run farther'): -50% stop, trail armed at +20% (stop steps 5 behind each new 5% high), all contracts, out at 30 min if never +20%. The 30 live SPY Robinhood entries Dec 1-14 on the saved bars, per contract: this +$302 (23 of 30; +$122 first half, +$206 second); +10% all out +$85; the old ratchet (arm +10, -25%) -$25. Most entries dipped past -25% before running: 24 of 30 reached +20% within 30 min."
+  "exit_note_dec15": "Dec 15 (user: 'Plenty of stuff has run farther'): -50% stop, trail armed at +20% (stop steps 5 behind each new 5% high), all contracts, out at 30 min if never +20%. The 30 live SPY Robinhood entries Dec 1-14 on the saved bars, per contract: this +$302 (23 of 30; +$122 first half, +$206 second); +10% all out +$85; the old ratchet (arm +10, -25%) -$25. Most entries dipped past -25% before running: 24 of 30 reached +20% within 30 min.",
+  "exit_note_dec16": "Swing Break (swing_call, swing_put): -50% stop until +10%; at +10% the stop jumps to +5%, then stays 5 under each new 5% high; every contract rides it (no half sale, no resting +10% sell); out at 30 min if never +10%; 120 min max or the 3:25 PM close. Strike 1 ITM. Window 12:00-3:00 PM (every other setup still 9:45 AM - 1:00 PM)."
 }

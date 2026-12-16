@@ -67,7 +67,9 @@ function osi(day, cp, K, expiry, root = "SPY") {
  *  spyBars: Public SPY 1m bars (closed only), optBars: { OSI: Public bars } for the 0DTE pane strikes.
  *  marks: [{ ts, t, k:"A"|"D"|"P", src, side, s:"C"|"P", grade, px, tod, busy, tw, ag, kill, contract }]
  */
-function computeMarks(day, spyBars, optBars, root = "SPY") { // root: the underlying ("SPY", or "QQQ" for the Public QQQ bot)
+// opts.swing (Dec 16, SPY Robinhood): { steps } also returns SWING BREAK marks (k "S", src "swing") on the contract `steps` strikes
+// toward the money from the 1-OTM one (2 = 1 in the money). Off by default, so every other caller gets exactly the marks it always did.
+function computeMarks(day, spyBars, optBars, root = "SPY", opts = {}) { // root: the underlying ("SPY", or "QQQ" for the Public QQQ bot)
   const L = loadCore();
   const S = L.S;
   const toRes = (bars) => JSON.stringify({ regularMarket: { bars } });
@@ -132,6 +134,32 @@ function computeMarks(day, spyBars, optBars, root = "SPY") { // root: the underl
       contract: contractFor(day, s.side, s.px, root),
       ...trendStrength(spyBars, s.t, d),
     });
+  }
+  // SWING BREAK (the Edge Stress Test's build/swing.js and vibe/swing.js, unchanged): one flush = SPY's fear (calls) or greed (puts)
+  // at 95+ while the other side is at 25 or under; the mark is the first minute after that where the pinned side falls AND the
+  // collapsed side rises in the same bar. Then it waits for a fresh flush. run15 = SPY's move against the trade over the 15 min before.
+  if (opts.swing) {
+    const steps = opts.swing.steps == null ? 2 : opts.swing.steps;
+    for (const side of ["C", "P"]) {
+      const Lg = side === "C", d = Lg ? 1 : -1;
+      let armed = false;
+      for (let i = 31; i < R.length && i < 330; i++) {
+        const hi = Lg ? R[i].F : R[i].G, lo = Lg ? R[i].G : R[i].F, hp = Lg ? R[i - 1].F : R[i - 1].G, lp = Lg ? R[i - 1].G : R[i - 1].F;
+        if (hi >= 95 && lo <= 25) armed = true;
+        if (!armed || !(hi < hp && lo > lp)) continue;
+        armed = false;
+        const t = R[i].t, tod = L.etMin(t) - 570;
+        if (tod > MAX_TOD || tod < 10) continue;
+        const px = R[i].c, sd = Lg ? "long" : "short";
+        out.push({
+          ts: t, t: L.hmLabel(t), k: "S", src: "swing", side: sd, s: side, grade: null, px, tod,
+          busy: atrPct(t) >= 0.048 ? 1 : 0, tw: d * (R[i].col || 0) > 0 ? 1 : 0, ag: d * (R[i].ag || 0), kill: 0,
+          contract: shiftContract(contractFor(day, sd, px, root), steps),
+          run15: +(d * (R[Math.max(0, i - 15)].c - px)).toFixed(3), spyMy: +(+hi).toFixed(1), spyOther: +(+lo).toFixed(1),
+          ...trendStrength(spyBars, t, d),
+        });
+      }
+    }
   }
   out.sort((x, y) => x.ts - y.ts); // stable, same order as build_day.js
   const kills = S.sigs.filter((x) => x.kind === "kill").map((x) => ({ ts: x.t, side: x.side }));

@@ -16,7 +16,7 @@ const RULEBOOK = path.join(__dirname, "rulebook.json");
 function loadRulebook(file = RULEBOOK) { return JSON.parse(fs.readFileSync(file, "utf8")); }
 
 const hm2tod = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m - 570; };
-const KIND = { D: "white dot", A: "arrow", P: "pane arrow" };
+const KIND = { D: "white dot", A: "arrow", P: "pane arrow", S: "swing break" }; // S: Dec 16, Swing Break (marks.js opts.swing)
 
 // trigger: mark kind, side and (pane arrows) chart
 function triggerOk(m, t) {
