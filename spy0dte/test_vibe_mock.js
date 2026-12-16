@@ -58,7 +58,7 @@ function settle(o) {
   }
   // a resting sell fills when a bar after it was placed trades a cent through it; a sell at/below the market fills at once
   if (o.orderType === "LIMIT" && o.orderSide === "SELL") { const b = since.find((b) => b.ms >= o.placedMs - 60000 && +b.high >= +o.limitPrice + 0.01) || (barAt(bars) && +barAt(bars).close >= +o.limitPrice ? barAt(bars) : null); if (b) px = +o.limitPrice; }
-  if (o.orderType === "STOP") { const b = since.find((b) => +b.low <= +o.stopPrice); if (b) px = +o.stopPrice; }
+  if (o.orderType === "STOP") { const b = since.find((b) => b.ms >= Math.floor(o.placedMs / 60000) * 60000 + 60000 && +b.low <= +o.stopPrice); if (b) px = Math.min(+o.stopPrice, +b.open); } // Dec 16: only bars after it was placed; a gap down fills at the open
   if (px != null) {
     o.status = "FILLED"; o.filledQuantity = o.quantity; o.averagePrice = px.toFixed(2); o.filledAt = new RealDate(NOW).toISOString();
     const s = o.instrument.symbol;

@@ -46,7 +46,15 @@ const FALLING_SKIP_PCT = 10; // skip a green-close / dip-then-green buy when the
 const DISABLED = process.env.VIBE_DIR === "vibe_qqq" ? require("./vibe/settings").DISABLED_QQQ : process.env.VIBE_DIR === "vibe_spy_pub" ? require("./vibe/settings").DISABLED_SPY_PUB : process.env.VIBE_DIR && process.env.VIBE_DIR !== "vibe" ? {} : require("./vibe/settings").DISABLED; // setups switched off (dot_put_stall), shared with the SPY review; another bot's rulebook lists only what it trades
 const HALF_DAYS = { "2026-12-24": true, "2027-11-26": true, "2027-12-24": true };
 const MARKS_UNTIL = 330;   // marks are read and logged 9:40 AM - 3:00 PM (entries only 9:45 - 1:00 by the rulebook)
-const HARD_CLOSE = 355;    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
+const HARD_CLOSE = 355;
+// RESTING TRAIL STOP (Dec 16, user: "fix it tonight" / "check this carefully"): live Dec 11-16 the trail stop lived only in the bot,
+// so a fast drop between checks sold under it (Public Dec 15 lock $1.46 sold $1.10; Dec 16 lock $1.25 sold $1.14; Robinhood -5%).
+// Once a trade's trail arms, a real SELL STOP order rests at the broker at the lock for the contracts riding the trail, and moves up
+// as the lock steps. Every other exit cancels it first and counts what it already sold (never sells twice); the bot's own bid check
+// stays as the backup. A broker that refuses option stop orders (Robinhood refuses them before 9:45) keeps the polled stop, retried
+// on the next lock step. VIBE_STOP_ORDERS=no turns it off.
+const STOP_ORDERS = process.env.VIBE_STOP_ORDERS !== "no";
+const OPEN_POLL_MS = 1000; // Dec 16: an open trade is checked about every second (was 2-2.5 s, and longer while the minute's work ran)    // 3:25 PM: anything still open is sold (spy0dte_safety.yml closes at 3:30 as a backup)
 // Dec 10 (user approved): the flow paper run (flow/engine.js holds paper trades to 3:50 PM) kept the bot running past 3:00 PM and the
 // job hit GitHub's 358-min limit at 3:11 PM before the trades/marks/ratchet logs and the summary were written. It now stops keeping
 // the bot alive at 2:50 PM: its open paper trades are closed at the bars when the bot finishes (flow.finish -> flatAll).
@@ -152,7 +160,7 @@ async function main() {
       pending = pending.filter((s) => lastTod(optCache[s]) < B); tries++;
       if (!pending.length || Date.now() - t0 > 20000) break;
       await guard(); // Dec 15: keep watching open trades while waiting on the option bars
-      await sleep(2500);
+      await sleep(core.open.length ? OPEN_POLL_MS : 2500);
     }
     return { waitedSec: Math.round((Date.now() - t0) / 1000), tries, missing: pending };
   }
@@ -323,7 +331,7 @@ async function main() {
   // tick: while waiting on a buy, keep watching the other open trade's +10% sell and stop
   async function waitFill(id, ms, tick = null) {
     const t0 = Date.now();
-    while (Date.now() - t0 < ms) { const o = await broker.order(id); if (o.status === "FILLED") return o; if (["REJECTED", "CANCELLED"].includes(o.status)) return o; if (tick) await tick(); await sleep(2500); }
+    while (Date.now() - t0 < ms) { const o = await broker.order(id); if (o.status === "FILLED") return o; if (["REJECTED", "CANCELLED"].includes(o.status)) return o; if (tick) await tick(); await sleep(tick && core.open.length ? OPEN_POLL_MS : 2500); }
     return broker.cancel(id); // FILLED / CANCELLED (filledQuantity says how much went through)
   }
 
@@ -563,7 +571,15 @@ async function main() {
   async function liveExit(p, why, j) {
     if (!p || p.pending || !core.open.includes(p)) return;
     let left = p.q, got = 0, value = 0;
-    if (p.half) { got = p.half.qty; value = p.half.qty * p.half.px; left = p.q - p.half.qty; why = `+10% half, runner ${why}`; }
+    if (p.stopId) { // the resting trail stop: pull it first and count anything it already sold
+      const o = await broker.cancel(p.stopId); const sid = p.stopId; p.stopId = null;
+      const f = Math.round(+o.filledQuantity || 0);
+      log(f > 0 ? "stop_order_filled" : "stop_order_cancelled", { sym: p.m.sym, id: sid, stop: p.stopOrderPx, qty: f || undefined, price: f > 0 ? +o.averagePrice : undefined, why });
+      if (f > 0) { got += f; value += f * +o.averagePrice; left -= f; }
+    }
+    if (p.maxGap != null) log("check_gap_max", { sym: p.m.sym, sec: +(p.maxGap / 1000).toFixed(1) });
+    if (p.half) { got += p.half.qty; value += p.half.qty * p.half.px; left -= p.half.qty; why = `+10% half, runner ${why}`; }
+    if (left <= 0 && got > 0) { if (p.tpId) { await broker.cancel(p.tpId).catch(() => null); p.tpId = null; } return booked(p, value / got, why, j); }
     if (p.tpId) {
       const o = await broker.cancel(p.tpId); p.tpId = null;
       const f = Math.round(+o.filledQuantity || 0);
@@ -585,6 +601,27 @@ async function main() {
   }
   function booked(p, px, why, j) { core.exitFilled(px, why, j, p); }
 
+  // the resting trail stop (see STOP_ORDERS): place it, or cancel and re-place it at the new lock. Returns "filled" when the old one
+  // already sold (the caller books it through liveExit). Refused: logged, and tried again at the next lock step.
+  async function moveStop(p, px) {
+    const qty = p.q - (p.half ? p.half.qty : p.tpId ? p.tpQ : 0);
+    if (qty <= 0) return null;
+    if (p.stopId) {
+      const o = await broker.cancel(p.stopId).catch((e) => { log("stop_order_err", { sym: p.m.sym, step: "cancel", err: String(e.message || e).slice(0, 160) }); return null; });
+      if (!o) return null; // couldn't confirm the cancel: leave it resting, try again next check
+      if (+o.filledQuantity > 0) return "filled";
+      p.stopId = null;
+    }
+    try {
+      p.stopId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "STOP", qty, stop: px, openClose: "CLOSE" });
+      const first = p.stopOrderPx == null; p.stopOrderPx = px;
+      log(first ? "stop_order_placed" : "stop_order_moved", { sym: p.m.sym, qty, stop: px, lock_pct: p.rat.lock });
+      const o = await broker.order(p.stopId).catch(() => null);
+      if (o && o.status === "REJECTED") { log("stop_order_refused", { sym: p.m.sym, stop: px, reason: o.rejectReason || "", note: "polled stop stays on; retried at the next lock step" }); p.stopId = null; p.stopOrderPx = null; p.stopRefusedLock = p.rat.lock; }
+    } catch (e) { p.stopId = null; p.stopOrderPx = null; p.stopRefusedLock = p.rat.lock; log("stop_order_refused", { sym: p.m.sym, stop: px, err: String(e.message || e).slice(0, 160), note: "polled stop stays on; retried at the next lock step" }); }
+    return null;
+  }
+
   // every open trade: its +10% sell, the -25% stop on the live bid, the 60-min clock, the 3:25 close (skip: the one being bought)
   async function checkPos(tod, skip = null) {
     for (const p of core.open.slice()) if (p !== skip && !p.pending && !p.exiting) await checkOne(p, tod);
@@ -592,6 +629,14 @@ async function main() {
   async function checkOne(p, tod) {
     if (p.rat) {
       const X = rb.setups.find((s) => s.id === p.s.id).exit, R = X.ratchet, A = p.rat, mins = (Date.now() - p.openedAt) / 60000;
+      const nowMs = Date.now(); if (p.lastCheck) p.maxGap = Math.max(p.maxGap || 0, nowMs - p.lastCheck); p.lastCheck = nowMs;
+      // the resting trail stop went off at the broker: book it (liveExit pulls the rest and counts its fill). Its status is read every
+      // 10 s, or every check once the last bid seen was within 3% of the stop (one broker call per second per trade is too many).
+      if (p.stopId && (nowMs - (p.stopPolled || 0) >= 10000 || (p.lastBid && p.lastBid <= p.stopOrderPx * 1.03))) {
+        p.stopPolled = nowMs;
+        const so = await broker.order(p.stopId).catch(() => null);
+        if (so && (so.status === "FILLED" || +so.filledQuantity > 0)) { p.exiting = true; return liveExit(p, `ratchet +${A.lock}% (stop order)`); }
+      }
       if (p.tpId) { // the +10% half (split): once it fills, only the runner is left on the ratchet
         const o = await broker.order(p.tpId);
         if (o.status === "FILLED") { p.tpId = null; p.half = { qty: p.tpQ, px: +o.averagePrice }; log("split_half_sold", { sym: p.m.sym, qty: p.tpQ, price: +o.averagePrice, runner: p.q - p.tpQ, note: "runner rides the ratchet" });
@@ -600,11 +645,12 @@ async function main() {
       }
       const q = await quote(p.m.sym).catch(() => null);
       if (q && q.bid > 0) {
-        const g = (q.bid / p.fillPx - 1) * 100;
+        const g = (q.bid / p.fillPx - 1) * 100; p.lastBid = q.bid;
         A.best = Math.max(A.best, g);
         if (!A.armed && g >= R.arm_pct) { A.armed = true; log("ratchet_armed", { sym: p.m.sym, bid: q.bid, gain_pct: r2(g) }); }
         if (A.armed) { const lock = R.step_pct * Math.floor(A.best / R.step_pct) - R.step_pct; if (A.lock == null || lock > A.lock) { A.lock = lock; A.stopPx = Math.max(A.stopPx, p.fillPx * (1 + lock / 100)); log("ratchet_lock", { sym: p.m.sym, best_pct: r2(A.best), lock_pct: lock, stop: r2(A.stopPx) }); } }
         if (q.bid <= A.stopPx) { p.exiting = true; return liveExit(p, A.armed ? `ratchet +${A.lock}%` : `stop -${X.stop_pct}%`); }
+        if (A.armed && STOP_ORDERS && r2(A.stopPx) !== p.stopOrderPx && p.stopRefusedLock !== A.lock) { const r = await moveStop(p, r2(A.stopPx)); if (r === "filled") { p.exiting = true; return liveExit(p, `ratchet +${A.lock}% (stop order)`); } }
       }
       if (!A.armed && R.cut_min && mins >= R.cut_min) { p.exiting = true; return liveExit(p, `${R.cut_min} min, never +${R.arm_pct}%`); }
       if (mins >= (X.hold_min || 60) + 2) { p.exiting = true; return liveExit(p, `${X.hold_min || 60} min (clock)`); }
@@ -740,7 +786,7 @@ async function main() {
     }
     const tod = et().min - 570;
     if (tod > MARKS_UNTIL && !core.open.length && !rest && !core.watches.some((w) => w.state === "watching") && !(degen && degen.active()) && !(flow && tod <= FLOW_UNTIL && flow.active())) break;
-    await sleep((LIVE && (core.open.length || rest || shadowsActive())) || (degen && degen.active()) ? 2000 : 5000);
+    await sleep(LIVE && core.open.length ? OPEN_POLL_MS : (LIVE && (rest || shadowsActive())) || (degen && degen.active()) ? 2000 : 5000);
   }
   for (const x of shadows) for (const v of [...(x.extra ? [x.extra.trail, x.extra.red] : []), ...(x.tp ? [x.tp] : [])]) if (!v.done) { v.done = true; v.why = "bot stopped"; v.pct = ""; }
   for (const x of shadows) if (!x.done) { x.done = true; x.why = "bot stopped"; x.pct = ""; log("ratchet_shadow", { setup: x.setup, t: x.t, sym: x.sym, fill: x.fill, armed: x.armed, best_seen_pct: +x.best.toFixed(1), why: x.why }); }
