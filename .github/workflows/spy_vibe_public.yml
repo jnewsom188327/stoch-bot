@@ -54,7 +54,7 @@ jobs:
           VIBE_SYM: SPY
           VIBE_BROKER: public
           VIBE_DIR: vibe_spy_pub
-          VIBE_LIVE: ${{ vars.SPY_PUB_LIVE }}
+          VIBE_LIVE: "no"   # Dec 16 close (user: "combine all to Robinhood"): its setups trade in the Robinhood bot now; this one runs on paper for comparison (was vars.SPY_PUB_LIVE)
           VIBE_MAX_CONTRACTS: ${{ vars.SPY_PUB_MAX_CONTRACTS || '2' }}   # Dec 13 (user): 2 contracts max for now (backtest worst drop 22% vs 52% at 3+); raise as the account grows
           VIBE_MAX_OPEN: "1"
           DEGEN: "no"   # the degen / flow paper runs belong to the Robinhood SPY bot

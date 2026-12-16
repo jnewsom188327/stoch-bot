@@ -17,6 +17,9 @@ const DISABLED = {
   dot_put_shrink_day: "log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)",
   // Dec 15 close (user: "all the trend and reversal great A+ setups"; A+ = 90%+ and 9 of the last 10): 88%, 7 of the last 10.
   dot_put_runfg: "back burner from Dec 16 (88% all days, 7 of the last 10)",
+  // Dec 16 close (user approved the review's list): under A+ (94% all days but 8 of the last 10), cold (3 of 5 last 5 days, p=0.02).
+  // Live Dec 16 1 of 1 (+$30). swing_put keeps trading. Back to live at 9 of the last 10.
+  swing_call: "back burner from Dec 17 (94% all days, 8 of the last 10; cold 3 of 5 last 5 days)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {
