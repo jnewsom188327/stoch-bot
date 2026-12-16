@@ -1,6 +1,6 @@
 {
   "name": "Vibe trader rulebook",
-  "version": "2026-12-01 v2 (picked on all of Nov 3-30) · Dec 16: Swing Break 12-3 PM added, 2-loss day stop off",
+  "version": "2026-12-01 v2 (picked on all of Nov 3-30) · Dec 16: Swing Break 12-3 PM added, 2-loss day stop off · put_pane_trend_cvf added, put_pane_trend2 back (1 contract each)",
   "built_from": "Every white dot, pane arrow and arrow on Nov 3 - Nov 30, 2026 (19 days: sell-offs, trend days up, chop), all days used to pick. Win = hit +10% before -25%. 1 strike out of the money, 0DTE SPY. Each setup needed 85%+ on 15+ trades over 6+ days.",
   "mode": "dry_run",
   "mode_note": "Set to live only when the user says so.",
@@ -564,7 +564,8 @@
         "wait_max_min": 5
       },
       "size": {
-        "base": "full"
+        "base": "full",
+        "max_contracts": 1
       },
       "exit": {
         "stop_pct": 50,
@@ -582,7 +583,8 @@
         }
       },
       "evidence": "On their own: SPY 19/21 (90%), QQQ 28/32 (88%). Account: 10/12 SPY, 9/11 QQQ.",
-      "added": "2026-12-02 (with-trend; held on SPY and QQQ)"
+      "added": "2026-12-02 (with-trend; held on SPY and QQQ)",
+      "back_on": "2026-12-16 at 1 contract: 49/51 (96%) all saved days, 10 of the last 10"
     },
     {
       "id": "spy_pane_put_strong",
@@ -848,6 +850,51 @@
         "max_contracts": 1
       },
       "added": "2026-12-16 (user: 'Yes. Add it please.' then '1 contract please.'): 1 contract until proven"
+    },
+    {
+      "id": "put_pane_trend_cvf",
+      "name": "Put-chart pane puts · trend line your way + Clean VF not against · first green close",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "trend_your_way",
+        "cvf_ok"
+      ],
+      "window": [
+        "09:45",
+        "13:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "evidence": "Log-only from Dec 2: 26/30 new trades (87%, likely 70-95%); 39/41 before Dec 2.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 20,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": true
+        }
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-16 (user: \"Put whatever is efficient live please. We need lots of variables that work.\"): 1 contract until proven"
     }
   ],
   "priority": [
@@ -868,7 +915,8 @@
     "put_pane_strong_cvf",
     "put_pane_strong_dot_rh",
     "swing_call",
-    "swing_put"
+    "swing_put",
+    "put_pane_trend_cvf"
   ],
   "priority_note": "If two setups fire in the same minute, take the first in this list. The with-trend setups (added Dec 2) come after the reversal setups.",
   "not_traded": {

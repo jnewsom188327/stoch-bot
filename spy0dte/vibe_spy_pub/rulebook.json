@@ -90,7 +90,9 @@
     "rs_pane_put",
     "put_pane_strong_dot",
     "dot_put_trend_fg_pub",
-    "spy_pane_call_otw"
+    "spy_pane_call_otw",
+    "dot_put_ranhard_fg_pub",
+    "put_pane_vfrev_two_pub"
   ],
   "priority_note": "Same signal on every mark kind: the first mark in time wins.",
   "nightly_review": "After the close, re-score every mark of the day with these rules, list what each setup did, flag any setup under 80% on its last 10 trades (drop to half size, or log only under 70%), and propose new combos only once they reach 85%+ on 15+ trades across 5+ days. The user approves any rule change.",
@@ -475,6 +477,93 @@
         "max_contracts": 1
       },
       "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
+    },
+    {
+      "id": "dot_put_ranhard_fg_pub",
+      "name": "White dot puts · SPY ran hard + fear/greed 80+ · dip then green",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "ran_hard",
+        "fg80"
+      ],
+      "window": [
+        "09:45",
+        "15:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "dip_then_green",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 15
+      },
+      "evidence": "Review scan Dec 15: 52/52, 19 days, last 10 10/10, adds 10 trades the current setups miss (picked on the same days).",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120,
+        "cut_if_not_green_by_min": null
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-16 (user: \"Put whatever is efficient live please. We need lots of variables that work.\"): 1 contract until proven"
+    },
+    {
+      "id": "put_pane_vfrev_two_pub",
+      "name": "Put-chart pane puts · Vix Fix reversal + both charts · first green close",
+      "trigger": {
+        "mark": "pane arrow",
+        "chart": "put",
+        "side": "put"
+      },
+      "require": [
+        "vixfix_reversal",
+        "two_charts"
+      ],
+      "window": [
+        "09:45",
+        "15:00"
+      ],
+      "veto": [],
+      "entry": {
+        "type": "first_green_close",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 10
+      },
+      "evidence": "Review scan Dec 15: 39/39, 18 days, last 10 10/10, adds 10 trades the current setups miss (picked on the same days).",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30
+        },
+        "hold_min": 120,
+        "cut_if_not_green_by_min": null
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-16 (user: \"Put whatever is efficient live please. We need lots of variables that work.\"): 1 contract until proven"
     }
   ],
   "exit_note_dec15": "Dec 15 (user: 'selling one contract at 10% and the other on ratchet on everything'): with 2+ contracts, half (rounded up) rests at +10% right after the fill and the rest rides the ratchet; once the +10% half fills the runner's ratchet is armed (stop locks +5%). The -stop, 30-min cut, clock and 3:25 close sell whatever is still held. 1 contract: the whole trade rides the ratchet, as before.",
