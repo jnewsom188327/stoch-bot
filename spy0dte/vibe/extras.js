@@ -36,6 +36,25 @@ function chartAt(bars, ts, isOpt, d) {
   };
 }
 
+// ATR / 9 EMA at time ts (Dec 16, log-only, user: "atr ... option chart 9 ema"): ATR(14) as % of price, close vs its 9 EMA (%),
+// the 9 EMA's slope over 3 bars (%), and this bar's ATR vs the day's average ATR so far. Option bars: traded minutes only.
+function techAt(bars, ts, isOpt) {
+  if (!bars || !bars.length) return null;
+  const B = bars.filter((b) => coreT(b) <= ts && (!isOpt || +b.volume > 0)).map((b) => [+b.open, +b.high, +b.low, +b.close]);
+  if (B.length < 15) return null;
+  const tr = B.map((b, i) => { const pc = i ? B[i - 1][3] : b[0]; return Math.max(b[1] - b[2], Math.abs(b[1] - pc), Math.abs(b[2] - pc)); });
+  const atr = tr.map((_, i) => { const w = tr.slice(Math.max(0, i - 13), i + 1); return w.reduce((a, x) => a + x, 0) / w.length; });
+  const k = 2 / 10; let e = null; const ema = B.map((b) => (e = e == null ? b[3] : b[3] * k + e * (1 - k)));
+  const n = B.length - 1, c = B[n][3], dayAtr = atr.reduce((a, x) => a + x, 0) / atr.length;
+  return { atr_pct: r2((atr[n] / c) * 100), ema9_dist_pct: r2((c / ema[n] - 1) * 100), ema9_slope_pct: r2((ema[n] / ema[n - 3] - 1) * 100), atr_vs_day: r2(atr[n] / dayAtr) };
+}
+// Williams Vix Fix on VIX (or VIX1D) itself: (highest close of 22 bars - this low) / that highest * 100, plus the 15-min change
+function wvfOf(bars) {
+  if (!bars || bars.length < 22) return { wvf: null, chg15: null };
+  const n = bars.length - 1, hi = Math.max(...bars.slice(n - 21).map((b) => +b.close));
+  return { wvf: r2(((hi - +bars[n].low) / hi) * 100), chg15: bars.length > 15 ? r2(+bars[n].close - +bars[n - 15].close) : null };
+}
+
 function chartExtras(day, m, spyBars, paneOpt, optBars) {
   const d = m.s === "C" ? 1 : -1;
   const close = (() => { const b = spyBars.filter((x) => coreT(x) <= m.ts).pop(); return b ? +b.close : m.px; })();
@@ -44,7 +63,9 @@ function chartExtras(day, m, spyBars, paneOpt, optBars) {
   const cs = osi("C", Math.floor(close) + 1), ps = osi("P", Math.ceil(close) - 1);
   const get = (s) => (paneOpt && paneOpt[s]) || optBars(s);
   const spy = chartAt(spyBars, m.ts, false, d);
-  return { spy, call: chartAt(get(cs), m.ts, true, d), put: chartAt(get(ps), m.ts, true, d), option_over_trend_line: (chartAt(get(m.sym), m.ts, true, d) || {}).over_trend_line ?? null };
+  let tech = null;
+  try { const o = techAt(get(m.sym), m.ts, true) || {}, u = techAt(spyBars, m.ts, false) || {}; tech = { opt_atr_pct: o.atr_pct, opt_ema9_dist_pct: o.ema9_dist_pct, opt_ema9_slope_pct: o.ema9_slope_pct, und_atr_vs_day: u.atr_vs_day }; } catch { tech = null; }
+  return { spy, call: chartAt(get(cs), m.ts, true, d), put: chartAt(get(ps), m.ts, true, d), option_over_trend_line: (chartAt(get(m.sym), m.ts, true, d) || {}).over_trend_line ?? null, tech };
 }
 
 // ---------- GEX: the repo's gex_logger.py (Alpaca), run in the background at most every 5 minutes ----------
@@ -90,10 +111,10 @@ async function marketExtras(api, day, spot, B, closedOnly, nowReal, cache, sym =
     out.flow = { strikes: `${K0 - 2}-${K0 + 2}`, ...tot, put_call_vol_5: tot.call.v5 ? r2(tot.put.v5 / tot.call.v5) : null, put_call_vol_15: tot.call.v15 ? r2(tot.put.v15 / tot.call.v15) : null };
   } catch (e) { out.flow = { err: String(e.message).slice(0, 80) }; }
   for (const [k, sym] of [["vix", "VIX"], ["vix1d", "VIX1D"]]) {
-    try { const b = closedOnly(await api.bars(sym, "INDEX"), nowReal); out[k] = b.length ? +b[b.length - 1].close : null; } catch { out[k] = null; }
+    try { const b = closedOnly(await api.bars(sym, "INDEX"), nowReal); out[k] = b.length ? +b[b.length - 1].close : null; const w = wvfOf(b); out[k + "_wvf"] = w.wvf; out[k + "_chg15"] = w.chg15; } catch { out[k] = null; }
   }
   cache.B = B; cache.v = out;
   return out;
 }
 
-module.exports = { chartExtras, marketExtras, Gex };
+module.exports = { chartExtras, marketExtras, Gex, techAt, wvfOf };

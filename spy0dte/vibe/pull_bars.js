@@ -35,7 +35,13 @@ async function pull(api, day) {
       if (rows.length) opt[sym] = rows;
     }
   }
-  return { day, feed: "public (pulled after the close by spy0dte/vibe/pull_bars.js)", spy, opt };
+  // Dec 16 (user: Vix Fix of the actual VIX / VIX1D): their 1-minute bars too, same row format as spy. Never fails the pull.
+  const idx = {};
+  for (const k of ["VIX", "VIX1D"]) {
+    try { idx[k.toLowerCase()] = (await api.bars(k, "INDEX")).filter((b) => String(b.timestamp).slice(0, 10) === day).map((b) => [String(b.timestamp), +b.open, +b.high, +b.low, +b.close]); }
+    catch { idx[k.toLowerCase()] = []; }
+  }
+  return { day, feed: "public (pulled after the close by spy0dte/vibe/pull_bars.js)", spy, opt, ...idx };
 }
 
 async function main() {

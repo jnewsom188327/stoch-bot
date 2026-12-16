@@ -794,7 +794,7 @@ const EXTRA_COLS = ["spy_bg", "call_bg", "put_bg", "spy_trend", "spy_over_tl", "
   "spy_cvf_fear", "spy_cvf_greed", "call_cvf_fear", "call_cvf_greed", "put_cvf_fear", "put_cvf_greed", "ttm_squeeze", "ttm_mom",
   "gex_net", "gex_zero", "gex_call_wall", "gex_put_wall", "to_zero_gamma", "to_call_wall", "to_put_wall",
   "flow_call_vol5", "flow_put_vol5", "flow_call_vol15", "flow_put_vol15", "flow_call_prem5", "flow_put_prem5", "flow_call_prem15", "flow_put_prem15", "vix", "vix1d"];
-const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit", "seen_late_min"];
+const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit", "seen_late_min", "opt_atr_pct", "opt_ema9_dist_pct", "opt_ema9_slope_pct", "und_atr_vs_day", "vix_wvf", "vix_chg15", "vix1d_wvf"];
 const csvq = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function flat(r) {
   const x = r.extras || {}, rv = (r.raw && r.raw.rv) || {}, c = (k) => x[k] || {}, f = x.flow || {}, g = x.gex || {};
@@ -809,6 +809,8 @@ function flat(r) {
     flow_call_prem5: (f.call || {}).p5, flow_put_prem5: (f.put || {}).p5, flow_call_prem15: (f.call || {}).p15, flow_put_prem15: (f.put || {}).p15, vix: x.vix, vix1d: x.vix1d,
     mark_price: r.vm ? r.vm.e : r.mark_price, under_3: r.vm && r.vm.e != null ? (r.vm.e < 3 ? 1 : 0) : "",
     spread_entry: r.spread_entry, spread_exit: r.trade ? r.trade.spreadOut : r.spread_exit,
+    opt_atr_pct: (x.tech || {}).opt_atr_pct, opt_ema9_dist_pct: (x.tech || {}).opt_ema9_dist_pct, opt_ema9_slope_pct: (x.tech || {}).opt_ema9_slope_pct,
+    und_atr_vs_day: (x.tech || {}).und_atr_vs_day, vix_wvf: x.vix_wvf, vix_chg15: x.vix_chg15, vix1d_wvf: x.vix1d_wvf,
   };
 }
 function writeMarksLog(rows) {
