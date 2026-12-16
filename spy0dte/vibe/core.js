@@ -203,9 +203,11 @@ class VibeCore {
         // be_pct (Dec 16 close): break-even floor once the trade has been +be_pct, before the ratchet arms
         const R = x.ratchet, lock = p.rArmed ? (R.step_pct * Math.floor((p.rBest * 100) / R.step_pct) - R.step_pct) / 100 : p.rBe ? 0 : -sl;
         if (L(j) <= lock) return this.exit(out, j, p.rArmed ? lock : p.rBe ? -0.01 / base : -sl - 0.01 / base, p.rArmed ? `ratchet +${Math.round(lock * 100)}%` : p.rBe ? "floor 0%" : `stop -${x.stop_pct}%`);
-        if (R.take_all_pct && H(j) >= R.take_all_pct / 100) return this.exit(out, j, R.take_all_pct / 100, `+${R.take_all_pct}%`); // resting take-profit
+        if (R.take_all_pct && !R.fast_min && H(j) >= R.take_all_pct / 100) return this.exit(out, j, R.take_all_pct / 100, `+${R.take_all_pct}%`); // resting take-profit
+        if (p.rTake && H(j) >= R.take_all_pct / 100) return this.exit(out, j, R.take_all_pct / 100, `+${R.take_all_pct}% (slow)`);
         p.rBest = Math.max(p.rBest || 0, H(j));
-        if (R.be_pct && !p.rBe && p.rBest * 100 >= R.be_pct) p.rBe = true;
+        if (R.be_pct && !p.rBe && p.rBest * 100 >= R.be_pct) { p.rBe = true; // speed rule: +be_pct after fast_min minutes = sell all at +take_all_pct
+          if (R.fast_min && R.take_all_pct && j - (p.iFill ?? p.i) > R.fast_min) { p.rTake = true; if (H(j) >= R.take_all_pct / 100) return this.exit(out, j, R.take_all_pct / 100, `+${R.take_all_pct}% (slow)`); } }
         if (!p.rArmed && p.rBest * 100 >= R.arm_pct) p.rArmed = true;
         if (!p.rArmed && !p.rBe && R.cut_min && j - (p.iFill ?? p.i) >= R.cut_min) return this.exit(out, j, C(j), `${R.cut_min} min, never +${R.be_pct || R.arm_pct}%`);
         if (j === end - 1) return this.exit(out, j, C(j), `${hold} min`);

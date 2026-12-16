@@ -338,7 +338,10 @@ async function main() {
     if (X.ratchet && (!X.ratchet.runner_only || p.q >= 2)) {
       p.rat = { armed: false, best: -1e9, stopPx: p.fillPx * (1 - X.stop_pct / 100), lock: null };
       p.openedAt = Date.now();
-      if (X.ratchet.take_all_pct) { // TAKE PROFIT (Dec 16 close, user: "see profit take profit"): every contract rests at +take_all_pct;
+      if (X.ratchet.take_all_pct && X.ratchet.fast_min) { // SPEED RULE (Dec 16 close): the +10% sell waits until we know the speed (checkOne)
+        p.tpAll = true; p.tpLater = true;
+        log("speed_rule", { sym: p.m.sym, note: `+${X.ratchet.be_pct}% within ${X.ratchet.fast_min} min = ride the trail, later = sell all at +${X.ratchet.take_all_pct}%` });
+      } else if (X.ratchet.take_all_pct) { // TAKE PROFIT (Dec 16 close, user: "see profit take profit"): every contract rests at +take_all_pct;
         // the -stop / break-even floor (be_pct) / ratchet lock still watch the bid underneath it (liveExit pulls this sell first)
         p.tpPx = Math.ceil(p.fillPx * (1 + X.ratchet.take_all_pct / 100) * 100 - 1e-6) / 100; p.tpQ = p.q; p.tpAll = true;
         p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
@@ -610,7 +613,14 @@ async function main() {
         A.best = Math.max(A.best, g);
         // FLOOR (Dec 16 close, user: "once we go past 5-10 ... a very hard floor to not go red"): once the bid is +be_pct (7%), the stop
         // moves to the fill (break-even); at +arm (10%) the ratchet locks +5% and steps up as before. A watched stop: a fast drop can sell a little under.
-        if (R.be_pct && !A.be && g >= R.be_pct) { A.be = true; A.stopPx = Math.max(A.stopPx, p.fillPx); log("ratchet_floor", { sym: p.m.sym, bid: q.bid, gain_pct: r2(g), stop: r2(A.stopPx) }); }
+        if (R.be_pct && !A.be && g >= R.be_pct) { A.be = true; A.stopPx = Math.max(A.stopPx, p.fillPx); log("ratchet_floor", { sym: p.m.sym, bid: q.bid, gain_pct: r2(g), stop: r2(A.stopPx), mins: r2(mins) });
+          // SPEED RULE (Dec 16 close, user: "the speed at which it reaches 7%. Right away prolly got more juice. Takes a while ... prolly take it"):
+          // +be_pct within fast_min minutes of the fill = ride the floor + trail; slower = every contract rests a +take_all_pct sell now
+          if (p.tpLater) { p.tpLater = false;
+            if (mins <= R.fast_min) log("speed_fast", { sym: p.m.sym, mins: r2(mins), note: "rides the trail" });
+            else { p.tpPx = Math.ceil(p.fillPx * (1 + R.take_all_pct / 100) * 100 - 1e-6) / 100; p.tpQ = p.q;
+              p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
+              log("speed_slow", { sym: p.m.sym, mins: r2(mins), note: `sell all at +${R.take_all_pct}%`, limit: p.tpPx }); } } }
         if (!A.armed && g >= R.arm_pct) { A.armed = true; log("ratchet_armed", { sym: p.m.sym, bid: q.bid, gain_pct: r2(g) }); }
         if (A.armed) { const lock = R.step_pct * Math.floor(A.best / R.step_pct) - R.step_pct; if (A.lock == null || lock > A.lock) { A.lock = lock; A.stopPx = Math.max(A.stopPx, p.fillPx * (1 + lock / 100)); log("ratchet_lock", { sym: p.m.sym, best_pct: r2(A.best), lock_pct: lock, stop: r2(A.stopPx) }); } }
         if (q.bid <= A.stopPx) { p.exiting = true; return liveExit(p, A.armed ? `ratchet +${A.lock}%` : A.be ? "floor 0%" : `stop -${X.stop_pct}%`); }
