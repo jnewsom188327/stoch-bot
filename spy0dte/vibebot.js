@@ -87,6 +87,14 @@ function saveState(st) { fs.writeFileSync(STATE, JSON.stringify(st, null, 1)); }
 async function main() {
   fs.mkdirSync(path.join(DIR, "logs"), { recursive: true });
   const T0 = et(), day = T0.day;
+  // JOB LIMIT (Dec 17): GitHub ends a job 358 min after it starts (timeout-minutes; 360 is GitHub's cap). Dec 17 the job started
+  // 9:11 AM, was killed about 3:10 PM, and the safety step sold the two open trades (swing_put, rs_dot_put) before the bot's 3:25
+  // close: -$97, with no exit in the bot's log. The bot now closes everything itself 10 min before the job ends (setup takes ~2 min,
+  // the save/summary steps need the rest), and buys nothing in the last 35 min before that, so a trade has time to work.
+  const START_TOD = T0.min - 570, JOB_MIN = +process.env.VIBE_JOB_MIN || 358;
+  const CLOSE_TOD = Math.min(HARD_CLOSE, START_TOD + JOB_MIN - 12), LAST_ENTRY_TOD = CLOSE_TOD - 35;
+  const hmOf = (tod) => { const m = tod + 570, h = Math.floor(m / 60); return `${h > 12 ? h - 12 : h}:${String(m % 60).padStart(2, "0")}`; };
+  const CLOSE_WHY = `${hmOf(CLOSE_TOD)} PM close`;
   const logFile = path.join(DIR, "logs", `${day}.jsonl`);
   const events = [];
   const log = (event, data = {}) => {
@@ -195,7 +203,7 @@ async function main() {
   const metaOf = (p) => { const k = mkey(p.m, p.s.id); if (!meta.has(k)) meta.set(k, { m: p.m }); return meta.get(k); };
 
   // DEGEN DRY RUN (Dec 3, paper only, SPY only, never orders): spy0dte/degen/shadow.js. Every call is fenced off so it can never stop the bot.
-  const degen = SYM === "SPY" && process.env.DEGEN !== "no" ? new DegenShadow({ day, log, quote, bars: (s) => optCache[s] || null, hardClose: HARD_CLOSE }) : null;
+  const degen = SYM === "SPY" && process.env.DEGEN !== "no" ? new DegenShadow({ day, log, quote, bars: (s) => optCache[s] || null, hardClose: CLOSE_TOD }) : null;
   // FLOW SCALPER PAPER RUN (Dec 8, paper only, SPY and QQQ, never orders): spy0dte/flow. Fenced off like degen; runs after the orders.
   const flow = process.env.FLOW !== "no" ? new FlowShadow({ day, dir: DIR, log, bars: (s) => optCache[s] || null }) : null;
   const flowSafe = (f) => { if (!flow) return; try { f(); } catch (e) { log("flow_err", { err: String((e && e.message) || e).slice(0, 160) }); } };
@@ -396,7 +404,7 @@ async function main() {
         const g = (q.bid / x.fill - 1) * 100;
         // BID PATH (Dec 10, log-only): per minute since the fill, the lowest/highest bid and highest ask this bot polled (every ~2 s) -> bidpath_log.csv
         if (x.path) { const mk = Math.floor((Date.now() - x.at) / 60000); let c = x.path.get(mk); if (!c) { c = { bidLo: q.bid, bidHi: q.bid, askHi: q.ask, n: 0 }; x.path.set(mk, c); } c.bidLo = Math.min(c.bidLo, q.bid); c.bidHi = Math.max(c.bidHi, q.bid); c.askHi = Math.max(c.askHi, q.ask || 0); c.n++; }
-        const mins = (Date.now() - x.at) / 60000, timeUp = mins >= 60 ? "60 min" : tod >= HARD_CLOSE ? "3:25 PM close" : null;
+        const mins = (Date.now() - x.at) / 60000, timeUp = mins >= 60 ? "60 min" : tod >= CLOSE_TOD ? CLOSE_WHY : null;
         if (!x.done) {
           x.best = Math.max(x.best, g);
           if (!x.armed && g >= RATCHET_ARM_PCT) { x.armed = true; x.armedAt = Date.now(); }
@@ -503,6 +511,12 @@ async function main() {
     if (core.slotsFull() || rest) return;
     for (const w of core.activeRests().sort((a, b) => a.pr - b.pr)) {
       if (core.restSkip(w, T)) continue;
+      if (T >= LAST_ENTRY_TOD) { // JOB LIMIT (Dec 17): no new resting bids this close to the bot's own close
+        w.state = "done"; const why = `after ${hmOf(LAST_ENTRY_TOD)}: the job closes everything at ${hmOf(CLOSE_TOD)}`;
+        log("rule_skip", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, why });
+        const row = rows.get(w.m.id); if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${w.s.id}: after ${hmOf(LAST_ENTRY_TOD)} (job limit)`;
+        continue;
+      }
       // 5% under the mark's price. A mark that reached the bot late (Dec 4 QQQ: a pane mark seen 2 bars late, the put had run ~20%)
       // would otherwise be priced off the live quote and chase the run: never bid above 5% under the option's close at the mark minute.
       const ruleE = closeAt(w.m.sym, w.m.tod), base = ruleE > 0 && ruleE < w.m.e ? ruleE : w.m.e;
@@ -673,7 +687,7 @@ async function main() {
       }
       if (!A.armed && !A.be && R.cut_min && mins >= R.cut_min) { p.exiting = true; return liveExit(p, `${R.cut_min} min, never +${R.be_pct || R.arm_pct}%`); }
       if (mins >= (X.hold_min || 60) + 2) { p.exiting = true; return liveExit(p, `${X.hold_min || 60} min (clock)`); }
-      if (tod >= HARD_CLOSE) { p.exiting = true; return liveExit(p, "3:25 PM close"); }
+      if (tod >= CLOSE_TOD) { p.exiting = true; return liveExit(p, CLOSE_WHY); }
       return;
     }
     if (p.tpId) {
@@ -690,7 +704,7 @@ async function main() {
       if (q && q.bid > 0 && q.bid <= p.fillPx) { p.exiting = true; return liveExit(p, "back to the fill"); }
       if (b && b.timestamp !== p.runFrom && +b.close < +b.open) { p.exiting = true; return liveExit(p, "first red 1-min bar"); }
       if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) { p.exiting = true; return liveExit(p, "60 min (clock)"); }
-      if (tod >= HARD_CLOSE) { p.exiting = true; return liveExit(p, "3:25 PM close"); }
+      if (tod >= CLOSE_TOD) { p.exiting = true; return liveExit(p, CLOSE_WHY); }
       return;
     }
     // the -25% stop on the live bid, every few seconds (the bar check alone sold at -35% on Dec 1)
@@ -698,7 +712,7 @@ async function main() {
     const q = await quote(p.m.sym).catch(() => null);
     if (q && q.bid > 0 && q.bid <= stopPx) { p.exiting = true; log("stop_hit", { sym: p.m.sym, bid: q.bid, stop: +stopPx.toFixed(2), note: "bid at/under the stop" }); return liveExit(p, `stop -${Math.round((1 - stopPx / p.fillPx) * 100)}%`); }
     if (p.openedAt && Date.now() - p.openedAt > 62 * 60000) return liveExit(p, "60 min (clock)");
-    if (tod >= HARD_CLOSE) return liveExit(p, "3:25 PM close");
+    if (tod >= CLOSE_TOD) return liveExit(p, CLOSE_WHY);
   }
 
   async function handle(a) {
@@ -720,6 +734,11 @@ async function main() {
         log("order_tp_DRY", { sym: a.w.m.sym, qty: a.q, limit: Math.ceil(a.px * 1.1 * 100 - 1e-6) / 100 });
         return;
       }
+      if ((et().min - 570) >= LAST_ENTRY_TOD) { // JOB LIMIT: too close to the bot's own close for the trade to work
+        log("entry_skip", { setup: a.w.s.id, mark: a.w.m.t, why: `after ${hmOf(LAST_ENTRY_TOD)}: the job closes everything at ${hmOf(CLOSE_TOD)}` });
+        if (row) row.skip = (row.skip ? row.skip + " · " : "") + `${a.w.s.id}: after ${hmOf(LAST_ENTRY_TOD)} (job limit)`;
+        return core.entryFailed(`after ${hmOf(LAST_ENTRY_TOD)} (job limit)`);
+      }
       return liveEnter(a);
     }
     if (a.type === "exit") {
@@ -732,7 +751,7 @@ async function main() {
   const endMin = half ? 12 * 60 + 55 : 15 * 60 + 26;
   let lastBarT = 0, error = null, sawToday = false;
   while (et().min < 9 * 60 + 25) await sleep(5000);
-  log("watching", { entries: "9:45 AM - 1:00 PM", marks_logged_until: "3:00 PM" });
+  log("watching", { entries: "9:45 AM - 1:00 PM", marks_logged_until: "3:00 PM", job_started: T0.hms, last_entry: hmOf(LAST_ENTRY_TOD), close_all: hmOf(CLOSE_TOD) });
   while (et().min < endMin) {
     try {
       const nowReal = Math.floor(Date.now() / 1000), t = et();
