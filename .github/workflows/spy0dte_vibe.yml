@@ -63,7 +63,13 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'run' }}
           RESTART: ${{ github.event.inputs.restart || 'no' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
-        run: node spy0dte/vibebot.js
+        run: |
+          # 1DTE paper twin (quotes only, no orders): runs beside the bot, reads its log. It can never change the bot's result.
+          W=""
+          if [ "$MODE" = "run" ]; then node spy0dte/twin_1dte/watch.js > /tmp/twin.log 2>&1 & W=$!; fi
+          rc=0; node spy0dte/vibebot.js || rc=$?
+          if [ -n "$W" ]; then kill "$W" 2>/dev/null || true; timeout 30 tail --pid="$W" -f /dev/null || true; tail -20 /tmp/twin.log || true; fi
+          exit $rc
       - name: If the bot crashed or was cancelled, close everything now
         # The -25% stop lives inside the running bot (Robinhood holds only the +10% sell), so if the job dies mid-trade
         # nothing protects the position. This runs the safety close right away: cancels open orders, sells at the bid.
@@ -84,7 +90,7 @@ jobs:
           git config user.email "spy0dte-bot@users.noreply.github.com"
           # Dec 15: one path at a time. A single git add with a missing path (bidpath_log.csv on a day with no shadowed trade) adds
           # NOTHING, and the error was hidden: Dec 10, 11 and 14 were never saved (trades, logs, summaries, the Robinhood login).
-          for p in spy0dte/vibe/state.json spy0dte/vibe/trades.csv spy0dte/vibe/marks_log.csv spy0dte/vibe/ratchet_log.csv spy0dte/vibe/bidpath_log.csv spy0dte/vibe/summaries spy0dte/vibe/logs spy0dte/vibe/flow spy0dte/degen spy0dte/rh_tokens.enc; do
+          for p in spy0dte/vibe/state.json spy0dte/vibe/trades.csv spy0dte/vibe/marks_log.csv spy0dte/vibe/ratchet_log.csv spy0dte/vibe/bidpath_log.csv spy0dte/vibe/summaries spy0dte/vibe/logs spy0dte/vibe/flow spy0dte/degen spy0dte/twin_1dte spy0dte/rh_tokens.enc; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if ! git diff --cached --quiet; then
