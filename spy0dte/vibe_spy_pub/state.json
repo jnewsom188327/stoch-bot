@@ -1,5 +1,5 @@
 {
- "balance": 994.12,
+ "balance": 965.8729999999999,
  "trades": [
   {
    "id": "2026-12-11|10:23|P|put|P",
@@ -704,15 +704,61 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 1.13
+  },
+  {
+   "id": "2026-12-17|10:09|D||P",
+   "day": "2026-12-17",
+   "t": "10:09",
+   "setup": "dot_put_ranhard_fg_pub",
+   "sym": "SPY261217P00711000",
+   "q": 1,
+   "px": 1.36,
+   "fill": 1.36,
+   "v": 0.05,
+   "ret": 5,
+   "pnl": 6.8,
+   "eq": 1000.92,
+   "why": "ratchet +5%",
+   "mins": 5,
+   "start": 42,
+   "stop": 47,
+   "live": false,
+   "spreadIn": 0.01,
+   "spreadOut": 0.01,
+   "limit": 1.36
+  },
+  {
+   "id": "2026-12-17|1:38|P|SPY|C",
+   "day": "2026-12-17",
+   "t": "1:38",
+   "setup": "spy_pane_call_otw",
+   "sym": "SPY261217C00717000",
+   "q": 1,
+   "px": 1.16,
+   "fill": 1.16,
+   "v": -0.3021006628681764,
+   "ret": -30.2,
+   "pnl": -35.05,
+   "eq": 965.87,
+   "why": "30 min, never +10%",
+   "mins": 30,
+   "start": 249,
+   "stop": 279,
+   "live": false,
+   "spreadIn": 0.01,
+   "spreadOut": 0.01,
+   "limit": 1.16
   }
  ],
- "lastRunDay": "2026-12-16",
- "day": "2026-12-16",
- "dayStart": 689.12,
- "dayPeak": 0.44259345251915483,
- "losses": 0,
- "lost": [],
+ "lastRunDay": "2026-12-17",
+ "day": "2026-12-17",
+ "dayStart": 994.12,
+ "dayPeak": 0.006840220496519445,
+ "losses": 1,
+ "lost": [
+  "spy_pane_call_otw"
+ ],
  "locked": false,
- "busy": 183,
+ "busy": 280,
  "halt": null
 }
