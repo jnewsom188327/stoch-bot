@@ -68,6 +68,13 @@ for m, _ in rows:
     m["ran_hard x side"] = f"ran_hard={m.get('ran_hard')} {m['side']}"
     m["ran_hard x ttm"] = f"ran_hard={m.get('ran_hard')} ttm {m.get('ttm_squeeze') or '?'}"
     m["kind x side"] = f"{m['kind']} {m['side']}"
+    if m["kind"] == "pane arrow":  # pane marks by chart (SPY / call chart / put chart) and side
+        m["pane chart x side"] = f"{m['chart']} pane {m['side']}"
+    # turnarounds: the flush-then-turn readings, crossed with the mark kind
+    m["kind x ran_hard"] = f"{m['kind']} ran_hard={m.get('ran_hard')}"
+    m["kind x near_extreme"] = f"{m['kind']} near_extreme={m.get('near_extreme')}"
+    m["ran_hard x stalled"] = f"ran_hard={m.get('ran_hard')} stalled={m.get('stalled')}"
+    m["any reversal reading"] = "1" if "1" in (m.get("reversal"), m.get("vixfix_reversal")) else "0"
 
 cols = [c for c in rows[0][0].keys() if c not in SKIP]
 out = []
