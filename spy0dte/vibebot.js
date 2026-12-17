@@ -349,7 +349,7 @@ async function main() {
       if (X.ratchet.take_all_pct && X.ratchet.fast_min) { // SPEED RULE (Dec 16 close): the +10% sell waits until we know the speed (checkOne)
         p.tpAll = true; p.tpLater = true;
         log("speed_rule", { sym: p.m.sym, note: `+${X.ratchet.be_pct}% within ${X.ratchet.fast_min} min = ride the trail, later = sell all at +${X.ratchet.take_all_pct}%` });
-      } else if (X.ratchet.take_all_pct) { // TAKE PROFIT (Dec 16 close, user: "see profit take profit"): every contract rests at +take_all_pct;
+      } else if (X.ratchet.take_all_pct && !(X.ratchet.split_at_q && p.q >= X.ratchet.split_at_q)) { // TAKE PROFIT (split_at_q, Dec 16 close: 2+ contracts split instead, below) (Dec 16 close, user: "see profit take profit"): every contract rests at +take_all_pct;
         // the -stop / break-even floor (be_pct) / ratchet lock still watch the bid underneath it (liveExit pulls this sell first)
         p.tpPx = Math.ceil(p.fillPx * (1 + X.ratchet.take_all_pct / 100) * 100 - 1e-6) / 100; p.tpQ = p.q; p.tpAll = true;
         p.tpId = await broker.place({ symbol: p.m.sym, side: "SELL", type: "LIMIT", qty: p.tpQ, limit: p.tpPx, openClose: "CLOSE" });
