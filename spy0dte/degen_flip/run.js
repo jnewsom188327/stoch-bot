@@ -1,50 +1,40 @@
-// DEGEN FLIP, PAPER ONLY (Dec 17). Never places an order and shares no code path with the live bot's run.
+// DEGEN FLIP RUNNER, PAPER ONLY (Dec 17). Never places an order and shares no code path with the live bot's run.
 // Reads marks the same way the bot does (vibe/live.js on Public bars) and takes only two setups:
 //   put  = white dot put + trend your way + first dots
-//   call = Swing Break call + dot before + swing run
-// Full port from $250, one trade at a time, done after 2 losing trades in a day. Two contract styles, three trails each:
-//   otm1  = the mark's 1-out contract (what the setup stats were measured on)
-//   cheap = the first strike further out asking $0.85 or less, 3+ contracts; one is sold on a stall (no new high for 150 s)
-// Exits on live bids: -25% stop; out at 5 min if never +10%; at +10% floor +5%; from +15% floor = best - trail;
-// above +30% floor = the lower of best - trail and 60% of best. Fills: buy at the ask, sell at the bid.
+//   call = SPY pane arrow call + dot before + Vix Fix reversal
+// Full port from $300, 2 contracts (1-out, or the first strike further out that fits), one trade at a time, done after 2 losses.
+// Exits on live bids: stop -50%; sell 1 at +30%; the runner's stop is then 60% of its best gain (never under break-even);
+// out after 150 min or at 3:25. Fills: buy at the ask, sell at the bid. A balance under $100 restarts at $300.
 // Usage: node spy0dte/degen_flip/run.js   (env: PUBLIC_API_SECRET, PUBLIC_ACCOUNT_ID)
 const fs = require("fs"), path = require("path");
 const { VibeCore, loadRulebook } = require("../vibe/core");
 const { LiveDay } = require("../vibe/live");
 const { coreT, osi, closedOnly } = require("../marks");
 
-const START = 250, TRAILS = [10, 15, 20], STYLES = ["otm1", "cheap"], STOP = 25, DUD_MIN = 5, STALL_SEC = 150, CHEAP_MAX = 0.85, HARD_CLOSE = 355;
-const COLS = ["day", "time", "setup", "style", "trail", "sym", "qty", "fill", "exit", "pct", "best", "heat", "mins", "why", "pnl", "balance"];
+const START = 300, RESTART_UNDER = 100, STOP = 50, FIRST = 30, KEEP = 0.6, HOLD_MIN = 150, HARD_CLOSE = 355;
+const COLS = ["day", "time", "setup", "sym", "qty", "fill", "exit", "pct", "best", "heat", "mins", "why", "pnl", "balance"];
 
 const wanted = (vm) => {
   const r = vm.readings || {};
   if (vm.k === "D" && vm.s === "P" && r.trend_your_way && r.first_dots) return "put";
-  if (vm.k === "S" && vm.s === "C" && r.dot_before && r.swing_run) return "call";
+  if (vm.k === "P" && vm.src === "SPY" && vm.s === "C" && r.dot_before && r.vixfix_reversal) return "call";
   return null;
 };
 
-function floorFor(best, trail) {
-  if (best < 10) return -STOP;
-  if (best < 15) return 5;
-  return Math.max(5, best > 30 ? Math.min(best - trail, best * 0.6) : best - trail);
-}
-
-// one paper position, stepped on the bid; min = minutes after 9:30 with fraction
+// one paper position of 2 contracts, stepped on the bid; min = minutes after 9:30 with fraction
 function step(p, bid, min) {
   if (p.done || !(bid > 0)) return;
   const g = (bid / p.fill - 1) * 100;
-  if (g > p.best) { p.best = g; p.bestAt = min; }
-  p.heat = Math.min(p.heat, g); p.last = { bid, min };
-  p.floor = Math.max(p.floor, floorFor(p.best, p.trail));
-  if (p.style === "cheap" && !p.part && p.best >= 10 && (min - p.bestAt) * 60 >= STALL_SEC) p.part = { qty: 1, bid };
-  const why = g <= p.floor ? (p.floor < 0 ? "stop" : "floor") : min - p.min >= DUD_MIN && p.best < 10 ? "dud" : min >= HARD_CLOSE ? "close" : null;
+  p.best = Math.max(p.best, g); p.heat = Math.min(p.heat, g); p.last = { bid, min };
+  if (!p.part && g >= FIRST) p.part = { bid };
+  const stop = p.part ? Math.max(0, p.best * KEEP) : -STOP;
+  const why = g <= stop ? (p.part ? "runner stop" : "stop") : min - p.min >= HOLD_MIN ? "time" : min >= HARD_CLOSE ? "close" : null;
   if (why) finish(p, why);
 }
 function finish(p, why) {
   if (p.done || !p.last) return;
-  const sold = p.part ? p.part.qty : 0;
-  const pnl = 100 * ((p.part ? (p.part.bid - p.fill) * sold : 0) + (p.last.bid - p.fill) * (p.qty - sold));
-  Object.assign(p, { done: true, why: p.part ? `stall sold 1; then ${why}` : why, exit: p.last.bid, pnl, pct: (pnl / (p.fill * p.qty * 100)) * 100, mins: Math.floor(p.last.min - p.min) });
+  const pnl = 100 * ((p.part ? p.part.bid : p.last.bid) - p.fill + (p.last.bid - p.fill));
+  Object.assign(p, { done: true, why: p.part ? `half at +${FIRST}%; then ${why}` : why, exit: p.last.bid, pnl, pct: (pnl / (p.fill * 200)) * 100, mins: Math.floor(p.last.min - p.min) });
 }
 
 function readCsv(file) {
@@ -64,9 +54,8 @@ class Flip {
     this.signals = [];
     this.ld = new LiveDay({ day, core: this.core, historyBeforeFirstBar: true, root: "SPY", onMark: (vm) => { const s = wanted(vm); if (s && vm.tod >= this.ld.tradeFrom) this.signals.push({ vm, setup: s }); } });
   }
-  key(style, trail) { return `${style}-${trail}`; }
-  balance(style, trail) { const r = this.rows.filter((x) => x.style === style && +x.trail === trail); return r.length ? +r[r.length - 1].balance : START; }
-  lossesToday(style, trail) { return this.rows.filter((x) => x.day === this.day && x.style === style && +x.trail === trail && +x.pnl < 0).length; }
+  balance() { const b = this.rows.length ? +this.rows[this.rows.length - 1].balance : START; return b < RESTART_UNDER ? START : b; }
+  lossesToday() { return this.rows.filter((x) => x.day === this.day && +x.pnl < 0).length; }
 
   async today(sym) { return (await this.api.bars(sym, "OPTION")).filter((b) => String(b.timestamp).slice(0, 10) === this.day); }
 
@@ -86,21 +75,16 @@ class Flip {
     for (const sig of this.signals.splice(0)) if (min - B <= 2) await this.enter(sig, min, close); // late reads are skipped
   }
 
-  async enter({ vm, setup }, min, close) {
-    const cp = vm.s, base = +vm.sym.slice(-8) / 1000, dir = cp === "C" ? 1 : -1;
+  async enter({ vm, setup }, min) {
+    if (this.open.p || this.lossesToday() >= 2) return;
+    const base = +vm.sym.slice(-8) / 1000, dir = vm.s === "C" ? 1 : -1;
     const ladder = [0, 1, 2, 3, 4, 5].map((i) => vm.sym.slice(0, -8) + String(Math.round((base + dir * i) * 1000)).padStart(8, "0"));
-    const Q = await this.api.quotes(ladder, "OPTION");
-    const ask = (s) => +(Q[s] && Q[s].ask) || 0;
-    const pick = { otm1: ladder[0], cheap: ladder.find((s) => ask(s) > 0 && ask(s) <= CHEAP_MAX) };
-    for (const style of STYLES) for (const trail of TRAILS) {
-      const sym = pick[style], a = sym ? ask(sym) : 0, key = this.key(style, trail);
-      if (!(a > 0) || this.open[key] || this.lossesToday(style, trail) >= 2) continue;
-      const qty = Math.floor(this.balance(style, trail) / (a * 100));
-      if (qty < (style === "cheap" ? 3 : 1)) continue; // can't afford it
-      this.open[key] = { setup, style, trail, sym, qty, fill: a, min, best: -1e9, bestAt: min, heat: 0, floor: -STOP, part: null, last: null, done: false,
-        time: `${Math.floor((min + 570) / 60)}:${String(Math.floor((min + 570) % 60)).padStart(2, "0")}` };
-      console.log("paper buy", key, setup, sym, qty, "@", a);
-    }
+    const Q = await this.api.quotes(ladder, "OPTION"), ask = (s) => +(Q[s] && Q[s].ask) || 0;
+    const sym = ladder.find((s) => ask(s) > 0 && ask(s) * 200 <= this.balance());
+    if (!sym) return console.log("can't afford 2 contracts", setup);
+    this.open.p = { setup, sym, qty: 2, fill: ask(sym), min, best: -1e9, heat: 0, part: null, last: null, done: false,
+      time: `${Math.floor((min + 570) / 60)}:${String(Math.floor((min + 570) % 60)).padStart(2, "0")}` };
+    console.log("paper buy", setup, sym, "x2 @", ask(sym));
   }
 
   async poll(min) {
@@ -111,26 +95,23 @@ class Flip {
   }
 
   record(p) {
-    const f = (x) => (+x).toFixed(2), balance = this.balance(p.style, p.trail) + p.pnl;
-    this.rows.push({ day: this.day, time: p.time, setup: p.setup, style: p.style, trail: p.trail, sym: p.sym, qty: p.qty, fill: f(p.fill), exit: f(p.exit),
+    const f = (x) => (+x).toFixed(2), balance = this.balance() + p.pnl;
+    this.rows.push({ day: this.day, time: p.time, setup: p.setup, sym: p.sym, qty: p.qty, fill: f(p.fill), exit: f(p.exit),
       pct: f(p.pct), best: f(p.best), heat: f(p.heat), mins: p.mins, why: p.why, pnl: f(p.pnl), balance: f(balance) });
-    delete this.open[this.key(p.style, p.trail)];
+    delete this.open.p;
     this.save();
   }
   save() {
     fs.mkdirSync(path.join(this.out, "summaries"), { recursive: true });
     fs.writeFileSync(this.file, [COLS.join(","), ...this.rows.map((r) => COLS.map((c) => r[c] ?? "").join(","))].join("\n") + "\n");
-    const L = [`## Degen flip (paper) · ${this.day}`, "", "| contract | trail | trades today | today $ | balance |", "|---|---|---|---|---|"];
-    for (const style of STYLES) for (const trail of TRAILS) {
-      const T = this.rows.filter((r) => r.day === this.day && r.style === style && +r.trail === trail);
-      L.push(`| ${style} | ${trail} | ${T.length} | ${T.reduce((a, r) => a + +r.pnl, 0).toFixed(0)} | ${this.balance(style, trail).toFixed(0)} |`);
-    }
+    const L = [`## Degen flip (paper) · ${this.day}`, "", "| time | setup | result | best | heat | $ | balance |", "|---|---|---|---|---|---|---|"];
+    for (const r of this.rows.filter((x) => x.day === this.day)) L.push(`| ${r.time} | ${r.setup} | ${r.pct}% | ${r.best}% | ${r.heat}% | ${r.pnl} | ${r.balance} |`);
     fs.writeFileSync(path.join(this.out, "summaries", `${this.day}.md`), L.join("\n") + "\n");
   }
   stop() { for (const p of Object.values(this.open)) { finish(p, "run ended"); if (p.done) this.record(p); } this.save(); }
 }
 
-module.exports = { Flip, step, finish, floorFor, wanted };
+module.exports = { Flip, step, finish, wanted };
 
 if (require.main === module) {
   const { PublicAPI, sleep } = require("../public");
