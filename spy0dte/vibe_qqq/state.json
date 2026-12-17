@@ -1,5 +1,5 @@
 {
- "balance": 865.95105,
+ "balance": 646.1059500000001,
  "trades": [
   {
    "id": "2026-12-03|10:36|A||P",
@@ -704,15 +704,39 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 1.98
+  },
+  {
+   "id": "2026-12-17|9:50|D||P",
+   "day": "2026-12-17",
+   "t": "9:50",
+   "setup": "dot_put_first",
+   "sym": "QQQ261217P00656000",
+   "q": 3,
+   "px": 2.41,
+   "fill": 2.41,
+   "v": -0.3041504281166602,
+   "ret": -30.4,
+   "pnl": -219.85,
+   "eq": 646.11,
+   "why": "stop -30%",
+   "mins": 10,
+   "start": 21,
+   "stop": 31,
+   "live": false,
+   "spreadIn": 0.02,
+   "spreadOut": 0.01,
+   "limit": 2.41
   }
  ],
- "lastRunDay": "2026-12-16",
- "day": "2026-12-16",
- "dayStart": 684.21,
- "dayPeak": 0.26562173893979923,
- "losses": 0,
- "lost": [],
+ "lastRunDay": "2026-12-17",
+ "day": "2026-12-17",
+ "dayStart": 865.95105,
+ "dayPeak": 0,
+ "losses": 1,
+ "lost": [
+  "dot_put_first"
+ ],
  "locked": false,
- "busy": 146,
+ "busy": 32,
  "halt": null
 }
