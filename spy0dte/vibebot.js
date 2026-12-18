@@ -172,7 +172,17 @@ async function main() {
 
   // ---------- the day ----------
   const rows = new Map(); // mark id -> its log row
-  const core = new VibeCore({ rb, state: st, mode: LIVE ? "live" : "sim", exact: !LIVE, disabled: DISABLED, maxContracts: MAX_C, maxOpen: MAX_OPEN, log: (e, t) => { if (e === "trade") onTrade(t); else log(e, t); } });
+  // BIAS GATE (Dec 18, user: "we can't buy puts on a day like today ... make the bot smarter"): spy0dte/vibe/bias.js.
+  // VIBE_BIAS_GATE = on (default: refuse entries against dealer positioning + flow) | log (only log what it would refuse) | off
+  const GATE = (process.env.VIBE_BIAS_GATE || "on").toLowerCase(), BIAS = require("./vibe/bias");
+  const biasNow = () => { try { const sb = spyNow || []; const spot = sb.length ? +sb[sb.length - 1].close : null; return spot ? BIAS.bias({ spot, spyBars: sb, chain }) : null; } catch (e) { return null; } };
+  const gate = GATE === "off" ? null : (w) => {
+    const b = biasNow(); if (!b) return null;
+    const side = w.m.s === "C" ? "call" : "put", why = BIAS.against(b, side);
+    log("bias_gate", { setup: w.s.id, mark: w.m.t, side, verdict: why ? (GATE === "on" ? "blocked" : "would block") : "ok", ...b });
+    return GATE === "on" ? why : null;
+  };
+  const core = new VibeCore({ rb, state: st, mode: LIVE ? "live" : "sim", exact: !LIVE, disabled: DISABLED, maxContracts: MAX_C, maxOpen: MAX_OPEN, gate, log: (e, t) => { if (e === "trade") onTrade(t); else log(e, t); } });
   const resume = process.env.RESTART === "yes" && st.day === day;
   core.newDay(day, { resume });
   if (resume) log("restart_resumed", { losses: st.losses, satOut: st.lost, dayStart: st.dayStart, locked: st.locked, note: "today's losses still count" });
@@ -787,7 +797,7 @@ async function main() {
               const mk = await X.marketExtras(api, day, close, B, closedOnly, nowReal, mcache, SYM).catch((e) => ({ err: String(e.message).slice(0, 80) }));
               const gx = gex.levels(close);
               if (chain) await chain.wait(4000).catch(() => null);
-              for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } let cx = null; try { cx = chain ? chain.stamp(row.contract, row.side) : null; } catch (e) {} row.extras = { ...ch, gex: gx, ...mk, chain: cx }; }
+              for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } let cx = null; try { cx = chain ? chain.stamp(row.contract, row.side) : null; } catch (e) {} try { const b = biasNow(); if (b) cx = { ...(cx || {}), bias_bull: b.bull, bias_bear: b.bear, bias_signs: Object.entries(b.signs).map(([k, v]) => `${k}:${v == null ? "na" : v}`).join(" "), vwap: b.vwap }; } catch (e) {} row.extras = { ...ch, gex: gx, ...mk, chain: cx }; }
             }
             await guard();
             if (B <= MARKS_UNTIL) await rhBarsCheck(B, ps, last.timestamp.slice(11, 16));
@@ -864,7 +874,7 @@ const EXTRA_COLS = ["spy_bg", "call_bg", "put_bg", "spy_trend", "spy_over_tl", "
   "spy_cvf_fear", "spy_cvf_greed", "call_cvf_fear", "call_cvf_greed", "put_cvf_fear", "put_cvf_greed", "ttm_squeeze", "ttm_mom",
   "gex_net", "gex_zero", "gex_call_wall", "gex_put_wall", "to_zero_gamma", "to_call_wall", "to_put_wall",
   "flow_call_vol5", "flow_put_vol5", "flow_call_vol15", "flow_put_vol15", "flow_call_prem5", "flow_put_prem5", "flow_call_prem15", "flow_put_prem15", "vix", "vix1d"];
-const CH_KEYS = ["age_s", "regime", "net_gex_vol_m", "net_gex_oi_m", "net_gex_chg5_m", "flip", "ceiling", "floor", "to_ceiling", "to_floor", "room", "exp_move", "max_pain", "skew_pane", "skew_chg5", "skew_chg15", "skew_25d", "iv", "iv_chg5", "delta", "gamma", "theta", "vega"];
+const CH_KEYS = ["age_s", "regime", "net_gex_vol_m", "net_gex_oi_m", "net_gex_chg5_m", "flip", "ceiling", "floor", "to_ceiling", "to_floor", "room", "exp_move", "max_pain", "skew_pane", "skew_chg5", "skew_chg15", "skew_25d", "iv", "iv_chg5", "delta", "gamma", "theta", "vega", "bias_bull", "bias_bear", "bias_signs", "vwap"];
 const CH_COLS = CH_KEYS.map((k) => "ch_" + k); // chain recorder (Dec 18), added at the end so older rows just leave them blank
 const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit", "seen_late_min", "opt_atr_pct", "opt_ema9_dist_pct", "opt_ema9_slope_pct", "und_atr_vs_day", "vix_wvf", "vix_chg15", "vix1d_wvf", ...CH_COLS];
 const csvq = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };

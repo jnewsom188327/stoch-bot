@@ -120,10 +120,14 @@ class ChainRec {
     const near = (M, d) => [...M.values()].filter((l) => l.delta != null && l.iv != null).reduce((m, l) => (m == null || Math.abs(l.delta - d) < Math.abs(m.delta - d) ? l : m), null);
     const c25 = near(C, 0.25), p25 = near(P, -0.25), skew_25d = c25 && p25 ? p25.iv - c25.iv : null;
     const cvol = sum((x) => x.c.vol || 0), pvol = sum((x) => x.p.vol || 0);
+    // premium bought since the last snapshot (volume added x mid x 100), per side: the dashboard's "premium flow"
+    const prev = this.hist.length ? this.hist[this.hist.length - 1] : null;
+    const added = (M, P0) => { let t = 0; for (const l of M.values()) { const o = P0 && P0.get(l.K); const dv = o ? l.vol - o.vol : 0; if (dv > 0 && l.mid > 0) t += dv * l.mid * 100; } return t; };
+    const cprem = prev && prev.legs ? added(C, prev.legs.C) : null, pprem = prev && prev.legs ? added(P, prev.legs.P) : null;
     const hm = (() => { const m = 570 + B; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; })();
     const s = { B, hm, at: Date.now(), spot, src, ms: Date.now() - t0, net_vol, net_oi, flip, ceil: ceil && ceil.K, ceil_gex: ceil && ceil.cv, floor: floor && floor.K, floor_gex: floor && floor.pv,
       ceil_oi: ceilOi && ceilOi.K, floor_oi: floorOi && floorOi.K, big_above: above && above.K, big_below: below && below.K, atm, em, max_pain: mp, skew_pane, skew_25d,
-      cvol, pvol, legs: { C, P } };
+      cvol, pvol, cprem, pprem, legs: { C, P } };
     this.hist.push(s); if (this.hist.length > 40) this.hist.shift();
     for (const h of this.hist.slice(0, -16)) h.legs = null; // keep contract detail only for the last 16 minutes
     this.write(s, win);
@@ -133,9 +137,9 @@ class ChainRec {
     try {
       fs.mkdirSync(this.dir, { recursive: true });
       const H = ["day", "time", "spot", "net_gex_vol_m", "net_gex_oi_m", "regime", "flip", "ceiling", "ceiling_gex_m", "floor", "floor_gex_m", "ceiling_oi", "floor_oi", "big_above", "big_below",
-        "to_ceiling", "to_floor", "atm", "exp_move", "max_pain", "skew_pane", "skew_25d", "call_vol", "put_vol", "greeks", "ms"];
+        "to_ceiling", "to_floor", "atm", "exp_move", "max_pain", "skew_pane", "skew_25d", "call_vol", "put_vol", "greeks", "ms", "call_prem_1m", "put_prem_1m"];
       const row = [this.day, s.hm, r2(s.spot), big(s.net_vol), big(s.net_oi), s.net_vol >= 0 ? "long" : "short", s.flip ?? "", s.ceil ?? "", big(s.ceil_gex), s.floor ?? "", big(s.floor_gex), s.ceil_oi ?? "", s.floor_oi ?? "",
-        s.big_above ?? "", s.big_below ?? "", s.ceil != null ? r2(s.ceil - s.spot) : "", s.floor != null ? r2(s.floor - s.spot) : "", s.atm ?? "", r2(s.em), s.max_pain ?? "", r4(s.skew_pane), r4(s.skew_25d), s.cvol, s.pvol, s.src, s.ms];
+        s.big_above ?? "", s.big_below ?? "", s.ceil != null ? r2(s.ceil - s.spot) : "", s.floor != null ? r2(s.floor - s.spot) : "", s.atm ?? "", r2(s.em), s.max_pain ?? "", r4(s.skew_pane), r4(s.skew_25d), s.cvol, s.pvol, s.src, s.ms, s.cprem == null ? "" : Math.round(s.cprem), s.pprem == null ? "" : Math.round(s.pprem)];
       fs.appendFileSync(this.F, (fs.existsSync(this.F) ? "" : H.join(",") + "\n") + row.join(",") + "\n");
       const HS = ["time", "spot", "strike", "c_bid", "c_ask", "c_iv", "c_delta", "c_gamma", "c_vol", "c_oi", "p_bid", "p_ask", "p_iv", "p_delta", "p_gamma", "p_vol", "p_oi", "call_gex_vol_m", "put_gex_vol_m"];
       const L = win.map((x) => [s.hm, r2(s.spot), x.K, x.c.bid ?? "", x.c.ask ?? "", r4(x.c.iv), r4(x.c.delta), r4(x.c.gamma), x.c.vol ?? "", x.c.oi ?? "", x.p.bid ?? "", x.p.ask ?? "", r4(x.p.iv), r4(x.p.delta), r4(x.p.gamma), x.p.vol ?? "", x.p.oi ?? "", big(x.cv), big(x.pv)].join(","));
@@ -155,6 +159,15 @@ class ChainRec {
       room: up ? (s.big_above != null ? r2(s.big_above - s.spot) : null) : (s.big_below != null ? r2(s.spot - s.big_below) : null),
       exp_move: r2(s.em), max_pain: s.max_pain, skew_pane: r4(s.skew_pane), skew_chg5: r4(d(a5, "skew_pane")), skew_chg15: r4(d(a15, "skew_pane")), skew_25d: r4(s.skew_25d),
       iv: L ? r4(L.iv) : null, iv_chg5: L && L5 && L.iv != null && L5.iv != null ? r4(L.iv - L5.iv) : null, delta: L ? r4(L.delta) : null, gamma: L ? r4(L.gamma) : null, theta: L ? r4(L.theta) : null, vega: L ? r4(L.vega) : null };
+  }
+
+  // for the bias gate: latest flip, premium bought over the last `win` minutes, 25-delta skew change over `win` minutes
+  view(win = 15) {
+    const s = this.hist[this.hist.length - 1]; if (!s || Date.now() - s.at > 3 * 60e3) return null; // stale: no view
+    const span = this.hist.filter((h) => h.B > s.B - win && h.cprem != null);
+    const old = this.hist.filter((h) => h.B <= s.B - win).pop();
+    return { flip: s.flip, callPrem: span.length >= Math.min(5, win) ? span.reduce((a, h) => a + h.cprem, 0) : null, putPrem: span.length >= Math.min(5, win) ? span.reduce((a, h) => a + h.pprem, 0) : null,
+      skewChg: old && old.skew_25d != null && s.skew_25d != null ? s.skew_25d - old.skew_25d : null };
   }
 
   // end of run: gzip the per-strike file

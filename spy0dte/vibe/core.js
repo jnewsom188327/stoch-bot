@@ -45,7 +45,8 @@ class VibeCore {
    * @param o.exact     true = book P&L with the reference's formula (parity); false = real fills
    * @param o.maxOpen   trades open at once (1 = the reference's one-at-a-time; 2 = a second setup may trade while one is open)
    */
-  constructor({ rb, state, mode = "sim", log = () => {}, disabled = {}, maxContracts = Infinity, exact = true, maxOpen = 1 }) {
+  constructor({ rb, state, mode = "sim", log = () => {}, disabled = {}, maxContracts = Infinity, exact = true, maxOpen = 1, gate = null }) {
+    this.gate = gate; // optional (Dec 18): gate(w) -> a reason to refuse this entry right now, or null. Off in the parity test.
     this.rb = rb; this.st = state; this.mode = mode; this.log = log; this.disabled = disabled; this.maxContracts = maxContracts; this.exact = exact;
     this.maxOpen = Math.max(1, Math.floor(maxOpen) || 1);
     // open trades. this.pos points at the one being handled (walkPos / exit / booked); between calls it is the first open trade (or null)
@@ -128,6 +129,8 @@ class VibeCore {
       w.state = "done";
       const why = this.entrySkip(w);
       if (why) { out.push({ type: "skip", w, why }); continue; }
+      let g = null; try { g = this.gate ? this.gate(w) : null; } catch (e) { g = null; }
+      if (g) { out.push({ type: "skip", w, why: g }); continue; }
       const px = w.m.e * (1 + w.en.p / 1000) + 0.01;
       const size = w.s.size.base === "full" ? 1 : 0.5;
       let q = Math.floor((this.st.balance * this.rb.account.size_pct_of_account * size) / (px * 100));
