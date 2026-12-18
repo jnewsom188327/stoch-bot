@@ -20,6 +20,11 @@ const DISABLED = {
   // Dec 16 close (user approved the review's list): under A+ (94% all days but 8 of the last 10), cold (3 of 5 last 5 days, p=0.02).
   // Live Dec 16 1 of 1 (+$30). swing_put keeps trading. Back to live at 9 of the last 10.
   swing_call: "back burner from Dec 17 (94% all days, 8 of the last 10; cold 3 of 5 last 5 days)",
+  // Dec 18 (user: "whatever makes sense to not get wrecked ... you know the stats"): win-rate ranges under the 83-84% a +10/-25 exit needs.
+  rs_dot_put: "log-only from Dec 18 on SPY Robinhood (86% (74-93%) vs 84% break-even, edge +1.5% with a 62% chance above zero; Dec 17 -$52 at 2 contracts)",
+  rs_dot_call: "log-only from Dec 18 (88% (74-95%) vs 83% break-even, edge +2.4% with a 69% chance above zero)",
+  rs_arrow_call: "log-only from Dec 18 (11 trades, 82% (52-95%), edge -1.1%)",
+  spy_pane_call_otw: "log-only from Dec 18 (cold: 11 of 14 last 5 days at -3.1%, p=0.05; 92% (79-97%) vs 84% break-even)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {

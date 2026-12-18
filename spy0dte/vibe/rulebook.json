@@ -774,7 +774,7 @@
       },
       "size": {
         "base": "full",
-        "max_contracts": 1
+        "max_contracts": 2
       },
       "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
     },
@@ -823,7 +823,7 @@
       },
       "size": {
         "base": "full",
-        "max_contracts": 1
+        "max_contracts": 2
       },
       "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later')"
     },
@@ -1187,7 +1187,8 @@
         "wait_max_min": 5
       },
       "size": {
-        "base": "full"
+        "base": "full",
+        "max_contracts": 1
       },
       "exit": {
         "stop_pct": 50,
@@ -1235,7 +1236,8 @@
         "wait_max_min": 5
       },
       "size": {
-        "base": "full"
+        "base": "full",
+        "max_contracts": 1
       },
       "exit": {
         "stop_pct": 50,
@@ -1352,7 +1354,7 @@
       },
       "size": {
         "base": "full",
-        "max_contracts": 1
+        "max_contracts": 2
       },
       "added": "2026-12-15 (user: 'add it all live ... 1 contract only, we can turn it off later') · Dec 16 close: moved into the Robinhood bot (user: \"combine all to Robinhood so it can trade all of it\")",
       "strike_note": "Traded on the mark's 1-OTM contract like every Robinhood setup (on Public it took the first strike priced $1.50 or less)."
@@ -1500,7 +1502,7 @@
       },
       "size": {
         "base": "full",
-        "max_contracts": 1
+        "max_contracts": 2
       },
       "added": "2026-12-16 (user: \"Put whatever is efficient live please. We need lots of variables that work.\"): 1 contract until proven · Dec 16 close: moved into the Robinhood bot (user: \"combine all to Robinhood so it can trade all of it\")",
       "strike_note": "Traded on the mark's 1-OTM contract like every Robinhood setup (on Public it took the first strike priced $1.50 or less)."
