@@ -24,6 +24,9 @@ const DISABLED = {
   rs_dot_put: "log-only from Dec 18 on SPY Robinhood (86% (74-93%) vs 84% break-even, edge +1.5% with a 62% chance above zero; Dec 17 -$52 at 2 contracts)",
   rs_dot_call: "log-only from Dec 18 (88% (74-95%) vs 83% break-even, edge +2.4% with a 69% chance above zero)",
   rs_arrow_call: "log-only from Dec 18 (11 trades, 82% (52-95%), edge -1.1%)",
+  // Dec 18 pre-open (user: "any changes let's push"): half-port replay Dec 1-17 through the live pipeline: $1,000 -> $2,645 as shipped,
+  // $3,046 with rs_pane_put off (worst drop 18% -> 20%). Dec 12 trades, 6 won, -52.5% summed; the review flagged it (6 of the last 10).
+  rs_pane_put: "log-only from Dec 18 (Dec 6 of 12 for -52.5% summed; review flag 6 of the last 10)",
   // spy_pane_call_otw back ON Dec 18 (user: Santa rally, "best mixture for up and downside"): alone on Nov 3-Dec 4, 13/13, 7/7 on up days;
   // it fires on up and chop days, not down days. Dec 17 (up day) live 4/4. Max 1 contract (rulebook).
   // Dec 18 pre-open check: the go_* setups were picked on Dec 1-16. On Nov 3-30 (days they were NOT picked from), each scored alone:
