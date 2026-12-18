@@ -84,7 +84,7 @@ jobs:
           git add spy0dte/vibe_qqq 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "vibe qqq $(TZ=America/New_York date +%F)"
-            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 10; done
+            for i in 1 2 3 4 5; do git pull --rebase --autostash origin main && git push && break; sleep 10; done
           fi
       - name: Send the summary (GitHub issue = phone notification)
         if: always() && (github.event.inputs.mode || 'run') == 'run'

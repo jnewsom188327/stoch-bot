@@ -177,6 +177,8 @@ async function main() {
   core.newDay(day, { resume });
   if (resume) log("restart_resumed", { losses: st.losses, satOut: st.lost, dayStart: st.dayStart, locked: st.locked, note: "today's losses still count" });
   const gex = new X.Gex(log);
+  // CHAIN RECORDER (Dec 18, log-only): 0DTE chain from Public each minute (volume gamma, ceiling/floor, IV, skew, greeks) -> <dir>/chain + ch_* columns
+  const chain = MODE === "run" && process.env.CHAINREC !== "no" ? (() => { try { const { ChainRec } = require("./vibe/chainrec"); return new ChainRec({ api, sym: SYM, day, dir: DIR, log }); } catch (e) { log("chainrec_off", { err: String(e.message).slice(0, 120) }); return null; } })() : null;
   const mcache = {};
   let spyNow = [], paneNow = {};
 
@@ -746,6 +748,7 @@ async function main() {
           mt = { closeMs: (lastBarT + 60) * 1000 }; mt.spy_s = secSince(mt.closeMs);
           const hm = last.timestamp.slice(11, 16).split(":").map(Number), B = hm[0] * 60 + hm[1] - 570, close = +last.close;
           gex.tick();
+          if (chain) { try { chain.tick(B, close); } catch (e) {} }
           if (B >= 10 && (B <= MARKS_UNTIL || core.open.length || core.watches.some((w) => w.state === "watching") || (flow && B <= FLOW_UNTIL && flow.active()))) {
             const ps = [osi(day, "C", Math.floor(close) + 1, null, SYM), osi(day, "P", Math.ceil(close) - 1, null, SYM)];
             const pane = {};
@@ -783,7 +786,8 @@ async function main() {
             if (fresh.length) {
               const mk = await X.marketExtras(api, day, close, B, closedOnly, nowReal, mcache, SYM).catch((e) => ({ err: String(e.message).slice(0, 80) }));
               const gx = gex.levels(close);
-              for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } row.extras = { ...ch, gex: gx, ...mk }; }
+              if (chain) await chain.wait(4000).catch(() => null);
+              for (const vm of fresh) { const row = rows.get(vm.id); if (!row) continue; let ch = null; try { ch = X.chartExtras(day, vm, spy, pane, (s) => optCache[s] || null); } catch (e) { ch = { err: String(e.message).slice(0, 80) }; } let cx = null; try { cx = chain ? chain.stamp(row.contract, row.side) : null; } catch (e) {} row.extras = { ...ch, gex: gx, ...mk, chain: cx }; }
             }
             await guard();
             if (B <= MARKS_UNTIL) await rhBarsCheck(B, ps, last.timestamp.slice(11, 16));
@@ -812,6 +816,7 @@ async function main() {
   if (core.open.length || rest) { try { await flattenAll("end of the run"); } catch (e) { log("FLATTEN_FAILED", { err: String(e.message || e), note: "CHECK YOUR ROBINHOOD ACCOUNT" }); } }
   saveState(st);
   const dayRows = [...rows.values()];
+  if (chain) await chain.finish();
   writeMarksLog(dayRows);
   writeTrades(st);
   writeRatchetLog(day, shadows, st);
@@ -859,7 +864,9 @@ const EXTRA_COLS = ["spy_bg", "call_bg", "put_bg", "spy_trend", "spy_over_tl", "
   "spy_cvf_fear", "spy_cvf_greed", "call_cvf_fear", "call_cvf_greed", "put_cvf_fear", "put_cvf_greed", "ttm_squeeze", "ttm_mom",
   "gex_net", "gex_zero", "gex_call_wall", "gex_put_wall", "to_zero_gamma", "to_call_wall", "to_put_wall",
   "flow_call_vol5", "flow_put_vol5", "flow_call_vol15", "flow_put_vol15", "flow_call_prem5", "flow_put_prem5", "flow_call_prem15", "flow_put_prem15", "vix", "vix1d"];
-const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit", "seen_late_min", "opt_atr_pct", "opt_ema9_dist_pct", "opt_ema9_slope_pct", "und_atr_vs_day", "vix_wvf", "vix_chg15", "vix1d_wvf"];
+const CH_KEYS = ["age_s", "regime", "net_gex_vol_m", "net_gex_oi_m", "net_gex_chg5_m", "flip", "ceiling", "floor", "to_ceiling", "to_floor", "room", "exp_move", "max_pain", "skew_pane", "skew_chg5", "skew_chg15", "skew_25d", "iv", "iv_chg5", "delta", "gamma", "theta", "vega"];
+const CH_COLS = CH_KEYS.map((k) => "ch_" + k); // chain recorder (Dec 18), added at the end so older rows just leave them blank
+const MARK_COLS = ["day", "time", "kind", "chart", "side", "mark_price", "contract", "matched", "taken", "skip", ...READ_COLS, ...RAW_COLS, ...EXTRA_COLS, "fill", "exit", "result_pct", "minutes_held", "exit_reason", "spread_entry", "spread_exit", "seen_late_min", "opt_atr_pct", "opt_ema9_dist_pct", "opt_ema9_slope_pct", "und_atr_vs_day", "vix_wvf", "vix_chg15", "vix1d_wvf", ...CH_COLS];
 const csvq = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function flat(r) {
   const x = r.extras || {}, rv = (r.raw && r.raw.rv) || {}, c = (k) => x[k] || {}, f = x.flow || {}, g = x.gex || {};
@@ -876,6 +883,7 @@ function flat(r) {
     spread_entry: r.spread_entry, spread_exit: r.trade ? r.trade.spreadOut : r.spread_exit,
     opt_atr_pct: (x.tech || {}).opt_atr_pct, opt_ema9_dist_pct: (x.tech || {}).opt_ema9_dist_pct, opt_ema9_slope_pct: (x.tech || {}).opt_ema9_slope_pct,
     und_atr_vs_day: (x.tech || {}).und_atr_vs_day, vix_wvf: x.vix_wvf, vix_chg15: x.vix_chg15, vix1d_wvf: x.vix1d_wvf,
+    ...Object.fromEntries(CH_KEYS.map((k) => ["ch_" + k, (x.chain || {})[k]])),
   };
 }
 function writeMarksLog(rows) {
