@@ -1702,6 +1702,202 @@
         "max_contracts": 1
       },
       "added": "2026-12-18 (user: 'Put it live. At 1.')"
+    },
+    {
+      "id": "go_pane_call_bid",
+      "name": "pane arrows (calls) · ran hard, not stalled yet · 5% bid under the mark",
+      "trigger": {
+        "mark": "pane arrow",
+        "side": "call"
+      },
+      "require": [
+        "ran_hard"
+      ],
+      "window": [
+        "09:45",
+        "14:30"
+      ],
+      "veto": [
+        "stalled"
+      ],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "evidence": "Variable scan Dec 1-16 (5% bid, +10/-25): ran_hard and not stalled 31/31 filled (100%, 89-100%), 13 of 44 marks never filled. In-sample.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": false,
+          "be_pct": 7,
+          "take_all_pct": 10,
+          "split_at_q": 2
+        },
+        "floor_note": "Dec 16 close (user: \"Go with 2\"): 1 contract = rests a +10% sell; 2+ contracts = half (rounded up) rests a +10% sell, the rest rides: break-even floor from +7%, +5% locked once the half sells or the bid is +10%, then 5 under each new 5% high (broker stop order under the runner). -50% stop until +7%; out at 30 min if never +7%; 120 min max; 3:25 PM close."
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-18 (user: 'add the 5% dip. Live.') Same mark as the go_* first-green setup: whichever entry comes first takes the contract."
+    },
+    {
+      "id": "go_pane_put_bid",
+      "name": "pane arrows (puts) · ran hard, not stalled yet · 5% bid under the mark",
+      "trigger": {
+        "mark": "pane arrow",
+        "side": "put"
+      },
+      "require": [
+        "ran_hard"
+      ],
+      "window": [
+        "09:45",
+        "14:30"
+      ],
+      "veto": [
+        "stalled"
+      ],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "evidence": "Variable scan Dec 1-16 (5% bid, +10/-25): ran_hard and not stalled 31/31 filled (100%, 89-100%), 13 of 44 marks never filled. In-sample.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": false,
+          "be_pct": 7,
+          "take_all_pct": 10,
+          "split_at_q": 2
+        },
+        "floor_note": "Dec 16 close (user: \"Go with 2\"): 1 contract = rests a +10% sell; 2+ contracts = half (rounded up) rests a +10% sell, the rest rides: break-even floor from +7%, +5% locked once the half sells or the bid is +10%, then 5 under each new 5% high (broker stop order under the runner). -50% stop until +7%; out at 30 min if never +7%; 120 min max; 3:25 PM close."
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-18 (user: 'add the 5% dip. Live.') Same mark as the go_* first-green setup: whichever entry comes first takes the contract."
+    },
+    {
+      "id": "go_dot_call_bid",
+      "name": "white dots (calls) · ran hard, not stalled yet · 5% bid under the mark",
+      "trigger": {
+        "mark": "white dot",
+        "side": "call"
+      },
+      "require": [
+        "ran_hard"
+      ],
+      "window": [
+        "09:45",
+        "14:30"
+      ],
+      "veto": [
+        "stalled"
+      ],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "evidence": "Variable scan Dec 1-16 (5% bid, +10/-25): ran_hard and not stalled 31/31 filled (100%, 89-100%), 13 of 44 marks never filled. In-sample.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": false,
+          "be_pct": 7,
+          "take_all_pct": 10,
+          "split_at_q": 2
+        },
+        "floor_note": "Dec 16 close (user: \"Go with 2\"): 1 contract = rests a +10% sell; 2+ contracts = half (rounded up) rests a +10% sell, the rest rides: break-even floor from +7%, +5% locked once the half sells or the bid is +10%, then 5 under each new 5% high (broker stop order under the runner). -50% stop until +7%; out at 30 min if never +7%; 120 min max; 3:25 PM close."
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-18 (user: 'add the 5% dip. Live.') Same mark as the go_* first-green setup: whichever entry comes first takes the contract."
+    },
+    {
+      "id": "go_dot_put_bid",
+      "name": "white dots (puts) · ran hard, not stalled yet · 5% bid under the mark",
+      "trigger": {
+        "mark": "white dot",
+        "side": "put"
+      },
+      "require": [
+        "ran_hard"
+      ],
+      "window": [
+        "09:45",
+        "14:30"
+      ],
+      "veto": [
+        "stalled"
+      ],
+      "entry": {
+        "type": "bid_under",
+        "dip_pct": 5,
+        "under_pct": 5,
+        "wait_max_min": 5
+      },
+      "evidence": "Variable scan Dec 1-16 (5% bid, +10/-25): ran_hard and not stalled 31/31 filled (100%, 89-100%), 13 of 44 marks never filled. In-sample.",
+      "exit": {
+        "stop_pct": 50,
+        "trim": {
+          "at_pct": 10,
+          "share": 1
+        },
+        "cut_if_not_green_by_min": null,
+        "hold_min": 120,
+        "ratchet": {
+          "arm_pct": 10,
+          "step_pct": 5,
+          "cut_min": 30,
+          "no_split": false,
+          "be_pct": 7,
+          "take_all_pct": 10,
+          "split_at_q": 2
+        },
+        "floor_note": "Dec 16 close (user: \"Go with 2\"): 1 contract = rests a +10% sell; 2+ contracts = half (rounded up) rests a +10% sell, the rest rides: break-even floor from +7%, +5% locked once the half sells or the bid is +10%, then 5 under each new 5% high (broker stop order under the runner). -50% stop until +7%; out at 30 min if never +7%; 120 min max; 3:25 PM close."
+      },
+      "size": {
+        "base": "full",
+        "max_contracts": 1
+      },
+      "added": "2026-12-18 (user: 'add the 5% dip. Live.') Same mark as the go_* first-green setup: whichever entry comes first takes the contract."
     }
   ],
   "priority": [
@@ -1738,7 +1934,11 @@
     "go_pane_call",
     "go_pane_put",
     "go_dot_call",
-    "go_dot_put"
+    "go_dot_put",
+    "go_pane_call_bid",
+    "go_pane_put_bid",
+    "go_dot_call_bid",
+    "go_dot_put_bid"
   ],
   "priority_note": "If two setups fire in the same minute, take the first in this list. The with-trend setups (added Dec 2) come after the reversal setups.",
   "not_traded": {
