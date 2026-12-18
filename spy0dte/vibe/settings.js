@@ -65,6 +65,7 @@ const SHADOW = [
     triggers: TREND_TRIGGERS, require: ["trend_your_way", "shade_ok"], entry: "bid_under", exit: { stop_pct: 50, trim: { at_pct: 10 } } },
   { id: "trend_dots_dip", since: "2026-12-03", name: "White dots · trend line your way + background not against · dip then green · +10/-25",
     triggers: [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }], require: ["trend_your_way", "shade_ok"], entry: "dip_then_green" },
+  // ran_hard_go went LIVE at 1 contract on Dec 18 (user: "Put it live. At 1."): see go_pane_* / go_dot_* in rulebook.json.
 ];
 module.exports.SHADOW = SHADOW;
 
