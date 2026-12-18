@@ -1,13 +1,15 @@
 // BIAS GATE (Dec 18, user: "we can't buy puts on a day like today. Literal Santa rally happening. Gotta make the bot smarter").
 // Reads dealer positioning + flow at the moment of an entry and refuses a trade that fights all of it.
 // Four signs, each +1 (bullish), -1 (bearish) or 0 (neutral); null when the data isn't there:
-//   flip   spot vs the 0DTE gamma flip (volume gamma): more than FLIP_PCT above = +1, below by that much = -1
+//   dealer the dashboard's map (js/gamma.js, volume gamma): long gamma (spot above the flip, dealers lean against moves) with the
+//          gold magnet MAG_PCT+ above spot = +1 (pulled up, support under price), magnet MAG_PCT+ below = -1. Short gamma (below the
+//          flip: "moves run") = 0, the other signs decide. Dec 18 12:16: spot ~726 over the 725 floor, magnet 727.41, flip 716.59 -> +1.
 //   flow   option premium bought in the last 15 min (Public chain, volume x mid): calls >= FLOW_X x puts = +1, puts >= FLOW_X x calls = -1
 //   vwap   SPY above VWAP and VWAP rising over 15 min = +1; below and falling = -1
 //   skew   25-delta put IV minus call IV over 15 min: falling by SKEW_PTS (calls getting bid) = +1, rising = -1
 // A put is blocked when at least NEED signs are bullish; a call when at least NEED are bearish.
 // Thresholds are a starting point picked by hand (not fitted); every check is logged ("bias_gate") so they can be tuned on paper.
-const FLIP_PCT = 0.25, FLOW_X = 2, SKEW_PTS = 0.005, NEED = 3, WIN = 15;
+const MAG_PCT = 0.05, FLOW_X = 2, SKEW_PTS = 0.005, NEED = 3, WIN = 15;
 
 function vwapSeries(bars) {
   let pv = 0, v = 0;
@@ -15,7 +17,7 @@ function vwapSeries(bars) {
 }
 
 function bias({ spot, spyBars, chain }) {
-  const signs = { flip: null, flow: null, vwap: null, skew: null }, info = {};
+  const signs = { dealer: null, flow: null, vwap: null, skew: null }, info = {};
   if (spyBars && spyBars.length >= WIN + 1) {
     const vw = vwapSeries(spyBars), now = vw[vw.length - 1], then = vw[vw.length - 1 - WIN];
     info.vwap = Math.round(now * 100) / 100;
@@ -23,7 +25,11 @@ function bias({ spot, spyBars, chain }) {
   }
   const c = chain && chain.view ? chain.view(WIN) : null;
   if (c) {
-    if (c.flip != null && spot > 0) { const d = ((spot - c.flip) / spot) * 100; info.flip = c.flip; info.to_flip_pct = Math.round(d * 100) / 100; signs.flip = d > FLIP_PCT ? 1 : d < -FLIP_PCT ? -1 : 0; }
+    if (c.regime && spot > 0) {
+      info.regime = c.regime; info.flip = c.flip == null ? null : Math.round(c.flip * 100) / 100; info.magnet = c.magnet == null ? null : Math.round(c.magnet * 100) / 100; info.floor = c.floor; info.ceiling = c.ceiling;
+      const d = c.magnet != null ? ((c.magnet - spot) / spot) * 100 : null;
+      signs.dealer = c.regime !== "long" || d == null ? 0 : d >= MAG_PCT ? 1 : d <= -MAG_PCT ? -1 : 0;
+    }
     if (c.callPrem != null && c.putPrem != null && c.callPrem + c.putPrem > 0) {
       info.call_prem_k = Math.round(c.callPrem / 1000); info.put_prem_k = Math.round(c.putPrem / 1000);
       signs.flow = c.callPrem >= FLOW_X * c.putPrem ? 1 : c.putPrem >= FLOW_X * c.callPrem ? -1 : 0;

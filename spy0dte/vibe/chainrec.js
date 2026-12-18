@@ -11,6 +11,10 @@
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
+// The user's dashboard math (jacques-gamma, v20261215f, js/gamma.js copied byte for byte, sha256 27031fde8e10204e...):
+// levels below are the dashboard's own buildMap() on the same Public chain, so the bot sees the dashboard's numbers.
+const GF = require("./gfgamma");
+const DASH_W = 30; // the dashboard pulls SPY strikes within step x max(gr, 25) x 1.2 = 30 of spot and builds the levels from all of them
 
 const WIN = 15; // strikes within +-15 points of spot are recorded and used for ceiling / floor
 const num = (x) => { const v = parseFloat(x); return isFinite(v) ? v : null; };
@@ -108,6 +112,10 @@ class ChainRec {
     // flip: where cumulative net gamma (low strike up) crosses zero, the crossing nearest spot
     let cum = 0, flip = null;
     for (let i = 0; i < per.length; i++) { const prev = cum; cum += per[i].cv + per[i].pv; if (i && (prev < 0) !== (cum < 0)) { const K = per[i].K; if (flip == null || Math.abs(K - spot) < Math.abs(flip - spot)) flip = K; } }
+    // THE DASHBOARD'S LEVELS (js/gamma.js buildMap, weight = today's volume, as the user has it set; OI version kept too)
+    const T = GF.yearsTo(this.day, Date.now()), rowsD = [];
+    for (const [M, type] of [[C, "call"], [P, "put"]]) for (const l of M.values()) if (Math.abs(l.K - spot) <= DASH_W) rowsD.push({ k: l.K, type, bid: l.bid || 0, ask: l.ask || 0, last: l.last, mid: l.mid, oi: l.oi, vol: l.vol, iv: l.iv, gamma: l.gamma });
+    const dv = GF.buildMap(rowsD, spot, T, { weight: "vol" }), doi = GF.buildMap(rowsD, spot, T, { weight: "oi" });
     // expected move: ATM straddle
     const atm = strikes.reduce((m, K) => (m == null || Math.abs(K - spot) < Math.abs(m - spot) ? K : m), null);
     const em = atm != null && C.get(atm) && P.get(atm) && C.get(atm).mid != null && P.get(atm).mid != null ? C.get(atm).mid + P.get(atm).mid : null;
@@ -122,11 +130,13 @@ class ChainRec {
     const cvol = sum((x) => x.c.vol || 0), pvol = sum((x) => x.p.vol || 0);
     // premium bought since the last snapshot (volume added x mid x 100), per side: the dashboard's "premium flow"
     const prev = this.hist.length ? this.hist[this.hist.length - 1] : null;
-    const added = (M, P0) => { let t = 0; for (const l of M.values()) { const o = P0 && P0.get(l.K); const dv = o ? l.vol - o.vol : 0; if (dv > 0 && l.mid > 0) t += dv * l.mid * 100; } return t; };
+    const added = (M, P0) => { let t = 0; for (const l of M.values()) { if (Math.abs(l.K - spot) > DASH_W) continue; const o = P0 && P0.get(l.K); const dv = o ? l.vol - o.vol : 0; if (dv > 0 && l.mid > 0) t += dv * l.mid * 100; } return t; };
     const cprem = prev && prev.legs ? added(C, prev.legs.C) : null, pprem = prev && prev.legs ? added(P, prev.legs.P) : null;
     const hm = (() => { const m = 570 + B; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; })();
-    const s = { B, hm, at: Date.now(), spot, src, ms: Date.now() - t0, net_vol, net_oi, flip, ceil: ceil && ceil.K, ceil_gex: ceil && ceil.cv, floor: floor && floor.K, floor_gex: floor && floor.pv,
-      ceil_oi: ceilOi && ceilOi.K, floor_oi: floorOi && floorOi.K, big_above: above && above.K, big_below: below && below.K, atm, em, max_pain: mp, skew_pane, skew_25d,
+    const s = { B, hm, at: Date.now(), spot, src, ms: Date.now() - t0, net_vol: dv.totalNet, net_oi: doi.totalNet, flip: dv.flip, ceil: dv.ceiling, ceil_gex: ceil && ceil.cv, floor: dv.floor, floor_gex: floor && floor.pv,
+      ceil_oi: doi.ceiling, floor_oi: doi.floor, big_above: above && above.K, big_below: below && below.K, atm: dv.atmK, em: dv.em, max_pain: dv.maxPain, skew_pane, skew_25d,
+      magnet: dv.magnet, regime: dv.regime, flip_oi: doi.flip, magnet_oi: doi.magnet, atm_iv: dv.atmIV,
+      mine: { flip, ceil: ceil && ceil.K, floor: floor && floor.K, em, max_pain: mp, atm }, // the recorder's own first version, for comparison
       cvol, pvol, cprem, pprem, legs: { C, P } };
     this.hist.push(s); if (this.hist.length > 40) this.hist.shift();
     for (const h of this.hist.slice(0, -16)) h.legs = null; // keep contract detail only for the last 16 minutes
@@ -137,9 +147,9 @@ class ChainRec {
     try {
       fs.mkdirSync(this.dir, { recursive: true });
       const H = ["day", "time", "spot", "net_gex_vol_m", "net_gex_oi_m", "regime", "flip", "ceiling", "ceiling_gex_m", "floor", "floor_gex_m", "ceiling_oi", "floor_oi", "big_above", "big_below",
-        "to_ceiling", "to_floor", "atm", "exp_move", "max_pain", "skew_pane", "skew_25d", "call_vol", "put_vol", "greeks", "ms", "call_prem_1m", "put_prem_1m"];
-      const row = [this.day, s.hm, r2(s.spot), big(s.net_vol), big(s.net_oi), s.net_vol >= 0 ? "long" : "short", s.flip ?? "", s.ceil ?? "", big(s.ceil_gex), s.floor ?? "", big(s.floor_gex), s.ceil_oi ?? "", s.floor_oi ?? "",
-        s.big_above ?? "", s.big_below ?? "", s.ceil != null ? r2(s.ceil - s.spot) : "", s.floor != null ? r2(s.floor - s.spot) : "", s.atm ?? "", r2(s.em), s.max_pain ?? "", r4(s.skew_pane), r4(s.skew_25d), s.cvol, s.pvol, s.src, s.ms, s.cprem == null ? "" : Math.round(s.cprem), s.pprem == null ? "" : Math.round(s.pprem)];
+        "to_ceiling", "to_floor", "atm", "exp_move", "max_pain", "skew_pane", "skew_25d", "call_vol", "put_vol", "greeks", "ms", "call_prem_1m", "put_prem_1m", "magnet", "flip_oi", "magnet_oi", "atm_iv"];
+      const row = [this.day, s.hm, r2(s.spot), big(s.net_vol), big(s.net_oi), s.regime, r2(s.flip), s.ceil ?? "", big(s.ceil_gex), s.floor ?? "", big(s.floor_gex), s.ceil_oi ?? "", s.floor_oi ?? "",
+        s.big_above ?? "", s.big_below ?? "", s.ceil != null ? r2(s.ceil - s.spot) : "", s.floor != null ? r2(s.floor - s.spot) : "", s.atm ?? "", r2(s.em), s.max_pain ?? "", r4(s.skew_pane), r4(s.skew_25d), s.cvol, s.pvol, s.src, s.ms, s.cprem == null ? "" : Math.round(s.cprem), s.pprem == null ? "" : Math.round(s.pprem), r2(s.magnet), r2(s.flip_oi), r2(s.magnet_oi), r4(s.atm_iv)];
       fs.appendFileSync(this.F, (fs.existsSync(this.F) ? "" : H.join(",") + "\n") + row.join(",") + "\n");
       const HS = ["time", "spot", "strike", "c_bid", "c_ask", "c_iv", "c_delta", "c_gamma", "c_vol", "c_oi", "p_bid", "p_ask", "p_iv", "p_delta", "p_gamma", "p_vol", "p_oi", "call_gex_vol_m", "put_gex_vol_m"];
       const L = win.map((x) => [s.hm, r2(s.spot), x.K, x.c.bid ?? "", x.c.ask ?? "", r4(x.c.iv), r4(x.c.delta), r4(x.c.gamma), x.c.vol ?? "", x.c.oi ?? "", x.p.bid ?? "", x.p.ask ?? "", r4(x.p.iv), r4(x.p.delta), r4(x.p.gamma), x.p.vol ?? "", x.p.oi ?? "", big(x.cv), big(x.pv)].join(","));
@@ -154,8 +164,8 @@ class ChainRec {
     const a5 = ago(5), a15 = ago(15), d = (h, k) => (h && s[k] != null && h[k] != null ? s[k] - h[k] : null);
     const legOf = (h) => { if (!h || !h.legs || !sym) return null; for (const M of [h.legs.C, h.legs.P]) for (const l of M.values()) if (l.sym === sym) return l; return null; };
     const L = legOf(s), L5 = legOf(a5), up = side === "call";
-    return { age_s: Math.round((Date.now() - s.at) / 1000), regime: s.net_vol >= 0 ? "long" : "short", net_gex_vol_m: big(s.net_vol), net_gex_oi_m: big(s.net_oi), net_gex_chg5_m: big(d(a5, "net_vol")),
-      flip: s.flip, ceiling: s.ceil, floor: s.floor, to_ceiling: s.ceil != null ? r2(s.ceil - s.spot) : null, to_floor: s.floor != null ? r2(s.floor - s.spot) : null,
+    return { age_s: Math.round((Date.now() - s.at) / 1000), regime: s.regime, magnet: r2(s.magnet), to_magnet: s.magnet != null ? r2(s.magnet - s.spot) : null, net_gex_vol_m: big(s.net_vol), net_gex_oi_m: big(s.net_oi), net_gex_chg5_m: big(d(a5, "net_vol")),
+      flip: r2(s.flip), ceiling: s.ceil, floor: s.floor, to_ceiling: s.ceil != null ? r2(s.ceil - s.spot) : null, to_floor: s.floor != null ? r2(s.floor - s.spot) : null,
       room: up ? (s.big_above != null ? r2(s.big_above - s.spot) : null) : (s.big_below != null ? r2(s.spot - s.big_below) : null),
       exp_move: r2(s.em), max_pain: s.max_pain, skew_pane: r4(s.skew_pane), skew_chg5: r4(d(a5, "skew_pane")), skew_chg15: r4(d(a15, "skew_pane")), skew_25d: r4(s.skew_25d),
       iv: L ? r4(L.iv) : null, iv_chg5: L && L5 && L.iv != null && L5.iv != null ? r4(L.iv - L5.iv) : null, delta: L ? r4(L.delta) : null, gamma: L ? r4(L.gamma) : null, theta: L ? r4(L.theta) : null, vega: L ? r4(L.vega) : null };
@@ -166,7 +176,7 @@ class ChainRec {
     const s = this.hist[this.hist.length - 1]; if (!s || Date.now() - s.at > 3 * 60e3) return null; // stale: no view
     const span = this.hist.filter((h) => h.B > s.B - win && h.cprem != null);
     const old = this.hist.filter((h) => h.B <= s.B - win).pop();
-    return { flip: s.flip, callPrem: span.length >= Math.min(5, win) ? span.reduce((a, h) => a + h.cprem, 0) : null, putPrem: span.length >= Math.min(5, win) ? span.reduce((a, h) => a + h.pprem, 0) : null,
+    return { spot: s.spot, regime: s.regime, magnet: s.magnet, floor: s.floor, ceiling: s.ceil, flip: s.flip, callPrem: span.length >= Math.min(5, win) ? span.reduce((a, h) => a + h.cprem, 0) : null, putPrem: span.length >= Math.min(5, win) ? span.reduce((a, h) => a + h.pprem, 0) : null,
       skewChg: old && old.skew_25d != null && s.skew_25d != null ? s.skew_25d - old.skew_25d : null };
   }
 
