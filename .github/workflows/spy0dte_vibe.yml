@@ -56,7 +56,7 @@ jobs:
           RH_TOKEN_KEY: ${{ secrets.RH_TOKEN_KEY }}
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
-          VIBE_LIVE: ${{ vars.VIBE_LIVE }}
+          VIBE_LIVE: "no"   # Dec 18 (user: "Cut them off. We're getting massacred" ... "Paper only"): PAPER ONLY, no orders; it still logs every decision. To go live again: put back vars.VIBE_LIVE here.
           VIBE_MAX_CONTRACTS: ${{ vars.VIBE_MAX_CONTRACTS || '2' }}   # Dec 14 (user): 2 contracts max with the ratchet exit
           VIBE_MAX_OPEN: "2"   # Dec 16 close (user: "combine all to Robinhood ... just want all the slices"): SPY Public's setups moved here; up to 2 trades at once, 50% each, never the same contract
           VIBE_CHASE_MAX_PCT: "15"    # Dec 15 later (user: "Change it now"): cap 15%, and resting bids buy 1 at the ask when the option is already 3%+ over the mark. Dec 15 (user: "chase with one contract"): when the ask is over the rule price, 1 contract buys at the ask if it is at most 10% over (else skip); the rest bid the rule price
