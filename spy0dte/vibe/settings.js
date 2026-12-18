@@ -65,6 +65,11 @@ const SHADOW = [
     triggers: TREND_TRIGGERS, require: ["trend_your_way", "shade_ok"], entry: "bid_under", exit: { stop_pct: 50, trim: { at_pct: 10 } } },
   { id: "trend_dots_dip", since: "2026-12-03", name: "White dots · trend line your way + background not against · dip then green · +10/-25",
     triggers: [{ mark: "white dot", side: "call" }, { mark: "white dot", side: "put" }], require: ["trend_your_way", "shade_ok"], entry: "dip_then_green" },
+  // Dec 18 (user: "any other setups interesting?"): the continuation side of the rs_* reversal setups. Found by the variable scan on
+  // Dec 1-16 marks (first green close, +10/-25): ran_hard and NOT stalled 43/44 (98%, 88-100%), avg +9.2%, 7 days, both halves 94%/100%;
+  // 43 of the 44 were on no live setup. Calls 25/26, puts 18/18. Picked from ~100 readings on 9 days, so log-only until new days prove it.
+  { id: "ran_hard_go", since: "2026-12-18", name: "Ran hard, not stalled yet · pane arrows + white dots · first green close",
+    triggers: TREND_TRIGGERS, require: ["ran_hard"], veto: ["stalled"], entry: "first_green_close" },
 ];
 module.exports.SHADOW = SHADOW;
 

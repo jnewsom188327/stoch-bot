@@ -241,7 +241,7 @@ function main() {
       // a candidate may list several triggers (one signal per minute and side when a dot and a pane arrow print together) and its own exit
       const trigs = sh.triggers || [sh.trigger], once = new Set();
       const s = { window: sh.window || rb.account.entry_window, exit: sh.exit || setups[0].exit, entry: { type: sh.entry } };
-      const r = marks.filter((m) => trigs.some((t) => triggerOk(m, t)) && sh.require.every((a) => yes(m, a)))
+      const r = marks.filter((m) => trigs.some((t) => triggerOk(m, t)) && sh.require.every((a) => yes(m, a)) && !(sh.veto || []).some((a) => yes(m, a)))
         .filter((m) => { const k = `${m.d}|${m.t}|${m.s}`; if (once.has(k)) return false; once.add(k); return true; })
         .map((m) => ({ m, o: standalone(m, s) })).filter((x) => x.o);
       const nw = r.filter((x) => x.m.d >= sh.since), td = r.filter((x) => x.m.d === day);
