@@ -25,6 +25,14 @@ const DISABLED = {
   rs_dot_call: "log-only from Dec 18 (88% (74-95%) vs 83% break-even, edge +2.4% with a 69% chance above zero)",
   rs_arrow_call: "log-only from Dec 18 (11 trades, 82% (52-95%), edge -1.1%)",
   spy_pane_call_otw: "log-only from Dec 18 (cold: 11 of 14 last 5 days at -3.1%, p=0.05; 92% (79-97%) vs 84% break-even)",
+  // Dec 18 pre-open check: the go_* setups were picked on Dec 1-16. On Nov 3-30 (days they were NOT picked from), each scored alone:
+  // all 8 together 28 trades, 21 won (75%), $1,000 -> $437. Only the 5% bid puts held: go_dot_put_bid 9/9, go_pane_put_bid 9/10.
+  go_pane_call: "log-only from Dec 18 (Nov out-of-sample 9 of 13, avg -8.6%)",
+  go_pane_put: "log-only from Dec 18 (Nov out-of-sample 6 of 8, avg -5.1%)",
+  go_dot_call: "log-only from Dec 18 (Nov out-of-sample 7 of 10, avg -8.1%)",
+  go_dot_put: "log-only from Dec 18 (Nov out-of-sample 5 of 6, avg -0.1%)",
+  go_pane_call_bid: "log-only from Dec 18 (Nov out-of-sample 7 of 11, avg -9.3%)",
+  go_dot_call_bid: "log-only from Dec 18 (Nov out-of-sample 3 of 7, avg -22.2%)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {
