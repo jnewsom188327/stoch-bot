@@ -29,7 +29,7 @@ const yes = (m, a) => !!(m.readings && (m.readings[a] === 1 || m.readings[a] ===
 // from = the first bar index a trigger may use (a watch whose readings were still pending skips earlier triggers)
 const ENTRY = {
   at_mark: (P, from = 0) => (from > 0 ? null : P.n >= 1 || P.eLive ? { i: 0, p: 0 } : "wait"),
-  bid_under: (P, from = 0) => { for (let i = from; i <= 5; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.l[i] <= -50) return { i, p: -50 }; } return null; },
+  bid_under: (P, from = 0, under = 5) => { for (let i = from; i <= 5; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.l[i] <= -10 * under) return { i, p: -10 * under }; } return null; },
   first_green_close: (P, from = 0) => { for (let i = Math.max(1, from); i <= 10; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.c[i] > P.c[i - 1]) return { i, p: P.c[i] }; } return null; },
   dip_then_green: (P, from = 0) => { let dip = false; for (let i = 0; i <= 15; i++) { if (i >= P.n) return P.done ? null : "wait"; if (P.l[i] <= -50) dip = true; if (dip && i > 0 && i >= from && P.c[i] > P.c[i - 1]) return { i, p: P.c[i] }; } return null; },
 };
@@ -116,7 +116,7 @@ class VibeCore {
         if (P.n > 6 || (P.done && P.n <= 6 && !w.restId)) { w.state = "done"; out.push({ type: "skip", w, why: "not filled in 5 minutes" }); }
         continue;
       }
-      const en = ENTRY[w.s.entry.type](P, w.from);
+      const en = ENTRY[w.s.entry.type](P, w.from, w.s.entry.under_pct);
       if (en === "wait") continue;
       if (en === null) { w.state = "done"; out.push({ type: "skip", w, why: w.from ? "entry came before the readings were in; no later entry" : "not filled (entry never came)" }); continue; }
       const start = w.m.tod + en.i;
@@ -274,7 +274,7 @@ function view(P, k) {
 // One setup on one mark, on its own (no account, no other trades, no day rules): the same entry and exits as the core.
 // m.P must be the whole path (final). Returns null if the setup never entered, else { i, start, v, j, why }.
 function standalone(m, s) {
-  const P = view(m.P, 1e9), en = ENTRY[s.entry.type](P, 0);
+  const P = view(m.P, 1e9), en = ENTRY[s.entry.type](P, 0, s.entry.under_pct);
   if (!en || en === "wait") return null;
   const start = m.tod + en.i;
   if (start < hm2tod(s.window[0]) || start >= hm2tod(s.window[1]) || start < 15) return null;

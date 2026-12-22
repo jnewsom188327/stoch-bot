@@ -37,6 +37,16 @@ const DISABLED = {
   go_dot_put: "log-only from Dec 18 (Nov out-of-sample 5 of 6, avg -0.1%)",
   go_pane_call_bid: "log-only from Dec 18 (Nov out-of-sample 7 of 11, avg -9.3%)",
   go_dot_call_bid: "log-only from Dec 18 (Nov out-of-sample 3 of 7, avg -22.2%)",
+  // Dec 22 (user approved): pause read as reversal.
+  go_pane_put_bid: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  go_dot_put_bid: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  arrow_call_stall: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  spy_pane_call_otw: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  call_pane_vf: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  spy_pane_call_vf: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  spy_pane_put_rev: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  put_pane_rev: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
+  put_pane_vfrev_two_pub: "log-only from Dec 22 (user: throw out setups that read a pause as a reversal; net negative Dec 1-21 with losses against the 30-min move)",
 };
 // The QQQ bot (VIBE_DIR=vibe_qqq) has its own list: only what its rulebook trades.
 const DISABLED_QQQ = {

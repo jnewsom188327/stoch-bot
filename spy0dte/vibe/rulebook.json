@@ -508,16 +508,21 @@
       ],
       "veto": [],
       "entry": {
-        "type": "dip_then_green",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 15
+        "wait_max_min": 5,
+        "was": {
+          "type": "dip_then_green",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full"
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -554,16 +559,21 @@
       ],
       "veto": [],
       "entry": {
-        "type": "dip_then_green",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 15
+        "wait_max_min": 5,
+        "was": {
+          "type": "dip_then_green",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full"
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -605,14 +615,19 @@
         "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 5,
+        "was": {
+          "type": "bid_under",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full",
         "max_contracts": 1
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -655,13 +670,18 @@
         "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 5,
+        "was": {
+          "type": "bid_under",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full"
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -747,14 +767,19 @@
       ],
       "veto": [],
       "entry": {
-        "type": "first_green_close",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 10
+        "wait_max_min": 5,
+        "was": {
+          "type": "first_green_close",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "evidence": "Log-only from Dec 2: 14/16 new trades (Dec 14 3/3); 24/26 before.",
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -796,14 +821,19 @@
       ],
       "veto": [],
       "entry": {
-        "type": "at_mark",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 0
+        "wait_max_min": 5,
+        "was": {
+          "type": "at_mark",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "evidence": "Review scan Dec 14: 18/19 (95%), 10 days, last 10 9/10 (picked on the same days). SPY Public's put_pane_strong_dot: 13/13 in Dec on the bars, 2/2 live.",
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -895,11 +925,16 @@
         "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 5,
+        "was": {
+          "type": "bid_under",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "evidence": "Edge Stress Test, Nov 19 - Dec 15 (18 days): 47 trades at 1 ITM, 87% won, +6.7% avg (95% range +1.6% to +11.8%) on this exit. In the Robinhood account (one trade at a time, 50%): $2,576 -> $7,061; 44 of 57 marks come after 1 PM, 7 land while another trade is open.",
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -941,14 +976,19 @@
       ],
       "veto": [],
       "entry": {
-        "type": "first_green_close",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 10
+        "wait_max_min": 5,
+        "was": {
+          "type": "first_green_close",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "evidence": "Log-only from Dec 2: 26/30 new trades (87%, likely 70-95%); 39/41 before Dec 2.",
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -1136,13 +1176,18 @@
         "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 5,
+        "was": {
+          "type": "bid_under",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full"
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -1184,14 +1229,19 @@
         "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 5,
+        "was": {
+          "type": "bid_under",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full",
         "max_contracts": 1
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -1282,13 +1332,18 @@
         "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 5
+        "wait_max_min": 5,
+        "was": {
+          "type": "bid_under",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "size": {
         "base": "full"
       },
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -1327,14 +1382,19 @@
       ],
       "veto": [],
       "entry": {
-        "type": "dip_then_green",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 15
+        "wait_max_min": 5,
+        "was": {
+          "type": "dip_then_green",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "evidence": "Review scan Dec 14: 33/33, 17 days, last 10 10/10 (picked on the same days).",
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -1425,14 +1485,19 @@
       ],
       "veto": [],
       "entry": {
-        "type": "dip_then_green",
+        "type": "bid_under",
         "dip_pct": 5,
         "under_pct": 5,
-        "wait_max_min": 15
+        "wait_max_min": 5,
+        "was": {
+          "type": "dip_then_green",
+          "under_pct": 5,
+          "stop_pct": 50
+        }
       },
       "evidence": "Review scan Dec 15: 52/52, 19 days, last 10 10/10, adds 10 trades the current setups miss (picked on the same days).",
       "exit": {
-        "stop_pct": 50,
+        "stop_pct": 35,
         "trim": {
           "at_pct": 10,
           "share": 1
@@ -1972,5 +2037,6 @@
   "exit_note_dec15": "Dec 15 (user: 'Plenty of stuff has run farther'): -50% stop, trail armed at +20% (stop steps 5 behind each new 5% high), all contracts, out at 30 min if never +20%. The 30 live SPY Robinhood entries Dec 1-14 on the saved bars, per contract: this +$302 (23 of 30; +$122 first half, +$206 second); +10% all out +$85; the old ratchet (arm +10, -25%) -$25. Most entries dipped past -25% before running: 24 of 30 reached +20% within 30 min.",
   "exit_note_dec16": "Swing Break (swing_call, swing_put): -50% stop until +10%; at +10% the stop jumps to +5%, then stays 5 under each new 5% high; every contract rides it (no half sale, no resting +10% sell); out at 30 min if never +10%; 120 min max or the 3:25 PM close. Strike 1 ITM. Window 12:00-3:00 PM (every other setup still 9:45 AM - 1:00 PM).",
   "merge_note_dec16": "Dec 16 close (user: \"combine all to Robinhood so it can trade all of it. All the setups ... tilt the setups and let some have a +10% TP\"): SPY Public's setups now trade here on the 1-OTM contract with Robinhood's real bars; SPY Public runs on paper only. Up to 2 trades open at once (VIBE_MAX_OPEN=2), each sized at 50% of the account, never the same contract. Ran-hard setups (rs_*, dot_put_ranhard_fg_pub) bank +10%; trend setups trail. The Robinhood setups' own exits (trail armed at +20%) and Swing Break's are unchanged.",
-  "exit_note_dec16_floor": "Dec 16 night (user approved): every setup: 1 contract = all rests a +10% sell; 2+ contracts = half (rounded up) rests a +10% sell and the rest rides the trail. -50% stop until the bid is +7%, then the stop moves to the fill (break-even floor); once +10% (or the half sells) +5% locks and trails 5 under each new 5% high; out at 30 min if never +7%; 120 min max; 3:25 PM close."
+  "exit_note_dec16_floor": "Dec 16 night (user approved): every setup: 1 contract = all rests a +10% sell; 2+ contracts = half (rounded up) rests a +10% sell and the rest rides the trail. -50% stop until the bid is +7%, then the stop moves to the fill (break-even floor); once +10% (or the half sells) +5% locks and trails 5 under each new 5% high; out at 30 min if never +7%; 120 min max; 3:25 PM close.",
+  "entry_note_dec22": "Dec 22 (user approved): active setups bid 5% under the signal price, stop at -35%, one trade at a time, 1 contract. PAPER."
 }
