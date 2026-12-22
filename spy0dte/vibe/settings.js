@@ -4,6 +4,7 @@
 // spy_pane_put_strong log-only (Dec 3, user approved): 13 of 17 (76%) on Nov 3 - Dec 2, 5 of 8 (-27%) since Nov 17, under the ~71-80%
 // a +10/-25 exit needs and the review's 80% flag. The daily review keeps scoring it (setups table, "off").
 const DISABLED = {
+  put_pane_trend_cvf: "log-only (Dec 22): 4 won 4 lost, -$148 on Nov 3-Dec 21 paper replay; lost in both halves",
   dot_put_stall: "off for now (live first_dots also counts dots the backtest had no reading for)",
   // spy_pane_put_strong back ON from Dec 16 (user: A+ setups): 94% all days, 10 of the last 10.
   // Dec 8 (user approved): cold on both symbols: SPY 77% (58-89%), edge +1.8%, 1 of 5 in the last 5 days (p<0.01); QQQ 80%, 0 of 3.
