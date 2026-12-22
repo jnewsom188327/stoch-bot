@@ -1,4 +1,4 @@
-// OLD vs NEW ENTRY, LOG-ONLY (Dec 22): the same signals, bought the new way (8% under the signal price, -25% stop) and the way the
+// OLD vs NEW ENTRY, LOG-ONLY (Dec 22): the same signals, bought the new way (5% under the signal price, -35% stop) and the way the
 // setup bought before (rulebook entry.was). +10% target, 60 min max, 1-min bars (a touch counts as a fill). Never trades.
 const { triggerOk, yes, view, ENTRY, hm2tod } = require("./core");
 const { runPlan, heat, PLANS } = require("./exits");
@@ -34,8 +34,8 @@ function bid8Report({ marks, rb, setups, disabled, day }) {
     const sum = v.reduce((a, b) => a + b, 0), avg = h.length ? (h.reduce((a, b) => a + b, 0) / h.length) * 100 : null;
     return `${v.filter((x) => x > 0).length}/${v.length} · ${sum >= 0 ? "+" : ""}${sum.toFixed(0)}%${avg == null ? "" : ` · heat ${avg.toFixed(0)}%`}`;
   };
-  return ["", "### New entry (8% under, −25%) vs the old entry (log-only)", `Active setups' signals since ${SINCE}. Won/filled · sum of each trade's % · average heat on winners.`,
-    "| | old entry and stop | new: 8% under, −25% |", "|---|---|---|", `| today | ${cell(rows.filter((r) => r.d === day), "old")} | ${cell(rows.filter((r) => r.d === day), "now")} |`,
+  return ["", "### New entry (5% under, −35%) vs the old entry (log-only)", `Active setups' signals since ${SINCE}. Won/filled · sum of each trade's % · average heat on winners.`,
+    "| | old entry and stop | new: 5% under, −35% |", "|---|---|---|", `| today | ${cell(rows.filter((r) => r.d === day), "old")} | ${cell(rows.filter((r) => r.d === day), "now")} |`,
     `| since ${SINCE} | ${cell(rows, "old")} | ${cell(rows, "now")} |`];
 }
 module.exports = { bid8Report };
