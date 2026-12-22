@@ -518,7 +518,7 @@ async function main() {
       // 5% under the mark's price. A mark that reached the bot late (Dec 4 QQQ: a pane mark seen 2 bars late, the put had run ~20%)
       // would otherwise be priced off the live quote and chase the run: never bid above 5% under the option's close at the mark minute.
       const ruleE = closeAt(w.m.sym, w.m.tod), base = ruleE > 0 && ruleE < w.m.e ? ruleE : w.m.e;
-      let limit = Math.floor(base * 0.95 * 100 + 1e-6) / 100;
+      let limit = Math.floor(base * (1 - (w.s.entry.under_pct || 5) / 100) * 100 + 1e-6) / 100;
       if (base !== w.m.e) log("rest_late_mark", { setup: w.s.id, mark: w.m.t, sym: w.m.sym, live_price: w.m.e, mark_close: ruleE, limit, note: "late mark: bid at the rule's price, not the run-up" });
       // MOVING = BUY 1 AT THE ASK (Dec 15, user: "Change it now"): a bid 5% under the mark never fills when the option is already
       // running away (Dec 14 QQQ 639P and SPY 708C ran +40-160% from the bid; Dec 15 QQQ 633P sat 21% under the market). When the ask is
@@ -728,8 +728,22 @@ async function main() {
       if (!LIVE) {
         const q = await quote(a.w.m.sym).catch(() => null);
         meta.get(mkey(a.w.m, a.w.s.id)).spreadIn = q && q.spread;
+        // HONEST PAPER FILL (Dec 22, user approved): same price checks as liveEnter, on the quote at order time. bid_under is left to
+        // the bars (the core only enters once a bar touched the bid). No quote = the rule's price, as before.
+        const type = a.w.s.entry.type;
+        if (type !== "bid_under" && q && q.ask > 0 && core.open.includes(a.p)) {
+          const rule = r2(a.px), green = type === "first_green_close" || type === "dip_then_green", over = (q.ask / rule - 1) * 100;
+          const why = green && q.ask <= rule * (1 - FALLING_SKIP_PCT / 100) ? `price already ${(-over).toFixed(0)}% under the rule's $${rule} (ask $${q.ask})`
+            : over > 0 && !(green && CHASE_MAX_PCT && over <= CHASE_MAX_PCT) ? `not filled: ask $${q.ask} over the $${rule} limit` : null;
+          if (why) {
+            log("entry_skip", { setup: a.w.s.id, mark: a.w.m.t, sym: a.w.m.sym, why, quote: q });
+            if (row) { row.taken = ""; row.skip = (row.skip ? row.skip + " · " : "") + `${a.w.s.id}: ${why}`; }
+            return core.entryFailed(why, a.p);
+          }
+          a.p.px = a.p.fillPx = q.ask;
+        }
         log("order_buy_DRY", { setup: a.w.s.id, mark: a.w.m.t, sym: a.w.m.sym, qty: a.q, limit: r2(a.px), entry: a.w.s.entry.type, quote: q });
-        log("order_tp_DRY", { sym: a.w.m.sym, qty: a.q, limit: Math.ceil(a.px * 1.1 * 100 - 1e-6) / 100 });
+        log("order_tp_DRY", { sym: a.w.m.sym, qty: a.q, limit: Math.ceil(a.p.fillPx * 1.1 * 100 - 1e-6) / 100 });
         return;
       }
       return liveEnter(a);
