@@ -1,0 +1,4 @@
+{"at":"09:13:31","event":"start","bot":"vibe trader","rulebook":"2026-12-03 v1 (QQQ, Nov 3-Dec 1)","sym":"QQQ","mode":"DRY RUN (no orders)","maxContracts":3,"maxOpen":2,"setupsOff":{"put_pane_trend2":"log-only from Dec 8 (cold: 0 of 3 in the last 5 days; off: same total, red days 2 -> 0 on Nov 3-Dec 7)","q_arrow_put_fg_dot":"log-only from Dec 11 (cold: 4 of 7 last 5 days, p=0.01; live 3 of 5 for -$122)","call_pane_trend":"log-only from Dec 15 on QQQ (live 5 of 7 for -$27: two stops erased five wins)","dot_put_shrink_day":"log-only from Dec 15 (live 0 of 2 for -$169, both at the 11:16 reversal)"},"balance":882.0164500000001}
+{"at":"09:25:01","event":"watching","entries":"9:45 AM - 1:00 PM","marks_logged_until":"3:00 PM"}
+{"at":"09:45:03","event":"market_closed","note":"no SPY bars for today"}
+{"at":"09:45:03","event":"chainrec_done","minutes":0,"fails":0,"greeks":"public"}
