@@ -1,5 +1,5 @@
 {
- "balance": 1911.1237,
+ "balance": 1884.0337000000002,
  "trades": [
   {
    "id": "2026-12-01|10:11|P|SPY|C",
@@ -1496,15 +1496,61 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 1.57
+  },
+  {
+   "id": "2026-12-28|10:00|P|put|P",
+   "day": "2026-12-28",
+   "t": "10:00",
+   "setup": "put_pane_trend2",
+   "sym": "SPY261228P00735000",
+   "q": 1,
+   "px": 0.94,
+   "fill": 0.94,
+   "v": -0.3606269925611052,
+   "ret": -36.1,
+   "pnl": -33.93,
+   "eq": 1877.19,
+   "why": "stop -35%",
+   "mins": 6,
+   "start": 30,
+   "stop": 36,
+   "live": false,
+   "spreadIn": 0.01,
+   "spreadOut": 0.01,
+   "limit": 0.94
+  },
+  {
+   "id": "2026-12-28|11:23|D||P",
+   "day": "2026-12-28",
+   "t": "11:23",
+   "setup": "dot_put_trend_fg",
+   "sym": "SPY261228P00736000",
+   "q": 1,
+   "px": 0.68,
+   "fill": 0.68,
+   "v": 0.1,
+   "ret": 10,
+   "pnl": 6.85,
+   "eq": 1884.03,
+   "why": "+10%",
+   "mins": 1,
+   "start": 113,
+   "stop": 114,
+   "live": false,
+   "spreadIn": 0.01,
+   "spreadOut": 0.01,
+   "limit": 0.68
   }
  ],
- "lastRunDay": "2026-12-25",
- "day": "2026-12-25",
+ "lastRunDay": "2026-12-28",
+ "day": "2026-12-28",
  "dayStart": 1911.1237,
  "dayPeak": 0,
- "losses": 0,
- "lost": [],
+ "losses": 1,
+ "lost": [
+  "put_pane_trend2"
+ ],
  "locked": false,
- "busy": -1,
+ "busy": 115,
  "halt": null
 }
