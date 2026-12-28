@@ -1,5 +1,5 @@
 {
- "balance": 882.0164500000001,
+ "balance": 814.8464500000001,
  "trades": [
   {
    "id": "2026-12-03|10:36|A||P",
@@ -792,15 +792,39 @@
    "spreadIn": 0.01,
    "spreadOut": 0.01,
    "limit": 0.57
+  },
+  {
+   "id": "2026-12-28|11:22|P|SPY|P",
+   "day": "2026-12-28",
+   "t": "11:22",
+   "setup": "spy_pane_put_strong",
+   "sym": "QQQ261228P00674000",
+   "q": 3,
+   "px": 0.71,
+   "fill": 0.71,
+   "v": -0.3140252454417952,
+   "ret": -31.4,
+   "pnl": -67.17,
+   "eq": 814.85,
+   "why": "stop -30%",
+   "mins": 4,
+   "start": 117,
+   "stop": 121,
+   "live": false,
+   "spreadIn": 0.01,
+   "spreadOut": 0.01,
+   "limit": 0.71
   }
  ],
- "lastRunDay": "2026-12-25",
- "day": "2026-12-25",
+ "lastRunDay": "2026-12-28",
+ "day": "2026-12-28",
  "dayStart": 882.0164500000001,
  "dayPeak": 0,
- "losses": 0,
- "lost": [],
+ "losses": 1,
+ "lost": [
+  "spy_pane_put_strong"
+ ],
  "locked": false,
- "busy": -1,
+ "busy": 122,
  "halt": null
 }
