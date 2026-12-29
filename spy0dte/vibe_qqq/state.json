@@ -816,15 +816,13 @@
    "limit": 0.71
   }
  ],
- "lastRunDay": "2026-12-28",
- "day": "2026-12-28",
- "dayStart": 882.0164500000001,
+ "lastRunDay": "2026-12-29",
+ "day": "2026-12-29",
+ "dayStart": 814.8464500000001,
  "dayPeak": 0,
- "losses": 1,
- "lost": [
-  "spy_pane_put_strong"
- ],
+ "losses": 0,
+ "lost": [],
  "locked": false,
- "busy": 122,
+ "busy": -1,
  "halt": null
 }
