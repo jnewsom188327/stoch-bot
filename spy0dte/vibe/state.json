@@ -2004,15 +2004,13 @@
    "limit": 1.12
   }
  ],
- "lastRunDay": "2026-12-31",
- "day": "2026-12-31",
- "dayStart": 1965.2137000000002,
- "dayPeak": 0.015667507304676365,
- "losses": 1,
- "lost": [
-  "dot_put_trend_fg_pub"
- ],
+ "lastRunDay": "2027-01-01",
+ "day": "2027-01-01",
+ "dayStart": 1995.0037000000002,
+ "dayPeak": 0,
+ "losses": 0,
+ "lost": [],
  "locked": false,
- "busy": 218,
+ "busy": -1,
  "halt": null
 }
