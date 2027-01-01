@@ -1,0 +1,4 @@
+{"at":"09:13:25","event":"start","bot":"vibe trader","rulebook":"2026-12-11 v1 (SPY on Public: ran hard + stalled, ratchet)","sym":"SPY","mode":"DRY RUN (no orders)","maxContracts":2,"maxOpen":1,"setupsOff":{},"balance":937.8064999999998}
+{"at":"09:25:01","event":"watching","entries":"9:45 AM - 1:00 PM","marks_logged_until":"3:00 PM"}
+{"at":"09:45:06","event":"market_closed","note":"no SPY bars for today"}
+{"at":"09:45:06","event":"chainrec_done","minutes":0,"fails":0,"greeks":"public"}
