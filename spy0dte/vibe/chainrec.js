@@ -29,6 +29,22 @@ function bs(S, K, T, v, call) { const sd = v * Math.sqrt(T), d1 = (Math.log(S / 
 function ivFrom(S, K, T, px, call) { if (!(px > 0) || !(T > 0)) return null; let lo = 0.01, hi = 5; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (bs(S, K, T, m, call).px > px) hi = m; else lo = m; } return (lo + hi) / 2; }
 function yearsLeft(day) { const close = Date.parse(`${day}T16:00:00-05:00`); return Math.max(5 * 60e3, close - Date.now()) / (365 * 864e5); } // floor 5 min so gamma stays finite
 
+// LOG-ONLY estimate of who was hitting: the premium added since the last snapshot, split by where the latest trade printed
+// against the quote. Above the mid = bought, below = sold, at the mid or no quote = unsplit. One print stands for the whole minute.
+function sideSplit(now, prev, spot, width) {
+  let buy = 0, sell = 0, unsplit = 0;
+  for (const l of now.values()) {
+    if (Math.abs(l.K - spot) > width) continue;
+    const o = prev && prev.get(l.K), dv = o ? l.vol - o.vol : 0;
+    if (!(dv > 0 && l.mid > 0)) continue;
+    const $ = dv * l.mid * 100;
+    const quoted = l.bid != null && l.ask != null && l.ask >= l.bid && l.last != null;
+    const d = quoted ? l.last - (l.bid + l.ask) / 2 : 0;
+    if (d > 1e-9) buy += $; else if (d < -1e-9) sell += $; else unsplit += $;
+  }
+  return { buy, sell, unsplit };
+}
+
 // one side of the chain -> Map strike -> leg
 function legs(list) {
   const out = new Map();
@@ -132,12 +148,13 @@ class ChainRec {
     const prev = this.hist.length ? this.hist[this.hist.length - 1] : null;
     const added = (M, P0) => { let t = 0; for (const l of M.values()) { if (Math.abs(l.K - spot) > DASH_W) continue; const o = P0 && P0.get(l.K); const dv = o ? l.vol - o.vol : 0; if (dv > 0 && l.mid > 0) t += dv * l.mid * 100; } return t; };
     const cprem = prev && prev.legs ? added(C, prev.legs.C) : null, pprem = prev && prev.legs ? added(P, prev.legs.P) : null;
+    const cs = prev && prev.legs ? sideSplit(C, prev.legs.C, spot, DASH_W) : null, ps = prev && prev.legs ? sideSplit(P, prev.legs.P, spot, DASH_W) : null;
     const hm = (() => { const m = 570 + B; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; })();
     const s = { B, hm, at: Date.now(), spot, src, ms: Date.now() - t0, net_vol: dv.totalNet, net_oi: doi.totalNet, flip: dv.flip, ceil: dv.ceiling, ceil_gex: ceil && ceil.cv, floor: dv.floor, floor_gex: floor && floor.pv,
       ceil_oi: doi.ceiling, floor_oi: doi.floor, big_above: above && above.K, big_below: below && below.K, atm: dv.atmK, em: dv.em, max_pain: dv.maxPain, skew_pane, skew_25d,
       magnet: dv.magnet, regime: dv.regime, flip_oi: doi.flip, magnet_oi: doi.magnet, atm_iv: dv.atmIV,
       mine: { flip, ceil: ceil && ceil.K, floor: floor && floor.K, em, max_pain: mp, atm }, // the recorder's own first version, for comparison
-      cvol, pvol, cprem, pprem, legs: { C, P } };
+      cvol, pvol, cprem, pprem, cs, ps, legs: { C, P } };
     this.hist.push(s); if (this.hist.length > 40) this.hist.shift();
     for (const h of this.hist.slice(0, -16)) h.legs = null; // keep contract detail only for the last 16 minutes
     this.write(s, win);
@@ -147,12 +164,13 @@ class ChainRec {
     try {
       fs.mkdirSync(this.dir, { recursive: true });
       const H = ["day", "time", "spot", "net_gex_vol_m", "net_gex_oi_m", "regime", "flip", "ceiling", "ceiling_gex_m", "floor", "floor_gex_m", "ceiling_oi", "floor_oi", "big_above", "big_below",
-        "to_ceiling", "to_floor", "atm", "exp_move", "max_pain", "skew_pane", "skew_25d", "call_vol", "put_vol", "greeks", "ms", "call_prem_1m", "put_prem_1m", "magnet", "flip_oi", "magnet_oi", "atm_iv"];
+        "to_ceiling", "to_floor", "atm", "exp_move", "max_pain", "skew_pane", "skew_25d", "call_vol", "put_vol", "greeks", "ms", "call_prem_1m", "put_prem_1m", "magnet", "flip_oi", "magnet_oi", "atm_iv", "call_buy_1m", "call_sell_1m", "call_unsplit_1m", "put_buy_1m", "put_sell_1m", "put_unsplit_1m"];
+      const sp = (x) => (x ? [Math.round(x.buy), Math.round(x.sell), Math.round(x.unsplit)] : ["", "", ""]);
       const row = [this.day, s.hm, r2(s.spot), big(s.net_vol), big(s.net_oi), s.regime, r2(s.flip), s.ceil ?? "", big(s.ceil_gex), s.floor ?? "", big(s.floor_gex), s.ceil_oi ?? "", s.floor_oi ?? "",
-        s.big_above ?? "", s.big_below ?? "", s.ceil != null ? r2(s.ceil - s.spot) : "", s.floor != null ? r2(s.floor - s.spot) : "", s.atm ?? "", r2(s.em), s.max_pain ?? "", r4(s.skew_pane), r4(s.skew_25d), s.cvol, s.pvol, s.src, s.ms, s.cprem == null ? "" : Math.round(s.cprem), s.pprem == null ? "" : Math.round(s.pprem), r2(s.magnet), r2(s.flip_oi), r2(s.magnet_oi), r4(s.atm_iv)];
+        s.big_above ?? "", s.big_below ?? "", s.ceil != null ? r2(s.ceil - s.spot) : "", s.floor != null ? r2(s.floor - s.spot) : "", s.atm ?? "", r2(s.em), s.max_pain ?? "", r4(s.skew_pane), r4(s.skew_25d), s.cvol, s.pvol, s.src, s.ms, s.cprem == null ? "" : Math.round(s.cprem), s.pprem == null ? "" : Math.round(s.pprem), r2(s.magnet), r2(s.flip_oi), r2(s.magnet_oi), r4(s.atm_iv), ...sp(s.cs), ...sp(s.ps)];
       fs.appendFileSync(this.F, (fs.existsSync(this.F) ? "" : H.join(",") + "\n") + row.join(",") + "\n");
-      const HS = ["time", "spot", "strike", "c_bid", "c_ask", "c_iv", "c_delta", "c_gamma", "c_vol", "c_oi", "p_bid", "p_ask", "p_iv", "p_delta", "p_gamma", "p_vol", "p_oi", "call_gex_vol_m", "put_gex_vol_m"];
-      const L = win.map((x) => [s.hm, r2(s.spot), x.K, x.c.bid ?? "", x.c.ask ?? "", r4(x.c.iv), r4(x.c.delta), r4(x.c.gamma), x.c.vol ?? "", x.c.oi ?? "", x.p.bid ?? "", x.p.ask ?? "", r4(x.p.iv), r4(x.p.delta), r4(x.p.gamma), x.p.vol ?? "", x.p.oi ?? "", big(x.cv), big(x.pv)].join(","));
+      const HS = ["time", "spot", "strike", "c_bid", "c_ask", "c_iv", "c_delta", "c_gamma", "c_vol", "c_oi", "p_bid", "p_ask", "p_iv", "p_delta", "p_gamma", "p_vol", "p_oi", "call_gex_vol_m", "put_gex_vol_m", "c_last", "p_last"];
+      const L = win.map((x) => [s.hm, r2(s.spot), x.K, x.c.bid ?? "", x.c.ask ?? "", r4(x.c.iv), r4(x.c.delta), r4(x.c.gamma), x.c.vol ?? "", x.c.oi ?? "", x.p.bid ?? "", x.p.ask ?? "", r4(x.p.iv), r4(x.p.delta), r4(x.p.gamma), x.p.vol ?? "", x.p.oi ?? "", big(x.cv), big(x.pv), x.c.last ?? "", x.p.last ?? ""].join(","));
       fs.appendFileSync(this.FS, (fs.existsSync(this.FS) ? "" : HS.join(",") + "\n") + L.join("\n") + "\n");
     } catch (e) { this.log("chainrec_write_err", { err: String(e.message || e).slice(0, 120) }); }
   }
@@ -188,4 +206,4 @@ class ChainRec {
   }
 }
 
-module.exports = { ChainRec, legs, bs, ivFrom };
+module.exports = { ChainRec, legs, bs, ivFrom, sideSplit };
