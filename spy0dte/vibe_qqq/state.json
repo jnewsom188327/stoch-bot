@@ -948,13 +948,13 @@
    "limit": 1.38
   }
  ],
- "lastRunDay": "2026-12-31",
- "day": "2026-12-31",
- "dayStart": 943.9764500000001,
- "dayPeak": 0.12002418068798204,
+ "lastRunDay": "2027-01-01",
+ "day": "2027-01-01",
+ "dayStart": 1057.27645,
+ "dayPeak": 0,
  "losses": 0,
  "lost": [],
  "locked": false,
- "busy": 185,
- "halt": "error"
+ "busy": -1,
+ "halt": null
 }
